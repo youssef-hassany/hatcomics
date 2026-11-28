@@ -1,70 +1,25 @@
-import { prisma } from "@/lib/db";
+import { handleError } from "@/lib/errors";
+import { reviewService } from "@/services/review.service";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(
-  request: NextRequest,
-  { params }: { params: Promise<{ id: string }> },
-) {
+type Ctx = { params: Promise<{ id: string }> };
+
+// GET /api/reviews/comic/:id                 -> title-level reviews only
+// GET /api/reviews/comic/:id?releaseId=xyz   -> reviews of that release
+export async function GET(request: NextRequest, { params }: Ctx) {
   try {
-    const { userId } = await auth();
-
+    const { userId } = await auth(); // anonymous viewers are allowed
     const { id } = await params;
+    const releaseId = request.nextUrl.searchParams.get("releaseId");
 
-    const data = await prisma.review.findMany({
-      where: { comicId: id },
-      include: {
-        comic: true,
-        user: {
-          select: {
-            id: true,
-            fullname: true,
-            username: true,
-            photo: true,
-            points: true,
-            role: true,
-            badges: {
-              select: {
-                isApplied: true,
-                badgeDefinition: {
-                  select: {
-                    title: true,
-                    url: true,
-                  },
-                },
-              },
-            },
-          },
-        },
-        ...(userId && {
-          likes: {
-            where: { userId },
-            select: { userId: true },
-          },
-        }),
-        _count: {
-          select: {
-            likes: true,
-            comments: true,
-          },
-        },
-      },
-    });
-
-    const reviews = data.map((review: any) => ({
-      ...review,
-      isLikedByCurrentUser: review.likes.length > 0,
-    }));
+    const reviews = await reviewService.listByComic(userId, id, releaseId);
 
     return NextResponse.json(
       { status: "success", data: reviews },
       { status: 200 },
     );
   } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { status: "error", message: "Internal server error" },
-      { status: 500 },
-    );
+    return handleError(error);
   }
 }

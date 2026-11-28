@@ -30,6 +30,10 @@ const ComicReview = ({
   const [isExpanded, setIsExpanded] = useState(false);
   const router = useRouter();
 
+  // Release-level reviews target a specific release; otherwise they target the comic.
+  const reviewTargetName = review.release?.title ?? review.comic.name;
+  const reviewTargetImage = review.release?.coverImage ?? review.comic.image;
+
   const toggleSpoilers = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -132,14 +136,14 @@ const ComicReview = ({
       }`}
       onClick={handleReviewClick}
     >
-      {/* Comic Info Section - Clickable */}
+      {/* Reviewed Release or Comic - Clickable */}
       <Link href={`/comics/${review.comic.id}`} className="block">
         <div className="flex items-center gap-3 mb-4 pb-4 border-b border-zinc-700 hover:bg-zinc-750 transition-colors duration-200 rounded-lg p-2 -m-2">
           <div className="shrink-0">
-            {review.comic.image ? (
+            {reviewTargetImage ? (
               <img
-                src={review.comic.image}
-                alt={review.comic.name}
+                src={reviewTargetImage}
+                alt={reviewTargetName}
                 className="w-10 h-12 sm:w-12 sm:h-16 rounded border border-zinc-700 object-cover"
               />
             ) : (
@@ -150,14 +154,30 @@ const ComicReview = ({
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-zinc-100 truncate text-base sm:text-lg">
-              {review.comic.name}
+              {reviewTargetName}
             </h3>
-            {review.comic.numberOfIssues && (
+            {review.release ? (
+              <>
+                <p className="text-zinc-400 text-xs sm:text-sm">
+                  {review.comic.name}
+                </p>
+                <p className="text-zinc-500 text-xs sm:text-sm">
+                  {[
+                    review.release.releaseType,
+                    review.release.volumeNumber
+                      ? `Vol. ${review.release.volumeNumber}`
+                      : null,
+                    review.release.issueNumber
+                      ? `Issue #${review.release.issueNumber}`
+                      : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              </>
+            ) : (
               <p className="text-zinc-400 text-xs sm:text-sm">
-                Issues:{" "}
-                {review.comic.isGraphicNovel
-                  ? "Graphic Novel"
-                  : review.comic.numberOfIssues}
+                {review.comic.publisher}
               </p>
             )}
           </div>
@@ -220,9 +240,9 @@ const ComicReview = ({
                 ? `${window.location.origin}/reviews/${review.id}`
                 : ""
             }
-            title={`${review.user.fullname}'s review of ${review.comic.name}`}
+            title={`${review.user.fullname}'s review of ${reviewTargetName}`}
             text={`Check out this ${starGenerator(review.rating)} review of ${
-              review.comic.name
+              reviewTargetName
             } by ${review.user.fullname}!`}
           />
           <ReviewActions

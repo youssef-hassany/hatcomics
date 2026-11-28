@@ -10,21 +10,35 @@ interface ReviewUser {
   badges?: RawBadge[];
 }
 
-interface Comic {
+// Slim comic as returned by the review endpoints (see lib/review-serializer.ts).
+// It used to be the whole Comic row.
+export interface ReviewComic {
   id: string;
   name: string;
-  numberOfIssues: number;
   image?: string | null;
-  description?: string | null;
-  isGraphicNovel: boolean;
-  createdAt?: string | Date;
-  updatedAt?: string | Date;
+  publisher: string;
+  description?: string;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+}
+
+// Present on release-level reviews, null on title-level reviews.
+export interface ReviewRelease {
+  id: string;
+  title: string;
+  releaseType: string;
+  issueNumber: string | null;
+  volumeNumber: string | null;
+  coverImage: string | null;
 }
 
 export interface Review {
   id: string;
   user: ReviewUser;
-  comic: Comic;
+  comic: ReviewComic;
+  releaseId: string | null;
+  release: ReviewRelease | null;
+  scope: "comic" | "release";
   rating: number;
   description?: string | null;
   spoiler: boolean;

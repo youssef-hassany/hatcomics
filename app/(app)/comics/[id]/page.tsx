@@ -4,6 +4,8 @@ import { Metadata } from "next";
 import React from "react";
 import ComicReviewForm from "@/components/reviews/ComicReviewForm";
 import ComicReviewsList from "@/components/reviews/ComicReviewsList";
+import { auth } from "@clerk/nextjs/server";
+import ComicReleases from "@/components/release/ComicReleases";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -114,10 +116,26 @@ const page = async ({ params }: Props) => {
     );
   }
 
+  const { userId } = await auth();
+  const viewer = userId
+    ? await prisma.user.findUnique({
+        where: { id: userId },
+        select: { role: true },
+      })
+    : null;
+  const canManageReleases = viewer?.role == "admin" || viewer?.role == "owner";
+
   return (
     <>
       {/* @ts-expect-error: bla bla bla bla bla */}
       <ComicContent initialComic={comic} />
+
+      <ComicReleases
+        comicId={comic.id}
+        canManage={canManageReleases}
+        comicImage={comic.image}
+      />
+
       <ComicReviewForm comicId={comic.id} />
 
       <div className="bg-zinc-900 p-4">

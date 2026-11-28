@@ -8,10 +8,12 @@ import ComicReview from "./ComicReview";
 
 interface Props {
   comicId: string;
+  // When set, lists that release's reviews. When omitted, lists title-level reviews only.
+  releaseId?: string;
 }
 
-const ComicReviewsList = ({ comicId }: Props) => {
-  const { data: reviews, isPending } = useGetComicReviews(comicId);
+const ComicReviewsList = ({ comicId, releaseId }: Props) => {
+  const { data: reviews, isPending } = useGetComicReviews(comicId, releaseId);
   const { data: loggedInUser } = useGetLoggedInUser();
 
   if (isPending) {
@@ -26,6 +28,14 @@ const ComicReviewsList = ({ comicId }: Props) => {
 
   if (!reviews) {
     return null;
+  }
+
+  if (reviews.length === 0) {
+    return (
+      <p className="text-zinc-400">
+        No reviews yet. Be the first to share your thoughts!
+      </p>
+    );
   }
 
   return (

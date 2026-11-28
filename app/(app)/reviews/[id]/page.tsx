@@ -13,6 +13,16 @@ async function getReviewData(reviewId: string) {
       },
       include: {
         comic: true,
+        release: {
+          select: {
+            id: true,
+            title: true,
+            releaseType: true,
+            issueNumber: true,
+            volumeNumber: true,
+            coverImage: true,
+          },
+        },
         user: {
           select: {
             id: true,
@@ -59,12 +69,18 @@ export async function generateMetadata({
     };
   }
 
-  const title = `${review.user.username}'s Review of ${review.comic.name}`;
+  // Release reviews are about a specific issue/volume, not the whole title
+  const targetName = review.release
+    ? `${review.comic.name} - ${review.release.title}`
+    : review.comic.name;
+  const targetImage = review.release?.coverImage ?? review.comic.image;
+
+  const title = `${review.user.username}'s Review of ${targetName}`;
   const description = review.description
     ? `${review.description.slice(0, 155)}${
         review.description.length > 155 ? "..." : ""
       }`
-    : `A ${review.rating}/5 star review of ${review.comic.name} by ${review.user.username}`;
+    : `A ${review.rating}/5 star review of ${targetName} by ${review.user.username}`;
 
   const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://hat-comics.com";
   const reviewUrl = `${baseUrl}/reviews/${review.id}`;
@@ -83,10 +99,10 @@ export async function generateMetadata({
       authors: [review.user.username],
       images: [
         {
-          url: review.comic.image || `${baseUrl}/default-og-image.jpg`,
+          url: targetImage || `${baseUrl}/default-og-image.jpg`,
           width: 1200,
           height: 630,
-          alt: `${review.comic.name} cover`,
+          alt: `${targetName} cover`,
         },
       ],
     },
@@ -94,7 +110,7 @@ export async function generateMetadata({
       card: "summary_large_image",
       title,
       description,
-      images: [review.comic.image || `${baseUrl}/default-og-image.jpg`],
+      images: [targetImage || `${baseUrl}/default-og-image.jpg`],
     },
     alternates: {
       canonical: reviewUrl,
@@ -114,9 +130,12 @@ function generateStructuredData(review: any) {
     "@type": "Review",
     itemReviewed: {
       "@type": "Book",
-      name: review.comic.name,
-      image: review.comic.image,
-      numberOfPages: review.comic.numberOfIssues,
+      name: review.release
+        ? `${review.comic.name} - ${review.release.title}`
+        : review.comic.name,
+      image: review.release?.coverImage ?? review.comic.image,
+      // issues are not pages; only meaningful for the title-level review
+      numberOfPages: review.release ? undefined : review.comic.numberOfIssues,
     },
     reviewRating: {
       "@type": "Rating",
@@ -157,6 +176,7 @@ export default async function ReviewPage({
   // Transform the data to match the Review type expectations.
   const transformedReview: Review = {
     ...review,
+    scope: review.releaseId ? "release" : "comic",
     user: {
       ...review.user,
       photo: review.user.photo ?? undefined,

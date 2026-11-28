@@ -3,6 +3,7 @@
 import { useCreateReview } from "@/hooks/reviews/useCreateReview";
 import { Star, AlertTriangle } from "lucide-react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import ComponentProtector from "../common/ComponentProtector";
@@ -10,13 +11,21 @@ import { useGetComic } from "@/hooks/comics/useGetComic";
 
 interface ComicReviewFormProps {
   comicId: string;
+  releaseId?: string; // set when reviewing a release instead of the whole title
+  initialReviewed?: boolean; // server-computed: viewer already reviewed this release
 }
 
-const ComicReviewForm = ({ comicId }: ComicReviewFormProps) => {
+const ComicReviewForm = ({
+  comicId,
+  releaseId,
+  initialReviewed = false,
+}: ComicReviewFormProps) => {
   const [rating, setRating] = useState<number>(0);
   const [hoveredRating, setHoveredRating] = useState<number>(0);
   const [review, setReview] = useState<string>("");
   const [hasSpoilers, setHasSpoilers] = useState<boolean>(false);
+  const [submitted, setSubmitted] = useState<boolean>(false);
+  const router = useRouter();
 
   const { mutateAsync: createReview, isPending: isLoading } = useCreateReview();
   const { data: comic } = useGetComic(comicId);
@@ -33,6 +42,7 @@ const ComicReviewForm = ({ comicId }: ComicReviewFormProps) => {
         rating,
         description: review.trim() || undefined,
         spoiler: hasSpoilers,
+        releaseId,
         comicId,
       };
 
@@ -42,10 +52,14 @@ const ComicReviewForm = ({ comicId }: ComicReviewFormProps) => {
       setReview("");
       setHasSpoilers(false);
 
+      setSubmitted(true);
+      router.refresh(); // re-render server components (e.g. the release header average)
       toast.success("Review Added, You got 2 points!");
     } catch (error) {
       console.error(error);
-      toast.error("Failed To Add Review");
+      toast.error(
+        error instanceof Error ? error.message : "Failed To Add Review",
+      );
     }
   };
 
@@ -84,8 +98,8 @@ const ComicReviewForm = ({ comicId }: ComicReviewFormProps) => {
               isFullStar || isHalfStar
                 ? "text-zinc-700"
                 : isHovered
-                ? "text-zinc-500"
-                : "text-zinc-600 hover:text-zinc-500"
+                  ? "text-zinc-500"
+                  : "text-zinc-600 hover:text-zinc-500"
             }`}
           />
 
@@ -155,14 +169,17 @@ const ComicReviewForm = ({ comicId }: ComicReviewFormProps) => {
     return rating.toString();
   };
 
-  if (comic?.isReviewed) {
+  // release forms use the server-computed flag; the title form uses the comic query
+  if ((releaseId ? initialReviewed : comic?.isReviewed) || submitted) {
     return;
   }
 
   return (
     <ComponentProtector>
       <div className="bg-zinc-900 shadow-xl border border-zinc-800 p-6 lg:p-8">
-        <h3 className="text-2xl font-bold text-zinc-100 mb-6">Rate & Review</h3>
+        <h3 className="text-2xl font-bold text-zinc-100 mb-6">
+          {releaseId ? "Rate this release" : "Rate & Review"}
+        </h3>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Star Rating */}
@@ -197,7 +214,9 @@ const ComicReviewForm = ({ comicId }: ComicReviewFormProps) => {
               rows={6}
               value={review}
               onChange={(e) => setReview(e.target.value)}
-              placeholder="Share your thoughts about this comic..."
+              placeholder={`Share your thoughts about this ${
+                releaseId ? "release" : "comic"
+              }...`}
               className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-vertical min-h-[120px]"
               disabled={isLoading}
             />
