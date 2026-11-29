@@ -10,6 +10,7 @@ import {
   Plus,
   ExternalLink,
   Coffee,
+  ChevronRight,
 } from "lucide-react";
 import { ComicPreview } from "@/types/Comic";
 import { useGetComic } from "@/hooks/comics/useGetComic";
@@ -83,57 +84,64 @@ const ComicContent = ({ initialComic }: ComicContentProps) => {
                 />
               </div>
 
-              <div className="flex items-center gap-4 my-3">
-                {isUserAdmin && (
-                  <Button
-                    variant="secondary"
-                    onClick={() => setIsUpdateOpen(true)}
-                    className="flex items-center gap-2"
-                  >
-                    <Pencil size={16} />
-                    <span>Edit</span>
-                  </Button>
-                )}
-
-                {isUserAccessible && (
-                  <Button
-                    onClick={() => setIsAddReadingLinkOpen(true)}
-                    className="flex items-center gap-2"
-                  >
-                    <Plus size={16} />
-                    <span>Add Link</span>
-                  </Button>
-                )}
-
+              {/* Actions */}
+              <div className="mt-4 space-y-3">
+                {/* Readlist: the main reader action, full width */}
                 {comic && user && (
-                  <ReadlistToggleButton
-                    comicId={comic?.id}
-                    userId={user?.id}
-                    isInReadlist={comic.isInReadlist}
-                  />
+                  <div className="[&>button]:w-full [&>button]:justify-center [&>button]:min-h-11">
+                    <ReadlistToggleButton
+                      comicId={comic?.id}
+                      userId={user?.id}
+                      isInReadlist={comic.isInReadlist}
+                    />
+                  </div>
+                )}
+
+                {/* Book club */}
+                {comic?.id && (
+                  <Link
+                    href={`/comics/${comic?.id}/book-club`}
+                    className="group flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-3 transition-colors duration-200 hover:border-orange-500/50 hover:bg-zinc-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60"
+                  >
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-500/10 text-orange-400">
+                      <Coffee size={20} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold text-zinc-100">
+                        Book club
+                      </span>
+                      <span className="block text-xs text-zinc-400">
+                        Join the discussion
+                      </span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-orange-400" />
+                  </Link>
+                )}
+
+                {/* Staff tools, visually separated from reader actions */}
+                {isUserAccessible && (
+                  <div className="flex gap-2 border-t border-zinc-800 pt-3">
+                    {isUserAdmin && (
+                      <Button
+                        variant="secondary"
+                        onClick={() => setIsUpdateOpen(true)}
+                        className="flex min-h-11 flex-1 items-center justify-center gap-2"
+                      >
+                        <Pencil size={16} />
+                        <span>Edit</span>
+                      </Button>
+                    )}
+
+                    <Button
+                      onClick={() => setIsAddReadingLinkOpen(true)}
+                      className="flex min-h-11 flex-1 items-center justify-center gap-2"
+                    >
+                      <Plus size={16} />
+                      <span>Add link</span>
+                    </Button>
+                  </div>
                 )}
               </div>
-              {/* {isUserAdmin && (
-                <Button
-                  onClick={() => {
-                    handleSendLinksToTable();
-                  }}
-                  className="flex items-center gap-2"
-                  isLoading={isSendingToTable}
-                >
-                  <span>Send Links To Table</span>
-                </Button>
-              )} */}
-
-              {comic?.id && (
-                <Link
-                  href={`/comics/${comic?.id}/book-club`}
-                  className="bg-zinc-700 my-3 flex items-center gap-2 p-3 rounded-xl w-fit hover:bg-zinc-800 duration-200"
-                >
-                  <span>Go To the book club</span>
-                  <Coffee />
-                </Link>
-              )}
             </div>
 
             {/* Comic Info */}
@@ -222,7 +230,7 @@ const ComicContent = ({ initialComic }: ComicContentProps) => {
                             year: "numeric",
                             month: "long",
                             day: "numeric",
-                          }
+                          },
                         )}
                       </p>
                     </div>

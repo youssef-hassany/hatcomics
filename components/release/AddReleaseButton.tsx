@@ -175,7 +175,7 @@ export default function AddReleaseButton({ comicId }: Props) {
               variant={mode === "bulk" ? "primary" : "outline"}
               onClick={() => switchMode("bulk")}
             >
-              Bulk range
+              Multple Releases
             </Button>
           </div>
 

@@ -62,7 +62,7 @@ const HomePage = () => {
   return (
     <div className="min-h-screen bg-zinc-900">
       {/* Welcome Header */}
-      <div className="px-4 sm:px-6 lg:px-8 pt-6 pb-4">
+      <div className="px-4 sm:px-6 lg:px-8 lg:pt-6 pt-14 pb-4">
         <h1 className="text-xl sm:text-2xl font-bold text-zinc-100">
           Welcome back, {currentUser?.fullname || "Comic Fan"}
         </h1>

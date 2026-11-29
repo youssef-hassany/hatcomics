@@ -37,7 +37,7 @@ export const ReadlistToggleButton = ({
       toast.success(
         `Comic ${
           !isComicInReadlist ? "Added To" : "Removed From"
-        } Your ReadList`
+        } Your ReadList`,
       );
     } catch (error) {
       setIsComicInReadlist((prev) => !prev);
@@ -85,6 +85,10 @@ export const ReadlistToggleButton = ({
           ${isComicInReadlist ? "fill-current" : ""}
         `}
         />
+
+        <p className="text-sm font-bold">
+          {isComicInReadlist ? "Remove From Readlist" : "Add To Readlist"}
+        </p>
       </button>
     </ComponentProtector>
   );
