@@ -13,6 +13,18 @@ export const communityAccounts = [
     verified: true,
   },
   {
+    id: 11,
+    name: "ComicSpot",
+    type: "store",
+    description: "Your go-to Comic destination, Shipping all over Egypt.",
+    platform: "Tiktok",
+    followers: "1K+",
+    avatar:
+      "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/30123c6f3319113496db6cc7f509116b~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=14579&refresh_token=963f1d47&x-expires=1796335200&x-signature=QT%2BzklwXbZsfbx%2FGCpNA0V%2BQBdw%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=my3",
+    link: "https://comicspot.co",
+    verified: true,
+  },
+  {
     id: 8,
     name: "Comics Store",
     type: "store",

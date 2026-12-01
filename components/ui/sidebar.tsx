@@ -123,16 +123,6 @@ export default function Sidebar() {
       ),
     },
     {
-      title: "Profile",
-      url: `/profile/${user?.username}`,
-      icon: (
-        <User
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
-      ),
-    },
-    {
       title: "Notifications",
       url: `/notifications`,
       icon: (
@@ -142,6 +132,16 @@ export default function Sidebar() {
         />
       ),
       count: notificationsCount,
+    },
+    {
+      title: "Profile",
+      url: `/profile/${user?.username}`,
+      icon: (
+        <User
+          size={20}
+          className="group-hover:text-orange-500 transition-colors"
+        />
+      ),
     },
     {
       title: "Community",
