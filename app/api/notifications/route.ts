@@ -1,3 +1,4 @@
+// app/api/notifications/route.ts
 import { NoUserError } from "@/lib/utils";
 import { notificationService } from "@/services/notification.service";
 import { auth } from "@clerk/nextjs/server";
@@ -11,18 +12,17 @@ export async function GET() {
       return;
     }
 
-    const notifications = await notificationService.getUserNotifications(
-      userId
-    );
+    const notifications =
+      await notificationService.getUserNotifications(userId);
 
     return NextResponse.json(
       { status: "success", data: notifications },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     return NextResponse.json(
       { status: "error", message: `Internal Server Error: ${error}` },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

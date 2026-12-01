@@ -1,3 +1,4 @@
+// app/api/notifications/[id]/route.ts
 import { NoUserError } from "@/lib/utils";
 import { notificationService } from "@/services/notification.service";
 import { auth } from "@clerk/nextjs/server";
@@ -5,7 +6,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function PATCH(
   request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   try {
     const { userId } = await auth();
@@ -18,7 +19,7 @@ export async function PATCH(
     if (!id) {
       return NextResponse.json(
         { status: "error", message: "Missing Notification Id" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -34,12 +35,12 @@ export async function PATCH(
 
     return NextResponse.json(
       { status: "success", message: "Notification marked as read" },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     return NextResponse.json(
       { status: "error", message: `Internal Server error: ${error}` },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

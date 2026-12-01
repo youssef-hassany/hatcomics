@@ -17,7 +17,8 @@ export default function NotificationsPage() {
   const { data: notificationsData, isLoading, error } = useGetNotifications();
 
   // Mutation hooks for marking as read
-  const readAllNotificationMutation = useReadAllNotification();
+  const { mutate: readAll, isPending: isMarkingAllAsRead } =
+    useReadAllNotification();
 
   // Memoize combined notifications
   const allNotifications = useMemo(() => {
@@ -32,7 +33,7 @@ export default function NotificationsPage() {
       })),
     ].sort(
       (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );
   }, [notificationsData]);
 
@@ -50,15 +51,8 @@ export default function NotificationsPage() {
   }, [allNotifications]);
 
   const handleMarkAllAsRead = useCallback(() => {
-    const unreadIndividual =
-      notificationsData?.individual.filter((n) => !n.isRead) || [];
-    const unreadBroadcast =
-      notificationsData?.broadcast.filter((n) => !n.isRead) || [];
-
-    [...unreadIndividual, ...unreadBroadcast].forEach((notification) => {
-      readAllNotificationMutation.mutate(notification.id);
-    });
-  }, [notificationsData, readAllNotificationMutation]);
+    readAll();
+  }, [readAll]);
 
   if (isLoading) {
     return <NotificationsSkeleton />;
@@ -86,7 +80,7 @@ export default function NotificationsPage() {
           totalCount={allNotifications.length}
           unreadCount={unreadCount}
           onMarkAllAsRead={handleMarkAllAsRead}
-          isMarkingAllAsRead={readAllNotificationMutation.isPending}
+          isMarkingAllAsRead={isMarkingAllAsRead}
         />
 
         <NotificationList notifications={filteredNotifications} />

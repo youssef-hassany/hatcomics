@@ -1,18 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-const readAllNotification = async (notificationId: string | undefined) => {
-  if (!notificationId) return;
+const readAllNotifications = async () => {
+  const response = await fetch("/api/notifications/read-all", {
+    method: "PATCH",
+  });
 
-  try {
-    const response = await fetch(`/api/notifications/${notificationId}`, {
-      method: "PATCH",
-    });
-    if (!response.ok) {
-      throw new Error("Error loading notifications");
-    }
-  } catch (error) {
-    console.error(error);
-    throw error;
+  if (!response.ok) {
+    throw new Error("Failed to mark all notifications as read");
   }
 };
 
@@ -21,7 +15,7 @@ export const useReadAllNotification = () => {
 
   return useMutation({
     mutationKey: ["read-all-notification"],
-    mutationFn: readAllNotification,
+    mutationFn: readAllNotifications,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["notifications"] });
       queryClient.invalidateQueries({ queryKey: ["notifications-count"] });

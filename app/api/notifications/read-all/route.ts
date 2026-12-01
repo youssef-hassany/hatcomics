@@ -1,3 +1,4 @@
+// app/api/notifications/read-all/route.ts
 import { NoUserError } from "@/lib/utils";
 import { notificationService } from "@/services/notification.service";
 import { auth } from "@clerk/nextjs/server";
@@ -15,12 +16,12 @@ export async function PATCH() {
 
     return NextResponse.json(
       { status: "success", message: "All Notification marked as read" },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     return NextResponse.json(
       { status: "error", message: `Internal Server error: ${error}` },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

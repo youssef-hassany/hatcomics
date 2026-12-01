@@ -8,7 +8,7 @@ export class NotificationService {
     actorId: string,
     entityType: EntityType,
     entityId: string,
-    url: string
+    url: string,
   ) {
     if (recipientId === actorId) return; // Don't notify yourself
 
@@ -52,7 +52,7 @@ export class NotificationService {
     actorId: string,
     entityType: EntityType,
     entityId: string,
-    url: string
+    url: string,
   ) {
     if (recipientId === actorId) return;
 
@@ -90,7 +90,7 @@ export class NotificationService {
     actorId: string,
     commentId: string,
     replyId: string,
-    url: string
+    url: string,
   ) {
     if (recipientId === actorId) return;
 
@@ -142,7 +142,7 @@ export class NotificationService {
         data.type,
         data.entityType,
         newCount,
-        data.actorId === existingNotification.actorId
+        data.actorId === existingNotification.actorId,
       );
 
       await prisma.userNotification.update({
@@ -175,7 +175,7 @@ export class NotificationService {
   async notifyFollowersOfNewPost(
     authorId: string,
     postId: string,
-    url: string
+    url: string,
   ) {
     await prisma.broadcastNotification.create({
       data: {
@@ -195,7 +195,7 @@ export class NotificationService {
   async notifyFollowersOfNewReview(
     authorId: string,
     reviewId: string,
-    url: string
+    url: string,
   ) {
     await prisma.broadcastNotification.create({
       data: {
@@ -215,7 +215,7 @@ export class NotificationService {
   async notifyFollowersOfNewRoadmap(
     authorId: string,
     roadmapId: string,
-    url: string
+    url: string,
   ) {
     await prisma.broadcastNotification.create({
       data: {
@@ -235,7 +235,7 @@ export class NotificationService {
   async notifyFollowersOfNewList(
     authorId: string,
     listId: string,
-    url: string | undefined
+    url: string | undefined,
   ) {
     await prisma.broadcastNotification.create({
       data: {
@@ -318,7 +318,7 @@ export class NotificationService {
 
     return {
       individual: individualNotifications.map(
-        this.formatIndividualNotification
+        this.formatIndividualNotification,
       ),
       broadcast: relevantBroadcasts.map((b) => ({
         ...b,
@@ -328,43 +328,13 @@ export class NotificationService {
   }
 
   async getUnreadCount(userId: string): Promise<number> {
-    const individualCount = await prisma.userNotification.count({
-      where: {
-        recipientId: userId,
-        readAt: null,
-      },
-    });
-
-    // Count unread broadcasts
-    const allBroadcasts = await prisma.broadcastNotification.findMany({
-      where: {
-        OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-      },
-      include: {
-        reads: {
-          where: { userId },
-        },
-      },
-    });
-
-    const userFollowingIds = await prisma.follow.findMany({
-      where: { followerId: userId },
-      select: { followingId: true },
-    });
-    const followingSet = new Set(userFollowingIds.map((f) => f.followingId));
-
-    const unreadBroadcasts = allBroadcasts.filter((broadcast) => {
-      if (broadcast.reads.length > 0) return false;
-
-      const criteria = broadcast.targetCriteria as any;
-      if (criteria.type === "all") return true;
-      if (criteria.type === "followers" && criteria.userId) {
-        return followingSet.has(criteria.userId);
-      }
-      return false;
-    }).length;
-
-    return individualCount + unreadBroadcasts;
+    const [individualCount, unreadBroadcastIds] = await Promise.all([
+      prisma.userNotification.count({
+        where: { recipientId: userId, readAt: null },
+      }),
+      this.getUnreadBroadcastIds(userId),
+    ]);
+    return individualCount + unreadBroadcastIds.length;
   }
 
   async markNotificationAsRead(userId: string, notificationId: string) {
@@ -377,14 +347,54 @@ export class NotificationService {
     });
   }
 
+  // Shared helper: IDs of unread broadcasts that are relevant to this user
+  private async getUnreadBroadcastIds(userId: string): Promise<string[]> {
+    const [broadcasts, following] = await Promise.all([
+      prisma.broadcastNotification.findMany({
+        where: {
+          AND: [
+            { OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+            { reads: { none: { userId } } }, // unread, filtered in the DB
+          ],
+        },
+        select: { id: true, targetCriteria: true },
+      }),
+      prisma.follow.findMany({
+        where: { followerId: userId },
+        select: { followingId: true },
+      }),
+    ]);
+
+    const followingSet = new Set(following.map((f) => f.followingId));
+
+    return broadcasts
+      .filter((b) => {
+        const criteria = b.targetCriteria as any;
+        if (criteria.type === "all") return true;
+        if (criteria.type === "followers" && criteria.userId) {
+          return followingSet.has(criteria.userId);
+        }
+        return false;
+      })
+      .map((b) => b.id);
+  }
+
   async markAllAsRead(userId: string) {
-    await prisma.userNotification.updateMany({
-      where: {
-        recipientId: userId,
-        readAt: null,
-      },
-      data: { readAt: new Date() },
-    });
+    const unreadBroadcastIds = await this.getUnreadBroadcastIds(userId);
+
+    await prisma.$transaction([
+      prisma.userNotification.updateMany({
+        where: { recipientId: userId, readAt: null },
+        data: { readAt: new Date() },
+      }),
+      prisma.userBroadcastRead.createMany({
+        data: unreadBroadcastIds.map((id) => ({
+          userId,
+          broadcastNotificationId: id,
+        })),
+        skipDuplicates: true,
+      }),
+    ]);
   }
 
   async markBroadcastAsRead(userId: string, broadcastId: string) {
@@ -425,7 +435,7 @@ export class NotificationService {
     type: NotificationType,
     entityType: EntityType,
     count: number,
-    sameActor: boolean
+    sameActor: boolean,
   ): string {
     const entityName = entityType.toLowerCase();
 
