@@ -1,6 +1,9 @@
 import React, { useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Plus, X, Image as ImageIcon } from "lucide-react";
+import { Textarea } from "@/components/ui/Textarea";
+import IconButton from "@/components/ui/IconButton";
+import { display } from "@/components/ui/comic";
 
 interface ThreadBlock {
   id: string;
@@ -144,7 +147,7 @@ const ThreadBuilder: React.FC<ThreadBuilderProps> = ({ onContentChange }) => {
   };
 
   return (
-    <div className="space-y-3 md:space-y-4">
+    <div className="space-y-5">
       {blocks.map((block, index) => (
         <ThreadBlockComponent
           key={block.id}
@@ -159,14 +162,11 @@ const ThreadBuilder: React.FC<ThreadBuilderProps> = ({ onContentChange }) => {
         />
       ))}
 
-      {/* Add Block Button */}
-      <div className="flex justify-center pt-3">
-        <Button
-          type="button"
-          onClick={addBlock}
-          style={{ padding: "1rem", borderRadius: "50%" }}
-        >
-          <Plus size={20} />
+      {/* Add another part */}
+      <div className="flex justify-center pt-2">
+        <Button type="button" variant="secondary" onClick={addBlock}>
+          <Plus className="h-5 w-5" aria-hidden="true" />
+          Add another part
         </Button>
       </div>
     </div>
@@ -209,67 +209,68 @@ const ThreadBlockComponent: React.FC<ThreadBlockComponentProps> = ({
     return null;
   };
 
+  const imageSrc = getImageSrc();
+
   return (
-    <div className="bg-zinc-800/50 rounded-lg border border-zinc-700/50 p-3 md:p-4 relative group">
-      {/* Block number and remove button */}
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-xs text-zinc-400 font-medium">
-          Thread {index + 1}
+    <div className="border-[3px] border-zinc-700 bg-zinc-900 p-4">
+      {/* Part number and remove button */}
+      <div className="mb-3 flex items-center justify-between">
+        <span className={`${display.className} text-xl tracking-wide text-yellow-300`}>
+          Part {index + 1}
         </span>
 
         {totalBlocks > 1 && (
-          <Button
-            type="button"
+          <IconButton
+            label={`Remove part ${index + 1}`}
             onClick={onRemoveBlock}
-            style={{ padding: "0.5rem", borderRadius: "50%" }}
+            className="h-8 min-w-8 text-zinc-300 hover:text-red-400"
           >
-            <X size={12} />
-          </Button>
+            <X className="h-4 w-4" />
+          </IconButton>
         )}
       </div>
 
-      {/* Text Input */}
-      <div className="mb-3">
-        <textarea
-          value={block.text}
-          onChange={(e) => onTextChange(e.target.value)}
-          placeholder={`What's happening?`}
-          className="w-full min-h-[80px] md:min-h-[100px] p-3 bg-transparent border border-zinc-600/50 rounded-md text-zinc-100 placeholder-zinc-500 resize-none focus:outline-none focus:ring-1 focus:ring-orange-500/50 focus:border-orange-500/50 transition-colors"
-        />
-      </div>
+      {/* Text */}
+      <Textarea
+        aria-label={`Part ${index + 1} text`}
+        value={block.text}
+        onChange={(e) => onTextChange(e.target.value)}
+        placeholder="What's happening?"
+        minRows={3}
+        className="min-h-[90px]"
+      />
 
-      {/* Image Preview */}
-      {(getImageSrc() || isUploading) && (
-        <div className="mb-3">
+      {/* Image */}
+      {(imageSrc || isUploading) && (
+        <div className="mt-4">
           {isUploading ? (
-            <div className="flex items-center justify-center p-6 md:p-8 bg-zinc-900/30 rounded-md border border-dashed border-zinc-600">
-              <div className="text-center">
-                <div className="w-5 h-5 border-2 border-orange-500 border-t-transparent rounded-full animate-spin mx-auto mb-2"></div>
-                <span className="text-zinc-400 text-sm">Uploading...</span>
-              </div>
+            <div className="flex items-center justify-center gap-3 border-2 border-dashed border-zinc-600 p-8 text-sm font-semibold text-yellow-300">
+              <div className="h-5 w-5 animate-spin border-2 border-yellow-300 border-t-transparent" />
+              Uploading…
             </div>
           ) : (
-            <div className="relative">
+            <div className="relative w-fit">
               <img
-                src={getImageSrc()!}
-                alt="Thread attachment"
-                className="max-w-full h-auto rounded-md max-h-40 md:max-h-48 object-cover"
+                src={imageSrc!}
+                alt={`Image for part ${index + 1}`}
+                className="h-auto max-h-48 max-w-full border-[3px] border-black object-cover"
               />
               <button
                 type="button"
                 onClick={onRemoveImage}
-                className="absolute top-2 right-2 p-1 bg-black/60 hover:bg-black/80 rounded-full text-white transition-colors backdrop-blur-sm"
+                aria-label="Remove image"
+                className="absolute -right-3 -top-3 border-2 border-black bg-red-600 p-1 text-white shadow-[2px_2px_0_0_#000] focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
               >
-                <X className="w-3 h-3 md:w-4 md:h-4" />
+                <X className="h-4 w-4" strokeWidth={3} />
               </button>
             </div>
           )}
         </div>
       )}
 
-      {/* Actions */}
-      {!getImageSrc() && !isUploading && (
-        <div className="flex items-center">
+      {/* Add image */}
+      {!imageSrc && !isUploading && (
+        <div className="mt-4">
           <input
             ref={fileInputRef}
             type="file"
@@ -279,11 +280,12 @@ const ThreadBlockComponent: React.FC<ThreadBlockComponentProps> = ({
           />
           <Button
             type="button"
+            variant="secondary"
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 hover:bg-zinc-700/50 h-8 px-2"
+            className="px-3 py-0.5 text-base"
           >
-            <ImageIcon className="w-4 h-4" />
-            <span className="hidden sm:inline text-sm">Add Image</span>
+            <ImageIcon className="h-4 w-4" aria-hidden="true" />
+            Add image
           </Button>
         </div>
       )}

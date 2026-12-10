@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useEffect, useRef, useCallback } from "react";
-import Link from "next/link";
-import NoPostsMsg from "@/components/posts/NoPostsMsg";
-import { RoadmapPreviewSkeleton } from "@/components/roadmap/RoadmapPreviewSkeleton";
+import {
+  RoadmapPreviewSkeleton,
+  roadmapGrid,
+} from "@/components/roadmap/RoadmapPreviewSkeleton";
+import RoadmapsHeader from "@/components/roadmap/RoadmapsHeader";
+import { ComicButton, EmptyState, HalftoneSection } from "@/components/ui/comic";
 import { RoadmapPreviewCard } from "@/components/roadmap/RoadmapPreview";
 import { useGetRoadmapsList } from "@/hooks/roadmaps/useGetRoadmapsList";
-import { Edit3, Map, Plus } from "lucide-react";
+import { Map } from "lucide-react";
 
 const PostsPage: React.FC = () => {
   const { data, isLoading, isFetchingNextPage, fetchNextPage, hasNextPage } =
@@ -48,50 +51,22 @@ const PostsPage: React.FC = () => {
   }, [handleObserver]);
 
   return (
-    <div className="min-h-screen bg-zinc-900 pb-8">
-      <div className="max-w-4xl mx-auto px-4">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white py-12 px-4">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-3 mb-4">
-              <Map className="w-8 h-8 text-orange-600" />
-              <h1 className="text-4xl font-bold">Roadmaps</h1>
-            </div>
-            <p className="text-zinc-200 text-lg max-w-2xl mb-6">
-              Take a Look at Our Users Comic Roadmaps
-            </p>
-          </div>
-          <div className="flex items-center gap-3 mb-8">
-            <Link
-              href="roadmaps/create"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-600 text-white rounded-full font-medium hover:bg-orange-700 transition-all hover:shadow-lg"
-            >
-              <Plus className="w-4 h-4" />
-              Create New
-            </Link>
+    <div className="min-h-screen bg-[#101014]">
+      <RoadmapsHeader />
 
-            <Link
-              href="roadmaps/draft"
-              className="inline-flex items-center gap-2 px-5 py-2.5 border border-orange-600/30 text-orange-400 rounded-full font-medium hover:border-orange-600 hover:text-orange-300 transition-all"
-            >
-              <Edit3 className="w-4 h-4" />
-              Manage
-            </Link>
-          </div>
-        </div>
-
+      <HalftoneSection variant="ink" width="6xl" className="py-12">
         {/* Initial loading skeleton */}
         {isLoading && (
-          <div className="space-y-6">
-            {[1, 2, 3, 4, 5].map((post) => (
+          <div className={roadmapGrid}>
+            {[1, 2, 3, 4].map((post) => (
               <RoadmapPreviewSkeleton key={post} />
             ))}
           </div>
         )}
 
-        {/* Posts List */}
-        {!isLoading && (
-          <div className="space-y-6">
+        {/* Roadmaps */}
+        {!isLoading && allRoadmaps.length > 0 && (
+          <div className={roadmapGrid}>
             {allRoadmaps.map((roadmap) => (
               <RoadmapPreviewCard key={roadmap.id} roadmap={roadmap} />
             ))}
@@ -100,24 +75,35 @@ const PostsPage: React.FC = () => {
 
         {/* Load more trigger */}
         {hasNextPage && (
-          <div ref={loadMoreRef} className="flex justify-center py-8">
+          <div ref={loadMoreRef} className="pt-8">
             {isFetchingNextPage ? (
-              <div className="space-y-6 w-full">
-                {[1, 2, 3].map((skeleton) => (
+              <div className={roadmapGrid}>
+                {[1, 2].map((skeleton) => (
                   <RoadmapPreviewSkeleton key={skeleton} />
                 ))}
               </div>
             ) : (
-              <div className="text-zinc-400 text-sm">
-                Scroll to load more...
-              </div>
+              <p className="text-center text-base font-semibold text-zinc-400">
+                Scroll to load more…
+              </p>
             )}
           </div>
         )}
 
-        {/* Empty State */}
-        {!isLoading && allRoadmaps.length === 0 && <NoPostsMsg />}
-      </div>
+        {/* Empty state */}
+        {!isLoading && allRoadmaps.length === 0 && (
+          <EmptyState
+            icon={<Map />}
+            title="No roadmaps yet"
+            description="Nobody has shared a reading order yet. Map out one you love."
+            action={
+              <ComicButton size="sm" href="/roadmaps/create">
+                Create a roadmap
+              </ComicButton>
+            }
+          />
+        )}
+      </HalftoneSection>
     </div>
   );
 };

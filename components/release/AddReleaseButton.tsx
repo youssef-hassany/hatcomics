@@ -5,6 +5,8 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/Input";
 import { Modal } from "@/components/ui/modal";
+import { Textarea } from "@/components/ui/Textarea";
+import { ComicChip, ComicSelect, FormMessage } from "@/components/ui/comic";
 import { useCreateRelease } from "@/hooks/release/useCreateRelease";
 import { useCreateBulkReleases } from "@/hooks/release/useCreateBulkReleases";
 
@@ -21,9 +23,6 @@ const RELEASE_TYPES = [
 const VOLUME_TYPES = ["volume", "tpb", "omnibus"];
 
 const MAX_BULK = 500;
-
-const fieldClass =
-  "w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all duration-200";
 
 const emptySingle = {
   title: "",
@@ -151,55 +150,45 @@ export default function AddReleaseButton({ comicId }: Props) {
 
   return (
     <>
-      <Button onClick={() => setIsOpen(true)}>
-        <Plus className="w-4 h-4 mr-1" />
+      <Button type="button" onClick={() => setIsOpen(true)}>
+        <Plus className="h-5 w-5" aria-hidden="true" />
         Add release
       </Button>
 
       {/* Rendered only when open to avoid a portal hydration mismatch */}
       {isOpen && (
-        <Modal isOpen={isOpen} onClose={handleClose}>
-          <h2 className="text-xl font-bold text-zinc-100 mb-4">Add releases</h2>
-
+        <Modal isOpen={isOpen} onClose={handleClose} title="Add releases">
           {/* Mode toggle */}
-          <div className="flex gap-2 mb-4">
-            <Button
-              type="button"
-              variant={mode === "single" ? "primary" : "outline"}
+          <div className="mb-6 flex gap-3" role="group" aria-label="How many releases">
+            <ComicChip
+              active={mode === "single"}
               onClick={() => switchMode("single")}
             >
-              Single
-            </Button>
-            <Button
-              type="button"
-              variant={mode === "bulk" ? "primary" : "outline"}
+              Single release
+            </ComicChip>
+            <ComicChip
+              active={mode === "bulk"}
               onClick={() => switchMode("bulk")}
             >
-              Multple Releases
-            </Button>
+              Range of releases
+            </ComicChip>
           </div>
 
           <form
             onSubmit={mode === "single" ? handleSingleSubmit : handleBulkSubmit}
-            className="space-y-4"
+            className="space-y-5"
           >
-            {/* Release type */}
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-zinc-300">
-                Type
-              </label>
-              <select
-                className={fieldClass}
-                value={releaseType}
-                onChange={(e) => setReleaseType(e.target.value)}
-              >
-                {RELEASE_TYPES.map((t) => (
-                  <option key={t.value} value={t.value}>
-                    {t.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <ComicSelect
+              label="Type"
+              value={releaseType}
+              onChange={(e) => setReleaseType(e.target.value)}
+            >
+              {RELEASE_TYPES.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </ComicSelect>
 
             {mode === "single" ? (
               <>
@@ -215,7 +204,7 @@ export default function AddReleaseButton({ comicId }: Props) {
 
                 <Input
                   label={numberLabel}
-                  required={releaseType === "ISSUE"}
+                  required={releaseType === "issue"}
                   placeholder="e.g. 300, 1.1, 1A, Annual"
                   value={single.number}
                   onChange={(e) =>
@@ -253,18 +242,13 @@ export default function AddReleaseButton({ comicId }: Props) {
                   }
                 />
 
-                <div className="space-y-2">
-                  <label className="block text-sm font-medium text-zinc-300">
-                    Description
-                  </label>
-                  <textarea
-                    className={`${fieldClass} min-h-24`}
-                    value={single.description}
-                    onChange={(e) =>
-                      setSingle({ ...single, description: e.target.value })
-                    }
-                  />
-                </div>
+                <Textarea
+                  label="Description"
+                  value={single.description}
+                  onChange={(e) =>
+                    setSingle({ ...single, description: e.target.value })
+                  }
+                />
               </>
             ) : (
               <>
@@ -299,9 +283,10 @@ export default function AddReleaseButton({ comicId }: Props) {
                   }
                 />
 
-                <label className="flex items-center gap-2 text-sm text-zinc-300 cursor-pointer">
+                <label className="flex cursor-pointer items-center gap-3 text-base font-semibold text-zinc-200">
                   <input
                     type="checkbox"
+                    className="h-5 w-5 cursor-pointer accent-orange-600"
                     checked={bulk.skipExisting}
                     onChange={(e) =>
                       setBulk({ ...bulk, skipExisting: e.target.checked })
@@ -312,27 +297,23 @@ export default function AddReleaseButton({ comicId }: Props) {
 
                 {/* Preview */}
                 {hasRange && (
-                  <p
-                    className={`text-sm ${
-                      bulkValid ? "text-zinc-400" : "text-red-400"
-                    }`}
-                  >
+                  <FormMessage tone={bulkValid ? "info" : "error"}>
                     {bulkValid
                       ? count === 1
                         ? `Will create 1 release: ${previewTitle(start)}`
                         : `Will create ${count} releases: ${previewTitle(start)} … ${previewTitle(end)}`
                       : count > MAX_BULK
                         ? `You can create at most ${MAX_BULK} at once`
-                        : '"To" must be greater than or equal to "From"'}
-                  </p>
+                        : 'Set "To" to a number equal to or above "From".'}
+                  </FormMessage>
                 )}
               </>
             )}
 
-            {error && <p className="text-sm text-red-400">{error}</p>}
-            {message && <p className="text-sm text-green-400">{message}</p>}
+            {error && <FormMessage tone="error">{error}</FormMessage>}
+            {message && <FormMessage tone="success">{message}</FormMessage>}
 
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-3 pt-2">
               <Button type="button" variant="secondary" onClick={handleClose}>
                 Close
               </Button>

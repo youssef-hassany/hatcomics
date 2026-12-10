@@ -1,49 +1,51 @@
+"use client";
+
 import React from "react";
 import { Loader2 } from "lucide-react";
+import { ComicButton } from "@/components/ui/comic";
+import type { ShadowColor } from "@/components/ui/comic/utils";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "outline";
+  variant?: "primary" | "secondary" | "outline" | "danger";
+  size?: "sm" | "md" | "lg";
+  /** Hard-shadow colour; defaults to the variant's. Use "light"/"orange" on dark panels. */
+  shadow?: ShadowColor;
   isLoading?: boolean;
   children: React.ReactNode;
 }
 
+const variantMap = {
+  primary: "primary",
+  secondary: "outline",
+  outline: "yellow",
+  danger: "danger",
+} as const;
+
+/**
+ * Form/action button with a loading state, drawn by the comic kit's ComicButton.
+ * Defaults to the native `type="submit"` so it keeps working inside forms.
+ * For links or other kit variants, use ComicButton directly.
+ */
 export const Button: React.FC<ButtonProps> = ({
   variant = "primary",
+  size = "sm",
   isLoading = false,
   disabled,
+  type = "submit",
   children,
-  className = "",
   ...props
-}) => {
-  const baseStyles = `inline-flex items-center justify-center px-4 py-2 rounded-xl text-white font-medium transition-all duration-200 focus:outline-none ${
-    disabled ? "cursor-not-allowed" : "cursor-pointer"
-  }`;
-
-  const variantStyles = {
-    primary: "bg-orange-600 hover:bg-orange-700",
-    secondary: "bg-zinc-700 hover:bg-zinc-800",
-    outline:
-      "bg-transparent border-2 border-orange-700 text-orange-700 hover:bg-orange-700 hover:text-zinc-800",
-  };
-
-  const isDisabled = disabled || isLoading;
-
-  return (
-    <button
-      className={`${baseStyles} ${variantStyles[variant]} ${
-        isDisabled ? "opacity-60 cursor-not-allowed" : ""
-      } ${className}`}
-      disabled={isDisabled}
-      {...props}
-    >
-      {isLoading ? (
-        <>
-          {children}
-          <Loader2 className="w-5 h-5 animate-spin text-white ml-1" />
-        </>
-      ) : (
-        children
-      )}
-    </button>
-  );
-};
+}) => (
+  <ComicButton
+    variant={variantMap[variant]}
+    size={size}
+    type={type}
+    disabled={disabled || isLoading}
+    aria-busy={isLoading || undefined}
+    {...props}
+  >
+    {children}
+    {isLoading && (
+      <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+    )}
+  </ComicButton>
+);

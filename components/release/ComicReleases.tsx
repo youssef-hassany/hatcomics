@@ -1,8 +1,17 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/Input";
+import {
+  CaptionBox,
+  ComicChip,
+  HalftoneSection,
+  Skeleton,
+  display,
+  textShadows,
+} from "@/components/ui/comic";
 import { useGetComicReleases } from "@/hooks/release/useGetComicReleases";
 import { formatReleaseTypePlural, releaseLabel } from "@/lib/release";
 import { Release } from "@/types/Release";
@@ -11,6 +20,9 @@ import ReleaseCard from "./ReleaseCard";
 import ReleasePanel from "./ReleasePanel";
 
 const PAGE_SIZE = 24;
+
+const releaseGrid =
+  "grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6";
 
 // Tab order; any other type goes after these, alphabetically
 const TYPE_ORDER = ["issue", "volume", "tpb", "omnibus"];
@@ -108,60 +120,59 @@ const ComicReleases = ({
 
   if (isPending) {
     body = (
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+      <div className={releaseGrid}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="space-y-2 animate-pulse">
-            <div className="aspect-[2/3] rounded-xl bg-zinc-800" />
-            <div className="h-3 w-2/3 rounded bg-zinc-800" />
-            <div className="h-3 w-1/3 rounded bg-zinc-800" />
+          <div key={i}>
+            <div className="aspect-[2/3] border-[3px] border-zinc-700 shadow-[4px_4px_0_0_#3f3f46]">
+              <Skeleton className="h-full w-full" />
+            </div>
+            <Skeleton className="mt-3 h-4 w-2/3" />
+            <Skeleton className="mt-2 h-3 w-1/3" />
           </div>
         ))}
       </div>
     );
   } else if (list.length === 0) {
     body = (
-      <p className="text-zinc-400">
-        No releases yet. Add a single release or a whole range.
-      </p>
+      <CaptionBox tone="white" className="w-fit">
+        No releases yet. Use &ldquo;Add release&rdquo; to add a single issue or a whole range.
+      </CaptionBox>
     );
   } else {
     body = (
       <>
         {/* Tabs: only the types this comic actually has */}
-        <div className="flex flex-wrap gap-2 mb-4">
+        <div className="mb-6 flex flex-wrap gap-3" role="group" aria-label="Release type">
           {groups.map(([type, group]) => (
-            <button
+            <ComicChip
               key={type}
-              type="button"
+              active={type === current}
               onClick={() => selectType(type)}
-              className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors cursor-pointer ${
-                type === current
-                  ? "bg-orange-600 text-white"
-                  : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700"
-              }`}
             >
               {formatReleaseTypePlural(type)} ({group.length})
-            </button>
+            </ComicChip>
           ))}
         </div>
 
         {/* Quick find for long runs */}
         {items.length > PAGE_SIZE && (
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setVisible(PAGE_SIZE);
-            }}
-            placeholder="Find by number or title, e.g. 300"
-            className="w-full sm:w-72 mb-4 px-4 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          />
+          <div className="mb-8 w-full sm:w-80">
+            <Input
+              aria-label="Find a release"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setVisible(PAGE_SIZE);
+              }}
+              placeholder="Find by number or title, e.g. 300"
+              leftIcon={<Search className="h-5 w-5" />}
+            />
+          </div>
         )}
 
         {/* Opened release, inline under the tabs */}
         {selected && (
-          <div ref={panelRef} className="scroll-mt-4">
+          <div ref={panelRef} className="scroll-mt-6">
             <ReleasePanel
               key={selected.id}
               comicId={comicId}
@@ -176,9 +187,11 @@ const ComicReleases = ({
         )}
 
         {filtered.length === 0 ? (
-          <p className="text-zinc-400">No matches.</p>
+          <CaptionBox tone="white" size="sm" className="w-fit">
+            No release matches &ldquo;{query}&rdquo;. Try just the number.
+          </CaptionBox>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          <div className={releaseGrid}>
             {shown.map((release) => (
               <ReleaseCard
                 key={release.id}
@@ -192,10 +205,10 @@ const ComicReleases = ({
         )}
 
         {filtered.length > shown.length && (
-          <div className="flex justify-center mt-6">
+          <div className="mt-10 flex justify-center">
             <Button
               type="button"
-              variant="outline"
+              variant="secondary"
               onClick={() => setVisible((v) => v + PAGE_SIZE)}
             >
               Show more ({filtered.length - shown.length} left)
@@ -207,40 +220,46 @@ const ComicReleases = ({
   }
 
   return (
-    <section className="bg-zinc-900 border-t border-zinc-800 p-4">
-      <div className="flex items-center justify-between gap-4">
-        <h3 className="font-bold text-2xl">
+    <HalftoneSection variant="ink" width="6xl" className="py-14">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2>
           <button
             type="button"
             onClick={() => setIsOpen((open) => !open)}
             aria-expanded={isOpen}
             aria-controls="comic-releases-body"
-            className="flex items-center gap-2 cursor-pointer hover:text-orange-400 transition-colors"
+            className={`${display.className} group flex items-center gap-3 text-4xl tracking-wide text-zinc-100 lg:text-5xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-yellow-300`}
+            style={{ textShadow: textShadows.orangeInk }}
           >
             <ChevronDown
-              className={`w-6 h-6 transition-transform ${
+              aria-hidden="true"
+              strokeWidth={3}
+              className={`h-8 w-8 transition-transform motion-reduce:transition-none ${
                 isOpen ? "" : "-rotate-90"
               }`}
             />
             Releases
             {list.length > 0 && (
-              <span className="text-base font-normal text-zinc-400">
-                ({list.length})
+              <span
+                className="border-2 border-black bg-yellow-300 px-2 text-2xl text-black"
+                style={{ textShadow: "none" }}
+              >
+                {list.length}
               </span>
             )}
           </button>
-        </h3>
+        </h2>
 
         {canManage && <AddReleaseButton comicId={comicId} />}
       </div>
 
       {/* Collapsing keeps the selected release and tab in state */}
       {isOpen && (
-        <div id="comic-releases-body" className="mt-4">
+        <div id="comic-releases-body" className="mt-8">
           {body}
         </div>
       )}
-    </section>
+    </HalftoneSection>
   );
 };
 

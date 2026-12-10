@@ -1,14 +1,20 @@
 import React from "react";
+import { Skeleton } from "@/components/ui/comic";
 
-const ThoughtPreviewSkeleton = () => {
+/** Loading placeholder shaped like ThoughtPreview. */
+const ThoughtPreviewSkeleton = ({ onLight = false }: { onLight?: boolean }) => {
   return (
-    <div className="bg-zinc-800 rounded-xl p-4 animate-pulse border border-zinc-700">
-      <div className="flex gap-4">
-        <div className="w-16 h-20 bg-zinc-700 rounded-lg flex-shrink-0" />
-        <div className="flex-1">
-          <div className="h-4 bg-zinc-700 rounded mb-3 w-3/4" />
-          <div className="h-3 bg-zinc-700 rounded mb-2 w-1/2" />
-          <div className="h-3 bg-zinc-700 rounded w-1/3" />
+    <div className="flex h-full flex-col">
+      <div className="space-y-2.5 rounded-[2rem] border-4 border-zinc-700 bg-zinc-900 px-5 py-5">
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="h-4 w-5/6" />
+        <Skeleton className="h-4 w-2/3" />
+      </div>
+      <div className="mt-6 flex items-center gap-3 pl-3">
+        <Skeleton onLight={onLight} className="h-14 w-10" />
+        <div className="flex-1 space-y-1.5">
+          <Skeleton onLight={onLight} className="h-4 w-24" />
+          <Skeleton onLight={onLight} className="h-3 w-32" />
         </div>
       </div>
     </div>

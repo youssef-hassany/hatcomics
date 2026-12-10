@@ -22,9 +22,9 @@ const FollowButton = ({ setIsFollowed, userId }: Props) => {
   };
 
   return (
-    <Button className="flex items-center gap-1" onClick={handleFollow}>
+    <Button type="button" onClick={handleFollow} shadow="light">
+      <Plus className="h-5 w-5" aria-hidden="true" />
       Follow
-      <Plus />
     </Button>
   );
 };

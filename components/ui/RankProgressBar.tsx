@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { TIER_LISTS } from "@/lib/tier-lists";
 import { Lock } from "lucide-react";
+import { ComicBadge, display } from "@/components/ui/comic";
 
 interface Props {
   points: number;
@@ -68,11 +69,11 @@ const RankProgressBar = ({ points }: Props) => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-zinc-500 mb-1">
-            Rank Progress
+          <p className="mb-1 text-xs font-bold uppercase tracking-wider text-zinc-400">
+            Rank progress
           </p>
           <div className="flex items-center gap-2">
-            <span className="text-white font-bold text-lg leading-none">
+            <span className={`${display.className} text-3xl leading-none tracking-wide text-yellow-300`}>
               {currentTier.name}
             </span>
             {currentTier.renderBadge("md")}
@@ -81,22 +82,22 @@ const RankProgressBar = ({ points }: Props) => {
 
         {isMaxTier ? (
           <div className="text-right">
-            <span className="text-xs text-zinc-500 uppercase tracking-widest">
-              Max Rank
+            <span className="text-xs font-bold uppercase tracking-wider text-zinc-400">
+              Max rank
             </span>
-            <p className="text-orange-400 font-bold text-sm">
+            <p className="text-base font-bold text-orange-500">
               {points.toLocaleString()} pts
             </p>
           </div>
         ) : (
           <div className="text-right">
-            <span className="text-xs text-zinc-500">
+            <span className="text-sm text-zinc-400">
               {(nextTier.minPoints - points).toLocaleString()} pts to{" "}
             </span>
-            <span className="text-white text-xs font-semibold">
+            <span className="text-sm font-bold text-zinc-100">
               {nextTier.name}
             </span>
-            <p className="text-orange-400 font-bold text-sm mt-0.5">
+            <p className="mt-0.5 text-base font-bold text-orange-500">
               {points.toLocaleString()} / {nextTier.minPoints.toLocaleString()}
             </p>
           </div>
@@ -105,17 +106,19 @@ const RankProgressBar = ({ points }: Props) => {
 
       {/* ── Main progress track ── */}
       <div className="relative">
-        <div className="h-2 w-full rounded-full bg-zinc-700/60" />
         <div
-          className="absolute top-0 left-0 h-2 rounded-full bg-linear-to-r from-orange-600 to-orange-400 shadow-[0_0_8px_rgba(251,146,60,0.5)] transition-all duration-700 ease-out"
-          style={{ width: `${animatedPct}%` }}
-        />
-        {!isMaxTier && animatedPct > 2 && (
+          className="h-4 w-full overflow-hidden border-2 border-black bg-zinc-800 shadow-[3px_3px_0_0_#000]"
+          role="progressbar"
+          aria-label={isMaxTier ? "Max rank reached" : `Progress to ${nextTier.name}`}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progressPct)}
+        >
           <div
-            className="absolute top-1/2 -translate-y-1/2 w-3 h-3 rounded-full bg-orange-400 ring-2 ring-orange-300/30 shadow-[0_0_10px_rgba(251,146,60,0.8)] transition-all duration-700 ease-out"
-            style={{ left: `calc(${animatedPct}% - 6px)` }}
+            className="h-full border-r-2 border-black bg-orange-500 transition-[width] duration-700 ease-out motion-reduce:transition-none"
+            style={{ width: `${animatedPct}%` }}
           />
-        )}
+        </div>
       </div>
 
       {/* ── Tier milestone track ── */}
@@ -126,7 +129,7 @@ const RankProgressBar = ({ points }: Props) => {
           style={{ minWidth: `${TIER_LISTS.length * 52}px` }}
         >
           {/* Connecting line inside the inner div so it matches the full width */}
-          <div className="absolute top-5 left-0 right-0 h-px bg-zinc-700/50 pointer-events-none" />
+          <div className="pointer-events-none absolute left-0 right-0 top-6 h-0.5 bg-zinc-700" />
 
           {TIER_LISTS.map((tier) => {
             const achieved = points >= tier.minPoints;
@@ -146,12 +149,12 @@ const RankProgressBar = ({ points }: Props) => {
                   <div
                     className={`
                       relative z-10 flex items-center justify-center w-10 h-10 rounded-full
-                      border-2 transition-all duration-300
+                      border-2 transition-transform duration-150 motion-reduce:transition-none
                       ${
                         isCurrent
-                          ? "border-orange-500 bg-zinc-800 scale-110 shadow-[0_0_14px_rgba(249,115,22,0.5)]"
+                          ? "border-black bg-yellow-300 scale-110 shadow-[3px_3px_0_0_#ea580c]"
                           : achieved
-                            ? "border-zinc-500 bg-zinc-800"
+                            ? "border-zinc-400 bg-zinc-800"
                             : "border-zinc-700 bg-zinc-900"
                       }
                       ${isHovered && !isCurrent ? "scale-105" : ""}
@@ -161,9 +164,6 @@ const RankProgressBar = ({ points }: Props) => {
                       tier.renderBadge("sm")
                     ) : (
                       <Lock className="w-3.5 h-3.5 text-zinc-600" />
-                    )}
-                    {isCurrent && (
-                      <span className="absolute inset-0 rounded-full animate-ping bg-orange-500/20" />
                     )}
                   </div>
                 </div>
@@ -177,9 +177,9 @@ const RankProgressBar = ({ points }: Props) => {
                   }`}
                 >
                   <p
-                    className={`text-[10px] font-semibold leading-tight whitespace-nowrap ${
+                    className={`text-[11px] font-bold leading-tight whitespace-nowrap ${
                       isCurrent
-                        ? "text-orange-400"
+                        ? "text-yellow-300"
                         : achieved
                           ? "text-zinc-300"
                           : "text-zinc-600"
@@ -214,19 +214,19 @@ const RankProgressBar = ({ points }: Props) => {
               transform: "translate(-50%, -100%)",
             }}
           >
-            <div className="bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-2 shadow-2xl text-center min-w-32.5">
+            <div className="min-w-32.5 border-[3px] border-black bg-white px-3 py-2 text-center text-black shadow-[4px_4px_0_0_#ea580c]">
               <div className="flex items-center justify-center gap-1.5 mb-1">
                 {tooltipTier.renderBadge("sm")}
-                <span className="text-white text-xs font-bold">
+                <span className="text-sm font-bold">
                   {tooltipTier.name}
                 </span>
               </div>
-              <p className="text-zinc-400 text-[11px] leading-snug">
+              <p className="text-xs leading-snug text-zinc-700">
                 {tooltipTier.description}
               </p>
               <p
-                className={`text-[11px] font-semibold mt-1 ${
-                  tooltipAchieved ? "text-emerald-400" : "text-zinc-500"
+                className={`mt-1 text-xs font-bold ${
+                  tooltipAchieved ? "text-green-700" : "text-zinc-600"
                 }`}
               >
                 {tooltipAchieved
@@ -236,28 +236,26 @@ const RankProgressBar = ({ points }: Props) => {
             </div>
             {/* Arrow */}
             <div className="flex justify-center -mt-px">
-              <div className="w-2 h-2 bg-zinc-800 border-r border-b border-zinc-700 rotate-45" />
+              <div className="-mt-[5px] h-2.5 w-2.5 rotate-45 border-b-[3px] border-r-[3px] border-black bg-white" />
             </div>
           </div>,
           document.body,
         )}
 
       {/* Current tier description */}
-      <div className="flex items-center gap-3 bg-zinc-700/30 border border-zinc-700/50 rounded-xl px-4 py-3">
+      <div className="flex items-center gap-3 border-2 border-dashed border-zinc-700 px-4 py-3">
         <div className="shrink-0">{currentTier.renderBadge("lg")}</div>
         <div>
-          <p className="text-white text-sm font-semibold leading-none mb-1">
+          <p className="mb-1 text-base font-bold leading-none text-zinc-100">
             {currentTier.name}
           </p>
-          <p className="text-zinc-400 text-xs leading-snug">
+          <p className="text-sm leading-snug text-zinc-400">
             {currentTier.description}
           </p>
         </div>
         {isMaxTier && (
           <div className="ml-auto shrink-0">
-            <span className="text-xs bg-orange-500/15 text-orange-400 border border-orange-500/20 px-2 py-1 rounded-full font-semibold">
-              MAX
-            </span>
+            <ComicBadge tone="yellow">Max!</ComicBadge>
           </div>
         )}
       </div>

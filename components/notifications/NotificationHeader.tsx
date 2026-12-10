@@ -1,11 +1,15 @@
 import { memo } from "react";
+import { Bell } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
 
 function NotificationHeader() {
   return (
-    <div className="mb-8">
-      <h1 className="text-3xl font-bold mb-2">Notifications</h1>
-      <p className="text-zinc-400">Stay updated with your latest activity</p>
-    </div>
+    <PageHeader
+      Icon={Bell}
+      title="Notifications"
+      description="Likes, comments and replies on your stuff, plus news from the HatComics team."
+      width="4xl"
+    />
   );
 }
 

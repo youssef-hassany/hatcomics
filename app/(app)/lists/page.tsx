@@ -2,12 +2,12 @@
 
 import ListPreview from "@/components/lists/ListPreview";
 import ListPreviewSkeleton from "@/components/lists/ListPreviewSkeleton";
-import NoPostsMsg from "@/components/posts/NoPostsMsg";
+import ListsHeader, { listsGrid } from "@/components/lists/ListsHeader";
+import { ComicButton, EmptyState, HalftoneSection } from "@/components/ui/comic";
 import { Input } from "@/components/ui/Input";
 import { useDebounce } from "@/hooks/common/useDebounce";
 import { useGetAllLists } from "@/hooks/lists/useGetAllLists";
-import { List, Plus } from "lucide-react";
-import Link from "next/link";
+import { List, Search } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 const ListsPage = () => {
@@ -53,82 +53,85 @@ const ListsPage = () => {
   }, [handleObserver]);
 
   return (
-    <div>
-      {/* Header */}
-      <div className="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white py-12 px-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-3 mb-4">
-            <List className="w-8 h-8 text-orange-600" />
-            <h1 className="text-4xl font-bold">Latest Posts</h1>
+    <div className="min-h-screen bg-[#101014]">
+      <ListsHeader />
+
+      <HalftoneSection variant="ink" width="7xl" className="py-12">
+        <div className="mb-10 max-w-xl">
+          <Input
+            aria-label="Search lists"
+            placeholder="Search for a list..."
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            leftIcon={<Search className="h-4 w-4" />}
+          />
+        </div>
+
+        {/* Initial loading skeleton */}
+        {isLoading && (
+          <div className={listsGrid}>
+            {[1, 2, 3, 4].map((post) => (
+              <ListPreviewSkeleton key={post} />
+            ))}
           </div>
-          <p className="text-zinc-200 text-lg max-w-2xl mb-6">
-            Discover the latest articles and discussions from our community
-          </p>
-        </div>
-        <div className="flex items-center gap-3 mb-8">
-          <Link
-            href="lists/create"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-600 text-white rounded-full font-medium hover:bg-orange-700 transition-all hover:shadow-lg"
-          >
-            <Plus className="w-4 h-4" />
-            Create New
-          </Link>
-        </div>
-      </div>
+        )}
 
-      <div className="p-6">
-        <Input
-          className="w-full rounded-2xl"
-          placeholder="Search for a specific list..."
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
-        />
-      </div>
+        {/* Lists */}
+        {!isLoading && allLists.length > 0 && (
+          <div className={listsGrid}>
+            {allLists.map((list) => (
+              <ListPreview
+                image={list.image}
+                title={list.title}
+                user={list.creator}
+                key={list.id}
+                url={`/lists/${list.id}`}
+              />
+            ))}
+          </div>
+        )}
 
-      {/* Initial loading skeleton */}
-      {isLoading && (
-        <div className="space-y-6 p-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-          {[1, 2, 3, 4].map((post) => (
-            <ListPreviewSkeleton key={post} />
-          ))}
-        </div>
-      )}
+        {/* Load more trigger */}
+        {hasNextPage && (
+          <div ref={loadMoreRef} className="pt-10">
+            {isFetchingNextPage ? (
+              <div className={listsGrid}>
+                {[1, 2, 3, 4].map((skeleton) => (
+                  <ListPreviewSkeleton key={skeleton} />
+                ))}
+              </div>
+            ) : (
+              <p className="text-center text-base font-semibold text-zinc-400">
+                Scroll to load more…
+              </p>
+            )}
+          </div>
+        )}
 
-      {/* Posts List */}
-      {!isLoading && (
-        <div className="space-y-6 p-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
-          {allLists.map((list) => (
-            <ListPreview
-              image={list.image}
-              title={list.title}
-              user={list.creator}
-              key={list.id}
-              url={`/lists/${list.id}`}
-            />
-          ))}
-        </div>
-      )}
-
-      {/* Load more trigger */}
-      {hasNextPage && (
-        <div
-          ref={loadMoreRef}
-          className="space-y-6 p-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6"
-        >
-          {isFetchingNextPage ? (
-            <div className="space-y-6 w-full">
-              {[1, 2, 3, 4].map((skeleton) => (
-                <ListPreviewSkeleton key={skeleton} />
-              ))}
-            </div>
-          ) : (
-            <div className="text-zinc-400 text-sm">Scroll to load more...</div>
-          )}
-        </div>
-      )}
-
-      {/* Empty State */}
-      {!isLoading && allLists.length === 0 && <NoPostsMsg />}
+        {/* Empty state */}
+        {!isLoading && allLists.length === 0 && (
+          <EmptyState
+            icon={<List />}
+            title={filter ? "No matching lists" : "No lists yet"}
+            description={
+              filter
+                ? "No list matches that search. Try other words."
+                : "Nobody has made a list yet. Start one: your favourites, a ranking, a reading guide."
+            }
+            action={
+              filter ? (
+                <ComicButton size="sm" onClick={() => setFilter("")}>
+                  Clear search
+                </ComicButton>
+              ) : (
+                <ComicButton size="sm" href="/lists/create">
+                  Create a list
+                </ComicButton>
+              )
+            }
+          />
+        )}
+      </HalftoneSection>
     </div>
   );
 };

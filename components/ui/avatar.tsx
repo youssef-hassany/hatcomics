@@ -18,13 +18,16 @@ const Avatar = ({
   className,
 }: Props) => {
   return (
-    <Link href={`/profile/${username}`} className="flex-shrink-0">
+    <Link
+      href={`/profile/${username}`}
+      className="flex-shrink-0 rounded-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300"
+    >
       <Image
         src={url}
         height={height}
         width={width}
         alt={username}
-        className={`rounded-full cursor-pointer object-cover ${
+        className={`rounded-full cursor-pointer object-cover border-2 border-black bg-zinc-800 ${
           className || ""
         }`}
       />

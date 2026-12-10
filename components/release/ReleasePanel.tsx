@@ -1,12 +1,18 @@
 "use client";
 
 import React from "react";
-import { ChevronLeft, ChevronRight, Star, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import ComicReviewForm from "@/components/reviews/ComicReviewForm";
 import ComicReviewsList from "@/components/reviews/ComicReviewsList";
 import { useGetRelease } from "@/hooks/release/useGetRelease";
 import { formatReleaseType, releaseLabel } from "@/lib/release";
 import { Release } from "@/types/Release";
+import {
+  ComicBadge,
+  ComicPanel,
+  StarRating,
+  display,
+} from "@/components/ui/comic";
 
 interface Props {
   comicId: string;
@@ -18,8 +24,7 @@ interface Props {
   fallbackImage?: string | null; // shown when the release has no cover (the comic's image)
 }
 
-const navButton =
-  "inline-flex items-center gap-1 text-zinc-400 hover:text-orange-400 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:text-zinc-400";
+const navButton = `${display.className} inline-flex items-center gap-1 border-2 border-zinc-600 px-2.5 py-0.5 text-lg tracking-wide text-zinc-200 transition-colors cursor-pointer hover:border-zinc-100 hover:text-white disabled:pointer-events-none disabled:opacity-40 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 motion-reduce:transition-none`;
 
 // Render with key={release.id} so the review form's local state resets
 // when moving to another release.
@@ -46,17 +51,17 @@ const ReleasePanel = ({
     : null;
 
   return (
-    <div className="rounded-xl border border-zinc-700 bg-zinc-950/40 mb-6">
+    <ComicPanel fill="ink" shadow="orange" shadowSize="lg" padding="none" className="mb-10">
       {/* Top bar: prev / next / close */}
-      <div className="flex items-center justify-between gap-2 px-4 py-3 border-b border-zinc-800 text-sm">
-        <div className="flex items-center gap-4">
+      <div className="flex items-center justify-between gap-2 border-b-4 border-zinc-100 bg-black px-4 py-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             className={navButton}
             disabled={!prev}
             onClick={() => prev && onSelect(prev.id)}
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             {prev ? releaseLabel(prev) : "Previous"}
           </button>
           <button
@@ -66,7 +71,7 @@ const ReleasePanel = ({
             onClick={() => next && onSelect(next.id)}
           >
             {next ? releaseLabel(next) : "Next"}
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -74,67 +79,71 @@ const ReleasePanel = ({
           type="button"
           onClick={onClose}
           aria-label="Close release"
-          className="p-1 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 transition-colors cursor-pointer"
+          className="border-2 border-zinc-100 bg-black p-1 text-zinc-100 shadow-[2px_2px_0_0_#ea580c] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300"
         >
-          <X className="w-5 h-5" />
+          <X className="h-5 w-5" strokeWidth={3} />
         </button>
       </div>
 
-      <div className="p-4 space-y-6">
+      <div className="space-y-8 p-5 sm:p-6">
         {/* Details */}
-        <div className="flex gap-4">
-          <div className="w-24 sm:w-32 shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-zinc-800 border border-zinc-700">
+        <div className="flex flex-col gap-6 sm:flex-row">
+          <div className="aspect-[2/3] w-32 shrink-0 overflow-hidden border-[3px] border-zinc-100 bg-zinc-800 shadow-[5px_5px_0_0_#ea580c] sm:w-40">
             {image ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={image}
                 alt={current.title}
-                className="w-full h-full object-cover"
+                className="h-full w-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center p-2 text-center text-xs text-zinc-600">
+              <div className="flex h-full w-full items-center justify-center p-2 text-center text-sm text-zinc-500">
                 No cover
               </div>
             )}
           </div>
 
-          <div className="flex-1 min-w-0 space-y-3">
+          <div className="min-w-0 flex-1 space-y-4">
             <div>
-              <span className="inline-block px-2 py-1 mb-2 rounded-md bg-orange-600/20 text-orange-400 text-xs font-medium">
+              <ComicBadge tone="orange" className="mb-3">
                 {formatReleaseType(current.releaseType)}
-              </span>
-              <h4 className="text-2xl font-bold text-zinc-100">
+              </ComicBadge>
+              <h3
+                dir="auto"
+                className={`${display.className} text-4xl leading-none tracking-wide text-zinc-100`}
+              >
                 {current.title}
-              </h4>
-              <p className="text-zinc-400">{releaseLabel(current)}</p>
+              </h3>
+              <p className="mt-1 text-base font-semibold text-zinc-400">
+                {releaseLabel(current)}
+              </p>
             </div>
 
-            <div className="flex items-center gap-2">
-              <Star className="w-5 h-5 text-orange-400 fill-current" />
+            <div className="flex flex-wrap items-center gap-2">
               {current.averageRating ? (
                 <>
-                  <span className="text-xl font-bold text-zinc-100">
+                  <StarRating value={current.averageRating} size={20} />
+                  <span className={`${display.className} text-2xl leading-none tracking-wide text-yellow-300`}>
                     {current.averageRating.toFixed(1)}
                   </span>
-                  <span className="text-sm text-zinc-400">
+                  <span className="text-sm font-medium text-zinc-400">
                     / 5 · {current.totalReviews} review
                     {current.totalReviews === 1 ? "" : "s"}
                   </span>
                 </>
               ) : (
-                <span className="text-zinc-400">No ratings yet</span>
+                <span className="italic text-zinc-400">No ratings yet</span>
               )}
             </div>
 
             {(releaseDate || current.pageCount) && (
-              <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-zinc-400">
+              <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm font-semibold text-zinc-400">
                 {releaseDate && <span>Released {releaseDate}</span>}
                 {current.pageCount && <span>{current.pageCount} pages</span>}
               </div>
             )}
 
             {current.description && (
-              <p className="text-zinc-300 whitespace-pre-line">
+              <p dir="auto" className="whitespace-pre-line text-lg text-zinc-200">
                 {current.description}
               </p>
             )}
@@ -151,13 +160,13 @@ const ReleasePanel = ({
         )}
 
         <div>
-          <h4 className="mb-4 font-bold text-xl">
-            Reviews of {current.title}:
+          <h4 className={`${display.className} mb-5 text-3xl tracking-wide text-zinc-100`}>
+            Reviews of <span dir="auto">{current.title}</span>
           </h4>
           <ComicReviewsList comicId={comicId} releaseId={release.id} />
         </div>
       </div>
-    </div>
+    </ComicPanel>
   );
 };
 

@@ -38,7 +38,7 @@ const RepliesSection = ({
 
       {/* Add Comment Form - Only show when showReplyForm is true */}
       {showReplyForm && (
-        <div className="ml-8">
+        <div className="ml-4 sm:ml-8">
           <AddCommentForm
             referenceId={referenceId}
             type={type}

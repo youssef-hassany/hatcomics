@@ -1,102 +1,120 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
+import { ExternalLink, Flag, Trash2 } from "lucide-react";
 import {
   useReports,
   useDeleteReport,
   useDeleteAllReports,
 } from "@/hooks/reports/reports";
-import { CircleAlert } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import IconButton from "@/components/ui/IconButton";
+import { Button } from "@/components/ui/button";
+import { getTimeAgo } from "@/lib/date";
+import { EmptyState, HalftoneSection, Skeleton } from "@/components/ui/comic";
 
 export default function ReportsList() {
   const { data: reports, isLoading } = useReports();
   const deleteReport = useDeleteReport();
   const deleteAllReports = useDeleteAllReports();
 
-  const handleDeleteAll = () => {
-    if (window.confirm("Are you sure you want to delete all reports?")) {
-      deleteAllReports.mutate();
-    }
-  };
+  // null = closed, "all" = delete everything, otherwise a report id.
+  const [confirming, setConfirming] = useState<string | null>(null);
 
-  const handleDelete = (e: React.MouseEvent, id: string) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (window.confirm("Are you sure you want to delete this report?")) {
-      deleteReport.mutate(id);
-    }
+  const handleConfirm = () => {
+    const onSettled = () => setConfirming(null);
+    if (confirming === "all") deleteAllReports.mutate(undefined, { onSettled });
+    else if (confirming) deleteReport.mutate(confirming, { onSettled });
   };
 
   return (
-    <div className="min-h-screen bg-zinc-900 p-8 pt-12">
-      <div className="max-w-4xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold text-zinc-100">Reports</h1>
-          {reports && reports.length > 0 && (
-            <button
-              onClick={handleDeleteAll}
-              disabled={deleteAllReports.isPending}
-              className="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg transition-colors disabled:opacity-50 cursor-pointer"
-            >
-              {deleteAllReports.isPending ? "Deleting..." : "Delete All"}
-            </button>
-          )}
-        </div>
+    <div className="min-h-screen bg-[#101014]">
+      <PageHeader
+        Icon={Flag}
+        title="Reports"
+        description="Content people have flagged. Open it, deal with it, then clear the report."
+        width="4xl"
+        action={
+          reports && reports.length > 0 ? (
+            <Button type="button" variant="danger" onClick={() => setConfirming("all")}>
+              Clear all ({reports.length})
+            </Button>
+          ) : undefined
+        }
+      />
 
-        {/* Loading State */}
+      <HalftoneSection variant="ink" width="4xl" className="pb-16 pt-6">
         {isLoading && (
-          <div className="text-center py-12">
-            <div className="inline-block w-8 h-8 border-4 border-orange-600 border-t-transparent rounded-full animate-spin"></div>
-            <p className="text-zinc-400 mt-4">Loading reports...</p>
-          </div>
-        )}
-
-        {/* Empty State */}
-        {!isLoading && reports && reports.length === 0 && (
-          <div className="text-center py-12 bg-zinc-800 rounded-lg border border-zinc-700">
-            <p className="text-zinc-400 text-lg">No reports found</p>
-          </div>
-        )}
-
-        {/* Reports List */}
-        {!isLoading && reports && reports.length > 0 && (
           <div className="space-y-3">
-            {reports.map((report) => (
-              <Link
-                key={report.id}
-                href={report.referenceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block bg-zinc-800 rounded-lg p-5 border border-zinc-700 hover:border-orange-500/50 hover:bg-zinc-800/80 transition-all group"
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1 min-w-0 space-y-2">
-                    <CircleAlert className="text-orange-700" />
-
-                    {report.description && (
-                      <p className="text-zinc-300 text-sm line-clamp-2">
-                        {report.description}
-                      </p>
-                    )}
-                    <p className="text-zinc-500 text-xs">
-                      {new Date(report.createdAt).toLocaleString()}
-                    </p>
-                  </div>
-
-                  <button
-                    onClick={(e) => handleDelete(e, report.id)}
-                    disabled={deleteReport.isPending}
-                    className="px-3 py-1.5 bg-zinc-900 hover:bg-red-900/20 text-zinc-400 hover:text-red-400 rounded-md transition-all disabled:opacity-50 flex-shrink-0 text-sm border border-zinc-700 hover:border-red-500/30 cursor-pointer"
-                  >
-                    {deleteReport.isPending ? "Deleting..." : "Delete"}
-                  </button>
-                </div>
-              </Link>
+            {[1, 2, 3].map((i) => (
+              <Skeleton key={i} className="h-24 w-full" />
             ))}
           </div>
         )}
-      </div>
+
+        {!isLoading && (!reports || reports.length === 0) && (
+          <EmptyState
+            icon={<Flag />}
+            title="No reports"
+            description="Nothing has been flagged. Nice."
+          />
+        )}
+
+        {!isLoading && reports && reports.length > 0 && (
+          <ul className="space-y-4">
+            {reports.map((report) => (
+              <li
+                key={report.id}
+                className="flex items-start gap-4 border-[3px] border-zinc-100 bg-zinc-900 p-4 shadow-[4px_4px_0_0_#ea580c]"
+              >
+                <Flag className="mt-1 h-5 w-5 shrink-0 text-orange-500" aria-hidden="true" />
+                <div className="min-w-0 flex-1 space-y-1">
+                  <Link
+                    href={report.referenceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex max-w-full items-center gap-1 font-bold text-orange-500 underline decoration-2 underline-offset-2 hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
+                  >
+                    <span className="truncate">{report.referenceUrl}</span>
+                    <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="sr-only">(opens in a new tab)</span>
+                  </Link>
+                  <p dir="auto" className="text-base text-zinc-200">
+                    {report.description || (
+                      <span className="italic text-zinc-500">No reason given.</span>
+                    )}
+                  </p>
+                  <p className="text-sm text-zinc-500">{getTimeAgo(report.createdAt)}</p>
+                </div>
+                <IconButton
+                  label="Clear this report"
+                  onClick={() => setConfirming(report.id)}
+                  className="text-red-400 hover:text-red-300"
+                >
+                  <Trash2 className="h-5 w-5" />
+                </IconButton>
+              </li>
+            ))}
+          </ul>
+        )}
+      </HalftoneSection>
+
+      <ConfirmModal
+        isOpen={confirming !== null}
+        onClose={() => setConfirming(null)}
+        onConfirm={handleConfirm}
+        title={confirming === "all" ? "Clear all reports?" : "Clear this report?"}
+        description={
+          confirming === "all"
+            ? "Every report will be removed. The reported content stays up."
+            : "The report will be removed. The reported content stays up."
+        }
+        confirmLabel={confirming === "all" ? "Clear all" : "Clear report"}
+        pendingLabel="Clearing…"
+        isPending={deleteReport.isPending || deleteAllReports.isPending}
+      />
     </div>
   );
 }

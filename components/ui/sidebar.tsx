@@ -30,6 +30,37 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { useGetNotificationsCount } from "@/hooks/notifications/useGetNotificationsCount";
+import { ComicButton, ComicNavbar, cn, display } from "@/components/ui/comic";
+
+const publicLinks = [
+  { href: "/#features", label: "Features" },
+  { href: "/#community", label: "Community" },
+  { href: "/about", label: "About" },
+];
+
+const logo = (
+  <span className="flex items-center gap-2">
+    <Image src="/hatcomics-logo.png" width={40} height={40} className="h-10 w-10" alt="" />
+    <span className={`${display.className} text-3xl tracking-wide text-zinc-100`}>HatComics</span>
+  </span>
+);
+
+/** Shared look for sidebar links; active = yellow panel, like ComicNavbar. */
+const navLinkClass = (active: boolean) =>
+  cn(
+    display.className,
+    "group flex items-center justify-between gap-3 border-2 px-3 py-1.5 text-xl tracking-wide transition-colors motion-reduce:transition-none",
+    "focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300",
+    active
+      ? "bg-yellow-300 text-black border-black shadow-[3px_3px_0_0_#ea580c]"
+      : "text-zinc-200 border-transparent hover:text-orange-500"
+  );
+
+const CountBadge = ({ count }: { count: number }) => (
+  <span className="ml-auto border-2 border-black bg-orange-600 px-1.5 text-sm font-bold leading-5 text-white">
+    {count > 99 ? "99+" : count}
+  </span>
+);
 
 export default function Sidebar() {
   const { data: user } = useGetLoggedInUser();
@@ -46,90 +77,63 @@ export default function Sidebar() {
       title: "Home",
       url: "/home",
       icon: (
-        <Home
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <Home size={20} />
       ),
     },
     {
       title: "Comics",
       url: "/comics",
       icon: (
-        <BookOpen
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <BookOpen size={20} />
       ),
     },
     {
       title: "Reviews",
       url: "/reviews",
       icon: (
-        <Star
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <Star size={20} />
       ),
     },
     {
       title: "Book Clubs",
       url: "/book-club",
       icon: (
-        <Coffee
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <Coffee size={20} />
       ),
     },
     {
       title: "Posts",
       url: "/posts",
       icon: (
-        <Newspaper
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <Newspaper size={20} />
       ),
     },
     {
       title: "Lists",
       url: "/lists",
       icon: (
-        <List
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <List size={20} />
       ),
     },
     {
       title: "Roadmaps",
       url: "/roadmaps",
       icon: (
-        <Map
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <Map size={20} />
       ),
     },
     {
       title: "Readlist",
       url: `/readlist/${user?.id}`,
       icon: (
-        <Library
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <Library size={20} />
       ),
     },
     {
       title: "Notifications",
       url: `/notifications`,
       icon: (
-        <Bell
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <Bell size={20} />
       ),
       count: notificationsCount,
     },
@@ -137,30 +141,21 @@ export default function Sidebar() {
       title: "Profile",
       url: `/profile/${user?.username}`,
       icon: (
-        <User
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <User size={20} />
       ),
     },
     {
       title: "Community",
       url: "/community",
       icon: (
-        <Users
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <Users size={20} />
       ),
     },
     {
       title: "Top Users",
       url: `/top-users`,
       icon: (
-        <Trophy
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <Trophy size={20} />
       ),
     },
     // {
@@ -177,10 +172,7 @@ export default function Sidebar() {
       title: "About",
       url: `/about`,
       icon: (
-        <Info
-          size={20}
-          className="group-hover:text-orange-500 transition-colors"
-        />
+        <Info size={20} />
       ),
     },
   ];
@@ -199,72 +191,40 @@ export default function Sidebar() {
 
   return (
     <>
-      {/* Top Header for signed out users */}
+      {/* Top bar for signed out visitors */}
       <SignedOut>
-        <header>
-          <nav className="fixed top-0 w-full bg-zinc-900/95 backdrop-blur-sm z-50 border-b border-zinc-700">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-              <div className="flex justify-between items-center py-4">
-                <div className="flex items-center space-x-2">
-                  <Image
-                    src="/hatcomics-logo.png"
-                    width={48}
-                    height={48}
-                    className="w-12 h-12"
-                    alt="HatComics"
-                  />
-                  <span className="text-xl font-bold text-white">
-                    HatComics
-                  </span>
-                </div>
-
-                <div className="hidden md:flex space-x-8">
-                  <Link
-                    href="#features"
-                    className="text-zinc-300 hover:text-orange-500 transition-colors"
-                  >
-                    Features
-                  </Link>
-                  <Link
-                    href="#community"
-                    className="text-zinc-300 hover:text-orange-500 transition-colors"
-                  >
-                    Community
-                  </Link>
-                  <Link
-                    href="#about"
-                    className="text-zinc-300 hover:text-orange-500 transition-colors"
-                  >
-                    About
-                  </Link>
-                </div>
-
-                <div className="flex space-x-3">
-                  <button className="px-4 py-2 border border-zinc-600 text-zinc-300 rounded-lg hover:border-zinc-500 hover:text-white transition-colors">
-                    <SignInButton />
-                  </button>
-
-                  <button className="px-4 py-2 bg-orange-500 text-zinc-900 rounded-lg hover:bg-orange-400 transition-colors font-semibold">
-                    <SignUpButton />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </nav>
-        </header>
+        <ComicNavbar
+          logo={logo}
+          links={publicLinks}
+          actions={
+            <>
+              <SignInButton>
+                <ComicButton size="sm" variant="outline">
+                  Sign in
+                </ComicButton>
+              </SignInButton>
+              <SignUpButton>
+                <ComicButton size="sm">Join free</ComicButton>
+              </SignUpButton>
+            </>
+          }
+        />
       </SignedOut>
 
       {/* Sidebar for signed in users */}
       <SignedIn>
         {/* Mobile menu button */}
         <button
+          type="button"
           onClick={() => setSidebarOpen(!sidebarOpen)}
-          className="fixed top-4 left-4 z-50 md:hidden p-2 bg-zinc-800 text-white rounded-lg hover:bg-zinc-700 transition-colors"
+          aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+          aria-expanded={sidebarOpen}
+          className="fixed top-3 left-3 z-50 md:hidden border-2 border-zinc-100 bg-black p-1.5 text-zinc-100 shadow-[3px_3px_0_0_#ea580c]"
         >
           {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
 
           {typeof notificationsCount === "number" && notificationsCount > 0 && (
-            <span className="absolute -top-2 -right-2 rounded-full bg-orange-600 px-2 py-0.5 text-xs font-medium text-white">
+            <span className="absolute -top-2.5 -right-2.5 border-2 border-black bg-orange-600 px-1.5 text-xs font-bold leading-5 text-white">
               {notificationsCount > 99 ? "99+" : notificationsCount}
             </span>
           )}
@@ -273,32 +233,29 @@ export default function Sidebar() {
         {/* Mobile overlay */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 bg-black/50 z-40 md:hidden"
+            className="fixed inset-0 bg-black/70 z-40 md:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
 
         {/* Sidebar */}
         <aside
-          className={`fixed left-0 top-0 h-full w-64 bg-zinc-900 border-r border-zinc-700 z-50 transform transition-transform duration-200 ease-in-out ${
+          className={`fixed left-0 top-0 h-full w-64 bg-black border-r-4 border-orange-600 z-50 transform transition-transform duration-200 ease-in-out motion-reduce:transition-none ${
             sidebarOpen ? "translate-x-0" : "-translate-x-full"
           } md:translate-x-0 flex flex-col`}
         >
           {/* Logo section - Fixed at top */}
-          <div className="flex items-center space-x-3 p-6 border-b border-zinc-700 flex-shrink-0">
-            <Image
-              src="/hatcomics-logo.png"
-              width={48}
-              height={48}
-              className="w-12 h-12"
-              alt="HatComics"
-            />
-            <span className="text-xl font-bold text-white">HatComics</span>
-          </div>
+          <Link
+            href="/home"
+            onClick={() => setSidebarOpen(false)}
+            className="flex items-center gap-3 px-5 py-5 pl-16 md:pl-5 border-b-4 border-zinc-800 flex-shrink-0"
+          >
+            {logo}
+          </Link>
 
           {/* Navigation links - Scrollable */}
-          <nav className="flex-1 overflow-y-auto px-4 py-6 no-scrollbar">
-            <div className="space-y-2">
+          <nav className="flex-1 overflow-y-auto px-4 py-5 no-scrollbar" aria-label="Main">
+            <div className="space-y-1">
               {links.map((link, idx) => {
                 const active = isActive(link.url);
                 return (
@@ -306,27 +263,16 @@ export default function Sidebar() {
                     key={idx}
                     onClick={() => setSidebarOpen(false)}
                     href={link.url}
-                    className={`flex items-center justify-between px-3 py-2 rounded-lg transition-all group ${
-                      active
-                        ? "bg-orange-500/10 text-orange-500 border-r-2 border-orange-500"
-                        : "text-zinc-300 hover:text-white hover:bg-zinc-800"
-                    }`}
+                    aria-current={active ? "page" : undefined}
+                    className={navLinkClass(active)}
                   >
-                    {/* Left side (icon + title) */}
-                    <div className="flex items-center space-x-3">
-                      <span className={active ? "text-orange-500" : ""}>
-                        {link.icon}
-                      </span>
-                      <span className={active ? "font-medium" : ""}>
-                        {link.title}
-                      </span>
-                    </div>
+                    <span className="flex items-center gap-3">
+                      {link.icon}
+                      {link.title}
+                    </span>
 
-                    {/* Right side (count badge) */}
                     {typeof link.count === "number" && link.count > 0 && (
-                      <span className="ml-auto rounded-full bg-orange-600 px-2 py-0.5 text-xs font-medium text-white">
-                        {link.count > 99 ? "99+" : link.count}
-                      </span>
+                      <CountBadge count={link.count} />
                     )}
                   </Link>
                 );
@@ -336,23 +282,11 @@ export default function Sidebar() {
                 <Link
                   onClick={() => setSidebarOpen(false)}
                   href="/comic-vine"
-                  className={`flex items-center space-x-3 px-3 py-2 rounded-lg transition-all group ${
-                    isActive("/comic-vine")
-                      ? "bg-orange-500/10 text-orange-500 border-r-2 border-orange-500"
-                      : "text-zinc-300 hover:text-white hover:bg-zinc-800"
-                  }`}
+                  aria-current={isActive("/comic-vine") ? "page" : undefined}
+                  className={navLinkClass(isActive("/comic-vine"))}
                 >
-                  <span
-                    className={isActive("/comic-vine") ? "text-orange-500" : ""}
-                  >
-                    <BookOpen
-                      size={20}
-                      className="group-hover:text-orange-500 transition-colors"
-                    />
-                  </span>
-                  <span
-                    className={isActive("/comic-vine") ? "font-medium" : ""}
-                  >
+                  <span className="flex items-center gap-3">
+                    <BookOpen size={20} />
                     Comic Vine
                   </span>
                 </Link>
@@ -361,9 +295,11 @@ export default function Sidebar() {
           </nav>
 
           {/* User section - Fixed at bottom */}
-          <div className="p-4 border-t border-zinc-700 flex-shrink-0">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-zinc-400">{user?.username}</span>
+          <div className="p-4 border-t-4 border-zinc-800 flex-shrink-0">
+            <div className="flex items-center justify-between gap-3">
+              <span className="truncate text-base font-semibold text-zinc-300">
+                @{user?.username}
+              </span>
               <UserButton
                 appearance={{
                   elements: {

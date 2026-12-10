@@ -1,13 +1,19 @@
 "use client";
 
 import React from "react";
-import { Bangers } from "next/font/google";
 import { useGetTopUsers } from "@/hooks/user/useGetTopUsers";
 import Avatar from "@/components/ui/avatar";
 import PointsInfoIcon from "@/components/top-users/PointsInfoIcon";
-
-// Comic lettering for headings, rank numbers and point bubbles
-const display = Bangers({ weight: "400", subsets: ["latin"], display: "swap" });
+import PageLoadingSpinner from "@/components/ui/PageLoadingSpinner";
+import StatusScreen from "@/components/ui/StatusScreen";
+import { CloudOff, Trophy } from "lucide-react";
+import {
+  CaptionBox,
+  ComicButton,
+  HalftoneSection,
+  SectionHeading,
+  display,
+} from "@/components/ui/comic";
 
 type TopUser = NonNullable<ReturnType<typeof useGetTopUsers>["data"]>[number];
 
@@ -99,54 +105,38 @@ const TopCard = ({
   );
 };
 
-const StateScreen = ({
-  title,
-  message,
-}: {
-  title: string;
-  message: string;
-}) => (
-  <div className="flex min-h-screen items-center justify-center bg-zinc-950 px-4">
-    <div className="max-w-sm border-[3px] border-zinc-100 bg-zinc-900 p-8 text-center shadow-[6px_6px_0_#f97316]">
-      <h1
-        className={`${display.className} mb-2 text-4xl tracking-wide text-zinc-100`}
-      >
-        {title}
-      </h1>
-      <p className="text-zinc-400">{message}</p>
-    </div>
-  </div>
-);
-
 const TopUsersPage = () => {
   const { data: users, isLoading, error } = useGetTopUsers();
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-950">
-        <div
-          role="status"
-          aria-label="Loading"
-          className="h-14 w-14 animate-spin rounded-full border-4 border-zinc-700 border-t-orange-500 motion-reduce:animate-none"
-        />
-      </div>
-    );
-  }
+  if (isLoading) return <PageLoadingSpinner />;
 
   if (error) {
     return (
-      <StateScreen
+      <StatusScreen
+        icon={<CloudOff />}
+        sticker="Torn!"
+        stickerTone="yellow"
         title="Page torn"
-        message="We couldn't load the leaderboard. Refresh to try again."
+        description="We couldn't load the leaderboard. Refresh to try again."
+        showSupport={false}
       />
     );
   }
 
   if (!users || users.length === 0) {
     return (
-      <StateScreen
+      <StatusScreen
+        icon={<Trophy />}
+        sticker="Empty!"
+        stickerTone="yellow"
         title="Empty panel"
-        message="No heroes on the board yet. Be the first."
+        description="No heroes on the board yet. Write a review or a post and be the first."
+        showSupport={false}
+        actions={
+          <ComicButton size="sm" href="/posts/create">
+            Write a post
+          </ComicButton>
+        }
       />
     );
   }
@@ -155,30 +145,16 @@ const TopUsersPage = () => {
   const remaining = users.slice(3);
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-zinc-950 px-4 py-10 md:py-16">
-      {/* Halftone dots, fading out down the page */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[32rem]"
-        style={{
-          backgroundImage: "radial-gradient(#3f3f46 1.5px, transparent 1.8px)",
-          backgroundSize: "14px 14px",
-          WebkitMaskImage: "linear-gradient(to bottom, black, transparent)",
-          maskImage: "linear-gradient(to bottom, black, transparent)",
-        }}
-      />
-
-      <div className="relative z-10 mx-auto max-w-5xl">
+    <div className="min-h-screen bg-[#101014]">
+      <HalftoneSection variant="ink" width="5xl" rule={false} className="pb-16 pt-16 md:pb-24 md:pt-14">
         {/* Header */}
-        <header className="mb-14 text-center md:mb-20">
-          <h1
-            className={`${display.className} text-6xl tracking-wide text-zinc-100 [text-shadow:4px_4px_0_#f97316] md:text-8xl md:[text-shadow:6px_6px_0_#f97316]`}
-          >
+        <header className="mb-14 flex flex-col items-center text-center md:mb-20">
+          <SectionHeading as="h1" size="hero" align="center">
             Top heroes
-          </h1>
-          <p className="mt-6 inline-block border-[3px] border-zinc-950 bg-amber-300 px-4 py-2 text-sm font-bold text-zinc-950 md:text-base">
+          </SectionHeading>
+          <CaptionBox tone="yellow" size="sm" tilt="left" className="mt-6 not-italic">
             The most dedicated readers on the site
-          </p>
+          </CaptionBox>
         </header>
 
         {/* Top 3: stacked on mobile, podium on desktop */}
@@ -204,7 +180,7 @@ const TopUsersPage = () => {
               {remaining.map((user, index) => (
                 <li
                   key={user.id}
-                  className="flex items-center gap-3 border-[3px] border-zinc-700 bg-zinc-900 p-3 shadow-[4px_4px_0_#3f3f46] transition-[transform,box-shadow,border-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-orange-500 hover:shadow-[6px_6px_0_#f97316] motion-reduce:transition-none md:gap-5 md:p-4"
+                  className="flex items-center gap-3 border-[3px] border-zinc-700 bg-zinc-900 p-3 shadow-[4px_4px_0_#3f3f46] transition-[transform,box-shadow,border-color] duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-orange-500 hover:shadow-[6px_6px_0_#ea580c] motion-reduce:transition-none md:gap-5 md:p-4"
                 >
                   <span
                     className={`${display.className} w-10 shrink-0 text-center text-3xl text-orange-500 md:w-12 md:text-4xl`}
@@ -240,7 +216,7 @@ const TopUsersPage = () => {
             </ol>
           </section>
         )}
-      </div>
+      </HalftoneSection>
 
       <PointsInfoIcon />
     </div>

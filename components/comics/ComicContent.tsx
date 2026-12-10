@@ -5,7 +5,6 @@ import {
   User,
   BookOpen,
   Users,
-  Star,
   Pencil,
   Plus,
   ExternalLink,
@@ -25,6 +24,27 @@ import { ReadlistToggleButton } from "./ReadlistToggleButton";
 // import { sendLinkToReadingLinkTable } from "@/app/actions/actions";
 // import { toast } from "sonner";
 import Link from "next/link";
+import {
+  ComicBadge,
+  HalftoneSection,
+  SectionHeading,
+  StarRating,
+  display,
+} from "@/components/ui/comic";
+
+/** Translator-picked link colours, mapped to bright comic fills (black text on all). */
+const readingLinkFills: Record<string, string> = {
+  orange: "bg-orange-500",
+  yellow: "bg-yellow-300",
+  rose: "bg-rose-400",
+  cyan: "bg-cyan-300",
+  blue: "bg-blue-400",
+  white: "bg-white",
+  green: "bg-green-400",
+  purple: "bg-purple-400",
+  red: "bg-red-500",
+  lime: "bg-lime-300",
+};
 
 interface ComicContentProps {
   initialComic: ComicPreview;
@@ -68,307 +88,257 @@ const ComicContent = ({ initialComic }: ComicContentProps) => {
     return <ComicContentSkeleton />;
   }
 
+  const addedOn = new Date(currentComic.createdAt).toLocaleDateString(
+    "en-US",
+    { year: "numeric", month: "long", day: "numeric" },
+  );
+
+  const facts = [
+    { icon: <User />, label: "Publisher", value: currentComic.publisher },
+    {
+      icon: <Users />,
+      label: currentComic.authors.length === 1 ? "Author" : "Authors",
+      value: currentComic.authors.map((author, idx) => (
+        <span className="block" key={idx}>
+          {author}
+        </span>
+      )),
+    },
+    {
+      icon: <BookOpen />,
+      label: "Issues",
+      value: currentComic.isGraphicNovel
+        ? "Graphic novel"
+        : `${currentComic.numberOfIssues}${currentComic.ongoing ? "+ (ongoing)" : ""}`,
+    },
+    { icon: <Clock />, label: "Added", value: addedOn },
+  ];
+
   return (
-    <div className="min-h-screen bg-zinc-950">
-      {/* Header Section */}
-      <div className="bg-zinc-900 border-b border-zinc-800 shadow-sm">
-        <div className="max-w-6xl mx-auto px-6 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Comic Cover */}
-            <div className="lg:col-span-1">
-              <div className="aspect-[3/4] relative overflow-hidden rounded-xl border border-zinc-800 shadow-2xl">
-                <img
-                  src={currentComic.image || "/placeholder-comic.jpg"}
-                  alt={currentComic.name}
-                  className="w-full h-full object-cover"
+    <div className="bg-[#101014]">
+      {/* Hero: cover, reader actions and facts */}
+      <HalftoneSection variant="ink" width="6xl" className="pb-16 pt-16 md:pt-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
+          {/* Cover + actions */}
+          <div className="mx-auto w-full max-w-xs lg:col-span-1 lg:max-w-none">
+            <div className="aspect-[2/3] border-4 border-zinc-100 bg-zinc-900 shadow-[9px_9px_0_0_#ea580c]">
+              <img
+                src={currentComic.image || "/placeholder-comic.jpg"}
+                alt={`${currentComic.name} cover`}
+                className="h-full w-full object-cover"
+              />
+            </div>
+
+            <div className="mt-8 space-y-4">
+              {/* Readlist: the main reader action */}
+              {comic && user && (
+                <ReadlistToggleButton
+                  comicId={comic?.id}
+                  userId={user?.id}
+                  isInReadlist={comic.isInReadlist}
+                  size="sm"
+                  className="w-full"
                 />
-              </div>
+              )}
 
-              {/* Actions */}
-              <div className="mt-4 space-y-3">
-                {/* Readlist: the main reader action, full width */}
-                {comic && user && (
-                  <div className="[&>button]:w-full [&>button]:justify-center [&>button]:min-h-11">
-                    <ReadlistToggleButton
-                      comicId={comic?.id}
-                      userId={user?.id}
-                      isInReadlist={comic.isInReadlist}
-                    />
-                  </div>
-                )}
-
-                {/* Book club */}
-                {comic?.id && (
-                  <Link
-                    href={`/comics/${comic?.id}/book-club`}
-                    className="group flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-3 transition-colors duration-200 hover:border-orange-500/50 hover:bg-zinc-800/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/60"
-                  >
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-orange-500/10 text-orange-400">
-                      <Coffee size={20} />
+              {/* Book club */}
+              {comic?.id && (
+                <Link
+                  href={`/comics/${comic?.id}/book-club`}
+                  className="group flex items-center gap-3 border-4 border-black bg-yellow-300 p-3 text-black shadow-[5px_5px_0_0_#ea580c] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-yellow-300"
+                >
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-yellow-300">
+                    <Coffee size={20} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`${display.className} block text-2xl leading-none tracking-wide`}>
+                      Book club
                     </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold text-zinc-100">
-                        Book club
-                      </span>
-                      <span className="block text-xs text-zinc-400">
-                        Join the discussion
-                      </span>
+                    <span className="block text-sm font-semibold">
+                      Share what you think as you read
                     </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-orange-400" />
-                  </Link>
-                )}
+                  </span>
+                  <ChevronRight className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+                </Link>
+              )}
 
-                {/* Staff tools, visually separated from reader actions */}
-                {isUserAccessible && (
-                  <div className="flex gap-2 border-t border-zinc-800 pt-3">
+              {/* Staff tools, set apart from reader actions */}
+              {isUserAccessible && (
+                <div className="border-t-4 border-dashed border-zinc-700 pt-4">
+                  <p className="mb-3 text-sm font-bold uppercase tracking-wider text-zinc-500">
+                    Staff tools
+                  </p>
+                  <div className="flex gap-3">
                     {isUserAdmin && (
                       <Button
+                        type="button"
                         variant="secondary"
                         onClick={() => setIsUpdateOpen(true)}
-                        className="flex min-h-11 flex-1 items-center justify-center gap-2"
+                        className="flex-1"
                       >
-                        <Pencil size={16} />
-                        <span>Edit</span>
+                        <Pencil size={16} aria-hidden="true" />
+                        Edit
                       </Button>
                     )}
 
                     <Button
+                      type="button"
                       onClick={() => setIsAddReadingLinkOpen(true)}
-                      className="flex min-h-11 flex-1 items-center justify-center gap-2"
+                      className="flex-1"
                     >
-                      <Plus size={16} />
-                      <span>Add link</span>
+                      <Plus size={16} aria-hidden="true" />
+                      Add link
                     </Button>
                   </div>
-                )}
-              </div>
-            </div>
-
-            {/* Comic Info */}
-            <div className="lg:col-span-2">
-              <div className="flex items-start justify-between mb-6">
-                <div>
-                  <h1 className="text-4xl font-bold text-zinc-100 mb-4">
-                    {currentComic.name}
-                  </h1>
-
-                  {/* Rating */}
-                  {currentComic.averageRating && (
-                    <div className="flex items-center gap-2 mb-4">
-                      <div className="flex items-center gap-1">
-                        <Star className="w-5 h-5 text-orange-400 fill-current" />
-                        <span className="text-xl font-semibold text-zinc-100">
-                          {currentComic.averageRating.toFixed(1)}
-                        </span>
-                      </div>
-                      <span className="text-zinc-400">
-                        ({currentComic.totalReviews} review
-                        {currentComic.totalReviews !== 1 ? "s" : ""})
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Beginner Friendly Badge */}
-                  {currentComic.isBeginnerFriendly && (
-                    <div className="inline-flex items-center px-3 py-1 rounded-full bg-green-900/30 border border-green-700 text-green-300 text-sm font-medium mb-4">
-                      Beginner Friendly
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Comic Details Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 text-zinc-300">
-                    <User className="w-5 h-5 text-zinc-500" />
-                    <div>
-                      <span className="text-zinc-500 text-sm">Publisher</span>
-                      <p className="font-medium">{currentComic.publisher}</p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-zinc-300">
-                    <Users className="w-5 h-5 text-zinc-500" />
-                    <div>
-                      <span className="text-zinc-500 text-sm">Authors</span>
-                      <p className="font-medium">
-                        {currentComic.authors.map((author, idx) => (
-                          <span className="block" key={idx}>
-                            {author}
-                          </span>
-                        ))}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-4">
-                  <div className="flex items-center gap-3 text-zinc-300">
-                    <BookOpen className="w-5 h-5 text-zinc-500" />
-                    <div>
-                      <span className="text-zinc-500 text-sm">Issues</span>
-                      {!currentComic.isGraphicNovel ? (
-                        <p className="font-medium">
-                          {currentComic.numberOfIssues}
-                          {currentComic.ongoing && "+ (Ongoing)"}
-                        </p>
-                      ) : (
-                        <p className="font-medium">Graphic Novel</p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-3 text-zinc-300">
-                    <Clock className="w-5 h-5 text-zinc-500" />
-                    <div>
-                      <span className="text-zinc-500 text-sm">Added</span>
-                      <p className="font-medium">
-                        {new Date(currentComic.createdAt).toLocaleDateString(
-                          "en-US",
-                          {
-                            year: "numeric",
-                            month: "long",
-                            day: "numeric",
-                          },
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Characters */}
-              {currentComic.characters &&
-                currentComic.characters.length > 0 && (
-                  <div className="mb-6">
-                    <h3 className="text-lg font-semibold text-zinc-100 mb-2">
-                      Characters
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {currentComic.characters.map((char, idx) => (
-                        <span
-                          key={`char-${idx}`}
-                          className="inline-block px-3 py-1 bg-zinc-800 text-zinc-300 rounded-full text-sm border border-zinc-700"
-                        >
-                          {char}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-              {/* Customized Reading Links */}
-              {currentComic.readingLinksData &&
-                currentComic.readingLinksData.length > 0 && (
-                  <div className="mb-6">
-                    <h3 className="text-lg font-semibold text-zinc-100 mb-2">
-                      Reading Links
-                    </h3>
-                    <div className="flex flex-wrap gap-2">
-                      {currentComic.readingLinksData.map((link) => {
-                        // Define a mapping of colors to their Tailwind classes
-                        const colorClasses: any = {
-                          orange: "bg-orange-800 border-orange-700",
-                          yellow: "bg-yellow-800 border-yellow-700",
-                          rose: "bg-rose-800 border-rose-700",
-                          cyan: "bg-cyan-800 border-cyan-700",
-                          blue: "bg-blue-800 border-blue-700",
-                          white: "bg-white border-gray-300 text-zinc-900",
-                          green: "bg-green-800 border-green-700",
-                          purple: "bg-purple-800 border-purple-700",
-                          red: "bg-red-800 border-red-700",
-                          lime: "bg-lime-800 border-lime-700",
-                        };
-
-                        const linkClasses =
-                          colorClasses[link.color] ||
-                          "bg-gray-800 border-gray-700";
-                        const textColor =
-                          link.color === "white"
-                            ? "text-zinc-900"
-                            : "text-zinc-300";
-
-                        return (
-                          <a
-                            target="_blank"
-                            href={link.url}
-                            key={`${link.id}`}
-                            className={`inline-block px-3 py-1 ${linkClasses} ${textColor} rounded-full text-sm`}
-                          >
-                            {link.translatorName} ({link.language})
-                          </a>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-              {/* Reading Links */}
-              {currentComic?.readingLinks &&
-                currentComic?.readingLinks?.length > 0 &&
-                currentComic?.readingLinksData?.length === 0 && (
-                  <div className="mb-6">
-                    <h3 className="text-lg font-semibold text-zinc-100 mb-3">
-                      Where to Read
-                    </h3>
-                    <div className="flex flex-col gap-3">
-                      {currentComic.readingLinks.map((link, index) => (
-                        <a
-                          key={index}
-                          href={link}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-orange-500 hover:text-orange-600 flex items-center gap-2 break-all overflow-hidden"
-                          title={link} // Show full URL on hover
-                        >
-                          <ExternalLink className="w-4 h-4 flex-shrink-0" />
-                          <span className="truncate">
-                            {link.length > 50
-                              ? `${link.slice(0, 50)}...`
-                              : link}
-                          </span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-              {/* Description Section */}
-              {currentComic.description && (
-                <div className="mt-8 pt-8 border-t border-zinc-800">
-                  <h2 className="text-2xl font-bold text-zinc-100 mb-6">
-                    Description
-                  </h2>
-
-                  <div
-                    className="prose prose-lg prose-invert max-w-none
-                      prose-headings:text-zinc-100 prose-headings:font-bold
-                      prose-h1:text-4xl prose-h1:mb-6 prose-h1:mt-0
-                      prose-h2:text-3xl prose-h2:mb-4 prose-h2:mt-8
-                      prose-h3:text-2xl prose-h3:mb-3 prose-h3:mt-6
-                      prose-p:text-zinc-300 prose-p:leading-relaxed prose-p:mb-6
-                      prose-a:text-orange-400 prose-a:no-underline hover:prose-a:text-orange-300 hover:prose-a:underline
-                      prose-strong:text-zinc-100 prose-strong:font-semibold
-                      prose-code:bg-zinc-800 prose-code:text-orange-300 prose-code:px-2 prose-code:py-1 prose-code:rounded
-                      prose-pre:bg-zinc-950 prose-pre:text-zinc-100 prose-pre:border prose-pre:border-zinc-800
-                      prose-blockquote:border-l-4 prose-blockquote:border-orange-500 prose-blockquote:pl-6 prose-blockquote:italic prose-blockquote:text-zinc-400
-                      prose-ul:mb-6 prose-ol:mb-6
-                      prose-li:mb-2 prose-li:text-zinc-300
-                      prose-img:rounded-xl prose-img:shadow-lg prose-img:my-8 prose-img:border prose-img:border-zinc-800 rich-text-editor"
-                    dangerouslySetInnerHTML={{
-                      __html: currentComic.description,
-                    }}
-                  />
                 </div>
               )}
             </div>
           </div>
+
+          {/* Info */}
+          <div className="lg:col-span-2">
+            <SectionHeading as="h1" size="lg" tilt>
+              <span dir="auto">{currentComic.name}</span>
+            </SectionHeading>
+
+            <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+              {currentComic.averageRating ? (
+                <span className="flex items-center gap-2">
+                  <StarRating value={currentComic.averageRating} size={22} />
+                  <span className={`${display.className} text-3xl leading-none tracking-wide text-yellow-300`}>
+                    {currentComic.averageRating.toFixed(1)}
+                  </span>
+                  <span className="text-base font-medium text-zinc-400">
+                    ({currentComic.totalReviews} review
+                    {currentComic.totalReviews !== 1 ? "s" : ""})
+                  </span>
+                </span>
+              ) : (
+                <span className="text-base italic text-zinc-400">
+                  No ratings yet. Be the first to review it below.
+                </span>
+              )}
+
+              {currentComic.isBeginnerFriendly && (
+                <ComicBadge tone="sky">Beginner friendly</ComicBadge>
+              )}
+            </div>
+
+            {/* Facts */}
+            <dl className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {facts.map((fact) => (
+                <div
+                  key={fact.label}
+                  className="flex gap-3 border-[3px] border-zinc-700 bg-zinc-900 px-4 py-3"
+                >
+                  <span className="mt-0.5 text-orange-500 [&>svg]:h-5 [&>svg]:w-5" aria-hidden="true">
+                    {fact.icon}
+                  </span>
+                  <div className="min-w-0">
+                    <dt className={`${display.className} text-lg leading-none tracking-wide text-zinc-400`}>
+                      {fact.label}
+                    </dt>
+                    <dd className="mt-1 font-semibold text-zinc-100">{fact.value}</dd>
+                  </div>
+                </div>
+              ))}
+            </dl>
+
+            {/* Characters */}
+            {currentComic.characters &&
+              currentComic.characters.length > 0 && (
+                <div className="mt-8">
+                  <h3 className={`${display.className} mb-3 text-2xl tracking-wide text-zinc-100`}>
+                    Characters
+                  </h3>
+                  <div className="flex flex-wrap gap-2">
+                    {currentComic.characters.map((char, idx) => (
+                      <ComicBadge key={`char-${idx}`} tone="white">
+                        {char}
+                      </ComicBadge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            {/* Reading links (translator-specific, coloured) */}
+            {currentComic.readingLinksData &&
+              currentComic.readingLinksData.length > 0 && (
+                <div className="mt-8">
+                  <h3 className={`${display.className} mb-3 text-2xl tracking-wide text-zinc-100`}>
+                    Where to read
+                  </h3>
+                  <div className="flex flex-wrap gap-3">
+                    {currentComic.readingLinksData.map((link) => (
+                      <a
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        href={link.url}
+                        key={`${link.id}`}
+                        className={`inline-flex items-center gap-2 border-[3px] border-black px-3 py-1.5 text-base font-bold text-black shadow-[3px_3px_0_0_#f4f4f5] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 ${
+                          readingLinkFills[link.color] || "bg-zinc-300"
+                        }`}
+                      >
+                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                        {link.translatorName} ({link.language})
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+            {/* Legacy plain reading links */}
+            {currentComic?.readingLinks &&
+              currentComic?.readingLinks?.length > 0 &&
+              currentComic?.readingLinksData?.length === 0 && (
+                <div className="mt-8">
+                  <h3 className={`${display.className} mb-3 text-2xl tracking-wide text-zinc-100`}>
+                    Where to read
+                  </h3>
+                  <div className="flex flex-col gap-3">
+                    {currentComic.readingLinks.map((link, index) => (
+                      <a
+                        key={index}
+                        href={link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2 overflow-hidden break-all font-semibold text-orange-500 underline decoration-2 underline-offset-2 hover:text-yellow-300"
+                        title={link}
+                      >
+                        <ExternalLink className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                        <span className="truncate">
+                          {link.length > 50 ? `${link.slice(0, 50)}...` : link}
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
+          </div>
         </div>
-      </div>
+      </HalftoneSection>
+
+      {/* Description: a paper page */}
+      {currentComic.description && (
+        <HalftoneSection variant="paper" width="4xl" className="py-14">
+          <SectionHeading variant="onPaper" size="md" className="mb-8">
+            About this comic
+          </SectionHeading>
+          <div
+            className="comic-prose comic-prose-paper rich-text-editor text-zinc-900"
+            dangerouslySetInnerHTML={{
+              __html: currentComic.description,
+            }}
+          />
+        </HalftoneSection>
+      )}
 
       {comic && isUserAdmin && (
-        <Modal isOpen={isUpdateOpen} onClose={() => setIsUpdateOpen(false)}>
+        <Modal
+          isOpen={isUpdateOpen}
+          onClose={() => setIsUpdateOpen(false)}
+          title="Edit comic"
+        >
           <UpdateComicForm
             comic={comic}
             onSuccess={() => setIsUpdateOpen(false)}
@@ -381,6 +351,7 @@ const ComicContent = ({ initialComic }: ComicContentProps) => {
         <Modal
           isOpen={isAddReadingLinkOpen}
           onClose={() => setIsAddReadingLinkOpen(false)}
+          title="Add reading link"
         >
           <AddReadingLinkForm
             comicId={comic.id}

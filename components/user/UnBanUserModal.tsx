@@ -3,8 +3,7 @@
 import React from "react";
 import { useUnBanUser } from "@/hooks/user/useUnBanUser";
 import { useBanUserStore } from "@/store/userBanStore";
-import { Modal } from "../ui/modal";
-import { Button } from "../ui/button";
+import ConfirmModal from "../ui/ConfirmModal";
 import { toast } from "sonner";
 
 export const UnBanUserModal: React.FC = () => {
@@ -23,44 +22,24 @@ export const UnBanUserModal: React.FC = () => {
     try {
       await mutateAsync(unbanUserId);
       setUnbanUserId(null);
-      toast.success("User ban removed successfully");
+      toast.success("Ban removed");
     } catch (error) {
       console.error("Failed to remove ban from user:", error);
-      toast.error("Failed to remove ban from user");
+      toast.error("Couldn't remove the ban. Try again.");
     }
   };
 
   return (
-    <Modal isOpen={!!unbanUserId} onClose={handleClose}>
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-2xl font-bold text-white mb-2">Remove Ban</h2>
-          <p className="text-zinc-400">
-            Are you sure you want to remove the ban of this user?
-          </p>
-        </div>
-
-        <div className="flex gap-3 justify-end">
-          <Button
-            variant="secondary"
-            onClick={handleClose}
-            disabled={isLoading}
-          >
-            Cancel
-          </Button>
-
-          <Button
-            isLoading={isLoading}
-            onClick={handleUnBanUser}
-            disabled={isLoading}
-            className={`inline-flex items-center justify-center px-4 py-2 rounded-xl text-white font-medium transition-all duration-200 focus:outline-none bg-red-600 hover:bg-red-700 ${
-              isLoading ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
-            }`}
-          >
-            Remove Ban
-          </Button>
-        </div>
-      </div>
-    </Modal>
+    <ConfirmModal
+      isOpen={!!unbanUserId}
+      onClose={handleClose}
+      onConfirm={handleUnBanUser}
+      title="Remove the ban?"
+      description="They'll get full access to HatComics again."
+      confirmLabel="Remove ban"
+      pendingLabel="Removing…"
+      isPending={isLoading}
+      tone="primary"
+    />
   );
 };

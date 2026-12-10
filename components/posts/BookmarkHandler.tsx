@@ -1,6 +1,7 @@
 import { useToggleBookmark } from "@/hooks/bookmarks/useToggleBookmark";
 import { PostPreview } from "@/types/Post";
 import { Bookmark } from "lucide-react";
+import ReactionButton from "@/components/ui/ReactionButton";
 import React, { useState } from "react";
 import ComponentProtector from "../common/ComponentProtector";
 
@@ -30,21 +31,13 @@ const BookmarkHandler = ({ post }: { post: PostPreview }) => {
 
   return (
     <ComponentProtector>
-      <button
+      <ReactionButton
+        Icon={Bookmark}
+        active={isBookmarked}
+        count={optimisticCount}
+        label="Bookmark"
         onClick={handleClick}
-        className={`flex items-center gap-2 text-sm transition-colors cursor-pointer disabled:opacity-50 ${
-          isBookmarked
-            ? "text-orange-500 hover:text-orange-400"
-            : "text-zinc-400 hover:text-zinc-500"
-        }`}
-      >
-        <Bookmark
-          size={20}
-          className={`${isBookmarked ? "fill-current" : ""}`}
-        />
-
-        <span className="text-sm">{optimisticCount}</span>
-      </button>
+      />
     </ComponentProtector>
   );
 };

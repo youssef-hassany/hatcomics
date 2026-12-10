@@ -3,6 +3,7 @@
 import { useLike } from "@/hooks/likes/useLike";
 import { ContentType } from "@/types/Common";
 import { Heart } from "lucide-react";
+import ReactionButton from "@/components/ui/ReactionButton";
 import React, { useState } from "react";
 
 interface Props {
@@ -44,17 +45,13 @@ const LikeHandler = ({
   };
 
   return (
-    <button
-      onClick={handleLike}
-      className={`flex items-center gap-2 text-sm transition-colors cursor-pointer ${
-        isLiked
-          ? "text-orange-500 hover:text-orange-400"
-          : "text-zinc-400 hover:text-zinc-500"
-      }`}
-    >
-      <Heart className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
-      <span>{optimisticCount}</span>
-    </button>
+    <ReactionButton
+        Icon={Heart}
+        active={isLiked}
+        count={optimisticCount}
+        label="Like"
+        onClick={handleLike}
+      />
   );
 };
 

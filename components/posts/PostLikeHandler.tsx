@@ -1,6 +1,7 @@
 import { usePostLike } from "@/hooks/posts/usePostLike";
 import { PostPreview } from "@/types/Post";
 import { Heart } from "lucide-react";
+import ReactionButton from "@/components/ui/ReactionButton";
 import React, { useState } from "react";
 
 const PostLikeHandler: React.FC<{ post: PostPreview }> = ({ post }) => {
@@ -31,17 +32,13 @@ const PostLikeHandler: React.FC<{ post: PostPreview }> = ({ post }) => {
   };
 
   return (
-    <button
-      onClick={handleLike}
-      className={`flex items-center gap-2 text-sm transition-colors cursor-pointer ${
-        isLiked
-          ? "text-orange-500 hover:text-orange-400"
-          : "text-zinc-400 hover:text-zinc-500"
-      }`}
-    >
-      <Heart className={`w-4 h-4 ${isLiked ? "fill-current" : ""}`} />
-      <span>{optimisticCount}</span>
-    </button>
+    <ReactionButton
+        Icon={Heart}
+        active={isLiked}
+        count={optimisticCount}
+        label="Like"
+        onClick={handleLike}
+      />
   );
 };
 

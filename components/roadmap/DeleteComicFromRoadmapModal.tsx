@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal } from "../ui/modal";
+import ConfirmModal from "../ui/ConfirmModal";
 import { toast } from "sonner";
 import { useDeleteComicFromRoadmap } from "@/hooks/roadmaps/useDeleteComicFromRoadmap";
 
@@ -24,41 +24,25 @@ const DeleteComicFromRoadmapModal = ({
   const handleDelete = async () => {
     try {
       await removeComic({ roadmapId, entryId });
-      toast.success("Comic Removed Successfully");
+      toast.success("Comic removed");
       onClose();
     } catch (error) {
       console.error(error);
-      toast.error("Error Removing Comic");
+      toast.error("Couldn't remove the comic. Try again.");
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <div className="space-y-4 overflow-hidden">
-        <h3 className="text-lg font-semibold text-white">Remove Comic</h3>
-        <p className="text-zinc-300">
-          Are you sure you want to remove this comic? This action cannot be
-          undone.
-        </p>
-        <div className="flex gap-3 justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-zinc-300 hover:text-white transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={isDeleting}
-            className="px-4 py-2 text-sm font-medium bg-red-600 hover:bg-red-700 disabled:bg-red-800 text-white rounded-lg transition-colors"
-          >
-            {isDeleting ? "Deleting..." : "Delete"}
-          </button>
-        </div>
-      </div>
-    </Modal>
+    <ConfirmModal
+      isOpen={isOpen}
+      onClose={onClose}
+      onConfirm={handleDelete}
+      title="Remove this comic?"
+      description="It'll be taken off the roadmap. You can add it again later."
+      confirmLabel="Remove comic"
+      pendingLabel="Deleting…"
+      isPending={isDeleting}
+    />
   );
 };
 

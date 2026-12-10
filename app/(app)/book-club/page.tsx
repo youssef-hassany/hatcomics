@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useRef, useCallback } from "react";
-import NoPostsMsg from "@/components/posts/NoPostsMsg";
+import PageHeader from "@/components/ui/PageHeader";
+import { ComicButton, EmptyState, HalftoneSection } from "@/components/ui/comic";
 import { useGetBookClubPostsList } from "@/hooks/book-club/useGetBookClubPostsList";
 import ThoughtPreview from "@/components/book-club/ThoughtPreview";
 import ThoughtPreviewSkeleton from "@/components/book-club/ThoughtPreviewSkeleton";
@@ -47,35 +48,27 @@ const BookClubsPage: React.FC = () => {
   }, [handleObserver]);
 
   return (
-    <div className="min-h-screen bg-zinc-900 pb-8">
-      <div className="max-w-4xl mx-auto px-4">
-        {/* Header */}
-        <div className="bg-linear-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white py-12 px-4">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-3 mb-4">
-              <Coffee className="w-8 h-8 text-orange-400" />
-              <h1 className="text-4xl font-bold">Book Club Thoughts</h1>
-            </div>
-            <p className="text-zinc-200 text-lg max-w-2xl mb-6">
-              Discover the latest interactions and thoughts from our
-              community&apos;s book clubs
-            </p>
-          </div>
-        </div>
+    <div className="min-h-screen bg-[#101014]">
+      <PageHeader
+        Icon={Coffee}
+        title="Book club"
+        description="Reactions and thoughts from readers, straight from each comic's book club."
+      />
 
+      <HalftoneSection variant="orange" width="6xl" className="py-14">
         {/* Initial loading skeleton */}
         {isLoading && (
-          <div className="space-y-6">
-            {[1, 2, 3, 4, 5].map((post) => (
+          <div className={thoughtGrid}>
+            {[1, 2, 3, 4, 5, 6].map((post) => (
               <ThoughtPreviewSkeleton key={post} />
             ))}
           </div>
         )}
 
-        {/* Posts List */}
-        {!isLoading && (
-          <div className="space-y-6">
-            {allPosts?.map((post) => (
+        {/* Thoughts */}
+        {!isLoading && allPosts.length > 0 && (
+          <div className={thoughtGrid}>
+            {allPosts.map((post) => (
               <ThoughtPreview
                 key={post.id}
                 comic={post.comic}
@@ -91,26 +84,37 @@ const BookClubsPage: React.FC = () => {
 
         {/* Load more trigger */}
         {hasNextPage && (
-          <div ref={loadMoreRef} className="flex justify-center py-8">
+          <div ref={loadMoreRef} className="flex justify-center pt-12">
             {isFetchingNextPage ? (
-              <div className="space-y-6 w-full">
+              <div className={`${thoughtGrid} w-full`}>
                 {[1, 2, 3].map((skeleton) => (
                   <ThoughtPreviewSkeleton key={skeleton} />
                 ))}
               </div>
             ) : (
-              <div className="text-zinc-400 text-sm">
-                Scroll to load more...
-              </div>
+              <p className="text-base font-bold text-black">Scroll to load more…</p>
             )}
           </div>
         )}
 
-        {/* Empty State */}
-        {!isLoading && allPosts.length === 0 && <NoPostsMsg />}
-      </div>
+        {/* Empty state */}
+        {!isLoading && allPosts.length === 0 && (
+          <EmptyState
+            icon={<Coffee />}
+            title="The club is quiet"
+            description="No thoughts yet. Open a comic you're reading and share what you think in its book club."
+            action={
+              <ComicButton size="sm" variant="ink" shadow="light" href="/comics">
+                Browse comics
+              </ComicButton>
+            }
+          />
+        )}
+      </HalftoneSection>
     </div>
   );
 };
+
+const thoughtGrid = "grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3";
 
 export default BookClubsPage;

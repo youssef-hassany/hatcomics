@@ -7,6 +7,7 @@ import NotificationsSkeleton from "@/components/notifications/NotificationsSkele
 import NotificationHeader from "@/components/notifications/NotificationHeader";
 import NotificationFilters from "@/components/notifications/NotificationFilters";
 import NotificationList from "@/components/notifications/NotificationList";
+import { FormMessage, HalftoneSection } from "@/components/ui/comic";
 
 type FilterType = "all" | "activity" | "announcement";
 
@@ -58,33 +59,29 @@ export default function NotificationsPage() {
     return <NotificationsSkeleton />;
   }
 
-  if (error) {
-    return (
-      <div className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center">
-        <div className="text-center">
-          <p className="text-red-500 mb-2">Error loading notifications</p>
-          <p className="text-zinc-400 text-sm">{error.message}</p>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <NotificationHeader />
+    <div className="min-h-screen bg-[#101014]">
+      <NotificationHeader />
 
-        <NotificationFilters
-          filter={filter}
-          onFilterChange={setFilter}
-          totalCount={allNotifications.length}
-          unreadCount={unreadCount}
-          onMarkAllAsRead={handleMarkAllAsRead}
-          isMarkingAllAsRead={isMarkingAllAsRead}
-        />
-
-        <NotificationList notifications={filteredNotifications} />
-      </div>
+      <HalftoneSection variant="ink" width="4xl" className="pb-16 pt-4">
+        {error ? (
+          <FormMessage tone="error">
+            Couldn&apos;t load your notifications. Refresh the page to try again.
+          </FormMessage>
+        ) : (
+          <>
+            <NotificationFilters
+              filter={filter}
+              onFilterChange={setFilter}
+              totalCount={allNotifications.length}
+              unreadCount={unreadCount}
+              onMarkAllAsRead={handleMarkAllAsRead}
+              isMarkingAllAsRead={isMarkingAllAsRead}
+            />
+            <NotificationList notifications={filteredNotifications} />
+          </>
+        )}
+      </HalftoneSection>
     </div>
   );
 }

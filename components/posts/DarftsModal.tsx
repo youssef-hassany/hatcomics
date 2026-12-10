@@ -3,7 +3,7 @@ import { Modal } from "../ui/modal";
 import { useGetUserDrafts } from "@/hooks/posts/useGetUserDrafts";
 import Draft from "./Draft";
 import DraftSkeleton from "./DraftSkeleton";
-import { FileText, Edit3 } from "lucide-react";
+import { FormMessage } from "@/components/ui/comic";
 
 interface Props {
   isOpen: boolean;
@@ -15,70 +15,46 @@ const DraftsModal = ({ isOpen, onClose, onSelectDraft }: Props) => {
   const { data: drafts, isLoading, error } = useGetUserDrafts();
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <div className="flex flex-col min-h-[400px] max-h-[600px]">
-        {/* Header */}
-        <div className="flex items-center gap-3 p-6 border-b border-zinc-800">
-          <div className="p-2 rounded-lg bg-orange-500/10 text-orange-400">
-            <Edit3 size={20} />
-          </div>
-          <div>
-            <h2 className="text-xl font-semibold text-zinc-100">Your Drafts</h2>
-            <p className="text-sm text-zinc-400">
-              {drafts?.length
-                ? `${drafts.length} draft${drafts.length > 1 ? "s" : ""}`
-                : "No drafts yet"}
-            </p>
-          </div>
-        </div>
+    <Modal isOpen={isOpen} onClose={onClose} title="Your drafts">
+      <div className="flex max-h-[60vh] flex-col">
+        {!isLoading && !error && (
+          <p className="mb-4 text-base font-medium text-zinc-400">
+            {drafts?.length
+              ? `${drafts.length} draft${drafts.length > 1 ? "s" : ""}. Pick one to keep writing.`
+              : "Nothing saved yet."}
+          </p>
+        )}
 
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto">
+        <div className="-mx-1 flex-1 overflow-y-auto px-1 pb-2 scrollbar-orange">
           {isLoading ? (
-            <div className="space-y-0">
+            <div className="space-y-4">
               {[...Array(3)].map((_, i) => (
                 <DraftSkeleton key={i} />
               ))}
             </div>
           ) : error ? (
-            <div className="flex flex-col items-center justify-center py-16 px-6">
-              <div className="p-4 rounded-full bg-red-500/10 text-red-400 mb-4">
-                <FileText size={24} />
-              </div>
-              <h3 className="text-lg font-medium text-zinc-100 mb-2">
-                Failed to load drafts
-              </h3>
-              <p className="text-sm text-zinc-400 text-center">
-                Something went wrong while loading your drafts. Please try
-                again.
-              </p>
-            </div>
+            <FormMessage tone="error">
+              Couldn&apos;t load your drafts. Close this and try again.
+            </FormMessage>
           ) : !drafts?.length ? (
-            <div className="flex flex-col items-center justify-center py-16 px-6">
-              <div className="p-4 rounded-full bg-zinc-800 text-zinc-400 mb-4">
-                <FileText size={24} />
-              </div>
-              <h3 className="text-lg font-medium text-zinc-100 mb-2">
-                No drafts yet
-              </h3>
-              <p className="text-sm text-zinc-400 text-center max-w-sm">
-                Your draft posts will appear here. Start writing to create your
-                first draft!
-              </p>
-            </div>
+            <p className="border-2 border-dashed border-zinc-700 p-6 text-center text-base text-zinc-400">
+              Use <strong className="text-zinc-100">Save draft</strong> while
+              writing and your drafts will show up here.
+            </p>
           ) : (
-            <div className="divide-y divide-zinc-800">
+            <ul className="space-y-4">
               {drafts.map((draft, index) => (
-                <Draft
-                  key={draft.id || index}
-                  content={draft.content}
-                  createdAt={draft.createdAt}
-                  title={draft.title}
-                  onSelectDraft={onSelectDraft}
-                  id={draft.id}
-                />
+                <li key={draft.id || index}>
+                  <Draft
+                    content={draft.content}
+                    createdAt={draft.createdAt}
+                    title={draft.title}
+                    onSelectDraft={onSelectDraft}
+                    id={draft.id}
+                  />
+                </li>
               ))}
-            </div>
+            </ul>
           )}
         </div>
       </div>

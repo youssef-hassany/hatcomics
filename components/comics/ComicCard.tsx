@@ -2,45 +2,25 @@ import { ComicPreview } from "@/types/Comic";
 import { Book, Star } from "lucide-react";
 import Link from "next/link";
 import React from "react";
+import { ComicBadge, StarRating, cn, display } from "@/components/ui/comic";
 
 interface Props {
   comic: ComicPreview;
   onSelect?: (comic: ComicPreview) => void;
+  /** Set when the card sits on a light (paper) background. */
+  onLight?: boolean;
 }
 
-const ComicCard = ({ comic, onSelect }: Props) => {
-  const renderStars = (rating: number | null) => {
-    if (rating === null) return null;
+/** Responsive grid for pages of ComicCards (browse, readlist). */
+export const comicGrid =
+  "grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5";
 
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 !== 0;
-
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(
-        <Star key={i} className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400" />
-      );
-    }
-
-    if (hasHalfStar) {
-      stars.push(
-        <Star
-          key="half"
-          className="w-2.5 h-2.5 fill-yellow-400 text-yellow-400"
-          style={{ clipPath: "inset(0 50% 0 0)" }}
-        />
-      );
-    }
-
-    const emptyStars = 5 - Math.ceil(rating);
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(
-        <Star key={`empty-${i}`} className="w-2.5 h-2.5 text-zinc-500" />
-      );
-    }
-
-    return <div className="flex items-center gap-0.5">{stars}</div>;
-  };
+const ComicCard = ({ comic, onSelect, onLight = false }: Props) => {
+  const format = comic.isGraphicNovel
+    ? "Graphic novel"
+    : comic.ongoing
+      ? "Ongoing"
+      : `${comic.numberOfIssues} issues`;
 
   return (
     <Link
@@ -51,85 +31,98 @@ const ComicCard = ({ comic, onSelect }: Props) => {
           onSelect(comic);
         }
       }}
-      className="group block bg-zinc-800/50 rounded-lg overflow-hidden hover:bg-zinc-800 transition-all duration-300 hover:shadow-lg hover:shadow-orange-500/10"
+      className="group block focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-yellow-300"
     >
-      {/* Comic Cover */}
-      <div className="relative aspect-[2/3] overflow-hidden bg-zinc-900">
+      {/* Cover */}
+      <div
+        className={cn(
+          "relative aspect-[2/3] border-[3px] transition-transform motion-reduce:transition-none",
+          "group-hover:-translate-y-1 group-hover:-rotate-1",
+          onLight
+            ? "border-black bg-black shadow-[5px_5px_0_0_#000]"
+            : "border-zinc-100 bg-zinc-900 shadow-[5px_5px_0_0_#ea580c]"
+        )}
+      >
         <img
           src={comic.image}
-          alt={comic.name}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+          alt={`${comic.name} cover`}
+          className="h-full w-full object-cover"
           onError={(e) => {
             const target = e.target as HTMLImageElement;
             target.style.display = "none";
             target.nextElementSibling?.classList.remove("hidden");
           }}
         />
-        <div className="hidden absolute inset-0 flex items-center justify-center bg-zinc-900">
-          <Book className="w-8 h-8 text-zinc-700" />
+        <div className="absolute inset-0 hidden items-center justify-center bg-zinc-900 [&:not(.hidden)]:flex">
+          <Book className="h-8 w-8 text-zinc-600" />
         </div>
 
-        {/* Badges - Always Visible */}
-        <div className="absolute top-2 left-2 right-2 flex items-start justify-between gap-1">
-          {/* Beginner Friendly Badge */}
+        {/* Stickers */}
+        <div className="absolute inset-x-1.5 top-1.5 flex items-start justify-between gap-1">
           {comic.isBeginnerFriendly && (
-            <div className="bg-emerald-500 text-white px-2 py-0.5 rounded-full text-[10px] font-bold shadow-md">
+            <ComicBadge tone="sky" className="px-1.5 text-sm">
               Beginner
-            </div>
+            </ComicBadge>
           )}
-
-          {/* Rating Badge */}
-          {comic.averageRating && (
-            <div className="bg-yellow-500 text-white px-2 py-0.5 rounded-full text-[10px] font-bold shadow-md flex items-center gap-0.5 ml-auto">
-              <Star className="w-2.5 h-2.5 fill-white" />
+          {comic.averageRating ? (
+            <span
+              className={`${display.className} ml-auto flex items-center gap-0.5 border-2 border-black bg-yellow-300 px-1.5 text-base leading-tight text-black`}
+            >
+              <Star className="h-3 w-3 fill-black" aria-hidden="true" />
               {comic.averageRating.toFixed(1)}
-            </div>
-          )}
+            </span>
+          ) : null}
         </div>
       </div>
 
-      {/* Comic Details - Compact but Complete */}
-      <div className="p-2">
-        {/* Comic Title */}
-        <h3 className="font-bold text-sm text-white line-clamp-2 leading-tight mb-1 group-hover:text-orange-400 transition-colors">
+      {/* Details */}
+      <div className="mt-3">
+        <h3
+          dir="auto"
+          className={cn(
+            display.className,
+            "line-clamp-2 text-xl leading-tight tracking-wide transition-colors motion-reduce:transition-none",
+            onLight
+              ? "text-black group-hover:text-orange-700"
+              : "text-zinc-100 group-hover:text-orange-500"
+          )}
+        >
           {comic.name}
         </h3>
 
-        {/* Publisher */}
         {comic.publisher && (
-          <p className="text-orange-500 text-xs font-medium mb-2 truncate">
+          <p
+            className={cn(
+              "truncate text-sm font-bold",
+              onLight ? "text-orange-700" : "text-orange-500"
+            )}
+          >
             {comic.publisher}
           </p>
         )}
 
-        {/* Metadata - Always Visible */}
-        <div className="space-y-1">
-          {/* Issue Count / Type */}
-          <div className="flex items-center text-zinc-400 text-[10px]">
-            {!comic.ongoing && !comic.isGraphicNovel && (
-              <span>📚 {comic.numberOfIssues} issues</span>
-            )}
-            {comic.ongoing && <span>📚 Ongoing</span>}
-            {comic.isGraphicNovel && <span>📚 Graphic Novel</span>}
-          </div>
-
-          {/* Reviews */}
-          <div className="flex items-center text-zinc-400 text-[10px]">
-            <span>💬 {comic.totalReviews} reviews</span>
-          </div>
-
-          {/* Star Rating */}
-          {comic.averageRating ? (
-            <div className="flex items-center gap-1">
-              {renderStars(comic.averageRating)}
-              <span className="text-zinc-400 text-[10px] ml-0.5">
-                ({comic.averageRating.toFixed(1)})
-              </span>
-            </div>
-          ) : (
-            <div className="text-zinc-500 text-[10px]">No ratings yet</div>
+        <p
+          className={cn(
+            "mt-1 text-sm font-medium",
+            onLight ? "text-zinc-700" : "text-zinc-400"
           )}
-        </div>
+        >
+          {format} · {comic.totalReviews}{" "}
+          {comic.totalReviews === 1 ? "review" : "reviews"}
+        </p>
+
+        {comic.averageRating ? (
+          <StarRating value={comic.averageRating} size={14} className="mt-1" />
+        ) : (
+          <p
+            className={cn(
+              "mt-1 text-sm italic",
+              onLight ? "text-zinc-600" : "text-zinc-500"
+            )}
+          >
+            No ratings yet
+          </p>
+        )}
       </div>
     </Link>
   );

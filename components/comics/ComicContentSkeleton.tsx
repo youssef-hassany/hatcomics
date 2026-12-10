@@ -1,32 +1,34 @@
 import React from "react";
+import { HalftoneSection, Skeleton } from "@/components/ui/comic";
 
+/** Loading placeholder shaped like ComicContent's hero. */
 const ComicContentSkeleton = () => {
   return (
-    <div className="min-h-screen bg-zinc-950">
-      <div className="bg-zinc-900 border-b border-zinc-800">
-        <div className="max-w-6xl mx-auto px-6 py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            <div className="lg:col-span-1">
-              <div className="aspect-[3/4] bg-zinc-800 rounded-xl animate-pulse"></div>
+    <div className="min-h-screen bg-[#101014]">
+      <HalftoneSection variant="ink" width="6xl" className="pb-16 pt-16 md:pt-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-3 lg:gap-12">
+          <div className="mx-auto w-full max-w-xs lg:col-span-1 lg:max-w-none">
+            <div className="aspect-[2/3] border-4 border-zinc-700 shadow-[9px_9px_0_0_#3f3f46]">
+              <Skeleton className="h-full w-full" />
             </div>
-            <div className="lg:col-span-2 space-y-4">
-              <div className="h-12 bg-zinc-800 rounded animate-pulse"></div>
-              <div className="h-6 bg-zinc-800 rounded animate-pulse w-1/3"></div>
-              <div className="h-4 bg-zinc-800 rounded animate-pulse w-1/4"></div>
-              <div className="grid grid-cols-2 gap-6 mt-8">
-                <div className="space-y-3">
-                  <div className="h-4 bg-zinc-800 rounded animate-pulse"></div>
-                  <div className="h-4 bg-zinc-800 rounded animate-pulse"></div>
+            <Skeleton className="mt-8 h-12 w-full" />
+            <Skeleton className="mt-4 h-16 w-full" />
+          </div>
+          <div className="space-y-4 lg:col-span-2">
+            <Skeleton className="h-14 w-4/5" />
+            <Skeleton className="h-14 w-1/2" />
+            <Skeleton className="h-6 w-1/3" />
+            <div className="grid grid-cols-1 gap-4 pt-4 sm:grid-cols-2">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="space-y-2 border-[3px] border-zinc-800 px-4 py-3">
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="h-5 w-32" />
                 </div>
-                <div className="space-y-3">
-                  <div className="h-4 bg-zinc-800 rounded animate-pulse"></div>
-                  <div className="h-4 bg-zinc-800 rounded animate-pulse"></div>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
         </div>
-      </div>
+      </HalftoneSection>
     </div>
   );
 };

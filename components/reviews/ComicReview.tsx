@@ -1,17 +1,25 @@
 "use client";
 
-import { Star, Eye, EyeOff, Calendar, Book, MessageCircle } from "lucide-react";
+import { Eye, EyeOff, Book, MessageCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import ReviewActions from "./ReviewActions";
 import Avatar from "../ui/avatar";
-import ShareButton from "./ShareButton";
+import ShareButton from "@/components/common/ShareButton";
 import ReviewLikeHandler from "./ReviewLikeHandler";
 import { starGenerator } from "@/lib/utils";
 import { Review } from "@/types/Review";
 import UserInfo from "../ui/user-info";
 import { resolveActiveBadge } from "@/lib/active-badge-resolver";
+import { formatReleaseType } from "@/lib/release";
+import {
+  ComicButton,
+  ComicPanel,
+  StarRating,
+  cn,
+  display,
+} from "@/components/ui/comic";
 
 interface ComicReviewProps {
   review: Review;
@@ -52,7 +60,10 @@ const ComicReview = ({
     if (
       target.closest("button") ||
       target.closest("a") ||
-      target.closest('[role="button"]')
+      target.closest('[role="button"]') ||
+      target.closest('[role="menu"]') ||
+      // clicks inside portaled menus/dialogs still bubble through React
+      !e.currentTarget.contains(target)
     ) {
       return;
     }
@@ -94,114 +105,73 @@ const ComicReview = ({
     }).format(new Date(date));
   };
 
-  const renderStars = (rating: number | null) => {
-    if (rating === null)
-      return <span className="text-zinc-400">No ratings</span>;
+  const releaseMeta = review.release
+    ? [
+        formatReleaseType(review.release.releaseType),
+        review.release.volumeNumber ? `Vol. ${review.release.volumeNumber}` : null,
+        review.release.issueNumber ? `Issue #${review.release.issueNumber}` : null,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : null;
 
-    const stars = [];
-    const fullStars = Math.floor(rating);
-    const hasHalfStar = rating % 1 !== 0;
-
-    for (let i = 0; i < fullStars; i++) {
-      stars.push(
-        <Star
-          key={`full-${i}`}
-          className={`w-3.5 h-3.5 sm:w-4 sm:h-4 text-orange-400 fill-current`}
-        />,
-      );
-    }
-
-    if (hasHalfStar) {
-      stars.push(
-        <Star
-          key="half"
-          className="w-4 h-4 fill-orange-400 text-orange-400"
-          style={{ clipPath: "inset(0 50% 0 0)" }}
-        />,
-      );
-    }
-
-    const emptyStars = 5 - Math.ceil(rating);
-    for (let i = 0; i < emptyStars; i++) {
-      stars.push(<Star key={`empty-${i}`} className="w-4 h-4 text-zinc-400" />);
-    }
-
-    return <div className="flex items-center gap-1">{stars}</div>;
-  };
+  const linkText =
+    "font-bold text-orange-500 underline decoration-2 underline-offset-2 transition-colors hover:text-yellow-300 motion-reduce:transition-none";
 
   return (
-    <div
-      className={`bg-zinc-800 rounded-xl border border-zinc-700 p-4 sm:p-6 transition-all duration-200 hover:border-zinc-600 ${
-        !showFullContent ? "cursor-pointer hover:bg-zinc-750" : ""
-      }`}
+    <ComicPanel
+      as="article"
+      fill="ink"
+      shadow="orange"
+      padding="none"
+      className={cn(
+        "overflow-hidden",
+        !showFullContent &&
+          "cursor-pointer transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
+      )}
       onClick={handleReviewClick}
     >
-      {/* Reviewed Release or Comic - Clickable */}
-      <Link href={`/comics/${review.comic.id}`} className="block">
-        <div className="flex items-center gap-3 mb-4 pb-4 border-b border-zinc-700 hover:bg-zinc-750 transition-colors duration-200 rounded-lg p-2 -m-2">
-          <div className="shrink-0">
-            {reviewTargetImage ? (
-              <img
-                src={reviewTargetImage}
-                alt={reviewTargetName}
-                className="w-10 h-12 sm:w-12 sm:h-16 rounded border border-zinc-700 object-cover"
-              />
-            ) : (
-              <div className="w-10 h-12 sm:w-12 sm:h-16 rounded border border-zinc-700 bg-zinc-700 flex items-center justify-center">
-                <Book className="w-5 h-5 sm:w-6 sm:h-6 text-zinc-600" />
-              </div>
-            )}
+      {/* Caption band: what was reviewed */}
+      <Link
+        href={`/comics/${review.comic.id}`}
+        className="group flex items-center gap-3 border-b-4 border-black bg-yellow-300 px-4 py-3 focus-visible:outline focus-visible:outline-4 focus-visible:-outline-offset-4 focus-visible:outline-black sm:px-5"
+      >
+        {reviewTargetImage ? (
+          <img
+            src={reviewTargetImage}
+            alt={`${reviewTargetName} cover`}
+            className="h-14 w-10 shrink-0 border-2 border-black object-cover transition-transform group-hover:-rotate-3 motion-reduce:transition-none sm:h-16 sm:w-11"
+          />
+        ) : (
+          <div className="flex h-14 w-10 shrink-0 items-center justify-center border-2 border-black bg-zinc-800 sm:h-16 sm:w-11">
+            <Book className="h-5 w-5 text-zinc-400" aria-hidden="true" />
           </div>
-          <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-zinc-100 truncate text-base sm:text-lg">
-              {reviewTargetName}
-            </h3>
-            {review.release ? (
-              <>
-                <p className="text-zinc-400 text-xs sm:text-sm">
-                  {review.comic.name}
-                </p>
-                <p className="text-zinc-500 text-xs sm:text-sm">
-                  {[
-                    review.release.releaseType,
-                    review.release.volumeNumber
-                      ? `Vol. ${review.release.volumeNumber}`
-                      : null,
-                    review.release.issueNumber
-                      ? `Issue #${review.release.issueNumber}`
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              </>
-            ) : (
-              <p className="text-zinc-400 text-xs sm:text-sm">
-                {review.comic.publisher}
-              </p>
-            )}
-          </div>
+        )}
+        <div className="min-w-0 flex-1">
+          <h3
+            dir="auto"
+            className={`${display.className} truncate text-2xl leading-tight tracking-wide text-black`}
+          >
+            {reviewTargetName}
+          </h3>
+          <p className="truncate text-sm font-semibold text-zinc-800">
+            {review.release
+              ? `${review.comic.name}${releaseMeta ? ` · ${releaseMeta}` : ""}`
+              : review.comic.publisher}
+          </p>
         </div>
       </Link>
 
-      {/* Header */}
-      <div className="flex items-start justify-between mb-4">
-        <div className="flex items-start gap-3 flex-1 min-w-0">
-          {/* User Avatar */}
-          <div className="shrink-0">
+      <div className="p-4 text-zinc-100 sm:p-6">
+        {/* Reviewer + actions */}
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
             <Avatar
               url={review.user.photo || "/placeholder-avatar.png"}
               username={review.user.username}
-              className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-zinc-700"
+              className="h-11 w-11"
             />
-          </div>
-
-          {/* User Info & Rating */}
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-col sm:flex-row gap-1 sm:gap-2 mb-1">
-              {/* <h4 className="font-semibold text-zinc-100 truncate text-sm sm:text-base">
-                {review.user.fullname}
-              </h4> */}
+            <div className="min-w-0 flex-1">
               <UserInfo
                 fullname={review.user.fullname}
                 username={review.user.username}
@@ -211,142 +181,131 @@ const ComicReview = ({
                   review.user.badges,
                 )}
               />
-
-              <div className="flex items-center gap-1 text-xs text-zinc-500">
-                <Calendar className="w-3 h-3" />
-                <time dateTime={new Date(review.createdAt).toISOString()}>
-                  {formatDate(new Date(review.createdAt))}
-                </time>
-              </div>
+              <time
+                dateTime={new Date(review.createdAt).toISOString()}
+                className="text-sm font-medium text-zinc-400"
+              >
+                {formatDate(new Date(review.createdAt))}
+              </time>
             </div>
+          </div>
 
-            {/* Star Rating */}
-            <div className="flex items-center gap-2">
-              <div className="flex items-center gap-0.5">
-                {renderStars(review.rating)}
-              </div>
-              <span className="text-xs sm:text-sm text-zinc-400">
-                {review.rating}/5
-              </span>
-            </div>
+          <div className="flex shrink-0 items-center gap-1">
+            <ShareButton
+              contentType="review"
+              contentTitle={reviewTargetName}
+              contentPublisher={review.user.fullname}
+              showText={false}
+              url={
+                typeof window !== "undefined"
+                  ? `${window.location.origin}/reviews/${review.id}`
+                  : ""
+              }
+              title={`${review.user.fullname}'s review of ${reviewTargetName}`}
+              text={`Check out this ${starGenerator(review.rating)} review of ${
+                reviewTargetName
+              } by ${review.user.fullname}!`}
+            />
+            <ReviewActions
+              reviewId={review.id}
+              isOwner={isOwner}
+              onSuccess={onDeleteSuccess}
+              reviewOwnerId={review.user.id}
+            />
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          <ShareButton
-            url={
-              typeof window !== "undefined"
-                ? `${window.location.origin}/reviews/${review.id}`
-                : ""
-            }
-            title={`${review.user.fullname}'s review of ${reviewTargetName}`}
-            text={`Check out this ${starGenerator(review.rating)} review of ${
-              reviewTargetName
-            } by ${review.user.fullname}!`}
-          />
-          <ReviewActions
-            reviewId={review.id}
-            isOwner={isOwner}
-            onSuccess={onDeleteSuccess}
-            reviewOwnerId={review.user.id}
-          />
+        {/* Rating */}
+        <div className="mb-4 flex items-center gap-2">
+          <StarRating value={review.rating} size={22} />
+          <span className={`${display.className} text-2xl leading-none tracking-wide`}>
+            {review.rating}/5
+          </span>
         </div>
-      </div>
 
-      {/* Review Content */}
-      {review.description && (
-        <div className="mb-4">
-          {/* Spoiler Warning */}
-          {review.spoiler && !showSpoilers && (
-            <div className="mb-4 p-3 sm:p-4 bg-yellow-900/20 border border-yellow-800/50 rounded-lg">
-              <div className="flex items-center gap-2 mb-2">
-                <Eye className="w-4 h-4 text-yellow-500" />
-                <span className="text-sm font-medium text-yellow-300">
-                  This review contains spoilers
-                </span>
-              </div>
-              <button
-                onClick={toggleSpoilers}
-                className="text-xs text-yellow-400 hover:text-yellow-300 underline"
-              >
-                Click to reveal spoilers
-              </button>
-            </div>
-          )}
-
-          {/* Review Text */}
-          {(!review.spoiler || showSpoilers) && (
-            <div className="relative">
-              {review.spoiler && showSpoilers && (
-                <div className="flex items-center gap-2 mb-3">
-                  <EyeOff className="w-4 h-4 text-yellow-500" />
-                  <span className="text-xs text-yellow-400">
-                    Spoiler content below
+        {/* Review text */}
+        {review.description && (
+          <div className="mb-2">
+            {review.spoiler && !showSpoilers ? (
+              <div className="flex flex-col items-start gap-3 border-[3px] border-dashed border-yellow-300 bg-black/60 p-4 text-zinc-100 sm:flex-row sm:items-center sm:justify-between">
+                <p className="flex items-center gap-2 font-semibold">
+                  <Eye className="h-5 w-5 text-yellow-300" aria-hidden="true" />
+                  <span>
+                    <span className={`${display.className} mr-1 text-xl tracking-wide text-yellow-300`}>
+                      Spoiler warning!
+                    </span>
+                    This review gives away part of the story.
                   </span>
-                  <button
-                    onClick={toggleSpoilers}
-                    className="text-xs text-yellow-400 hover:text-yellow-300 underline ml-auto"
-                  >
-                    Hide spoilers
-                  </button>
-                </div>
-              )}
+                </p>
+                <ComicButton
+                  size="sm"
+                  variant="yellow"
+                  shadow="light"
+                  className="shrink-0 px-3 py-0.5 text-base"
+                  onClick={toggleSpoilers}
+                >
+                  Show it
+                </ComicButton>
+              </div>
+            ) : (
+              <div className="relative">
+                {review.spoiler && showSpoilers && (
+                  <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-zinc-400">
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                    Spoilers below
+                    <button
+                      type="button"
+                      onClick={toggleSpoilers}
+                      className={`ml-auto ${linkText}`}
+                    >
+                      Hide spoilers
+                    </button>
+                  </div>
+                )}
 
-              <div className="prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none prose-zinc rich-text-editor">
-                <p className="whitespace-pre-wrap text-white text-sm sm:text-base">
+                <p dir="auto" className="whitespace-pre-wrap text-lg leading-relaxed text-zinc-100">
                   {displayContent}
                 </p>
+
+                {/* Expand/collapse very long reviews in full view */}
+                {shouldShowExpandButton && (
+                  <button type="button" onClick={toggleExpanded} className={`mt-3 ${linkText}`}>
+                    {isExpanded ? "Show less" : "Show more"}
+                  </button>
+                )}
+
+                {/* Read more in list view */}
+                {!showFullContent && review.description.length > 100 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      router.push(`/reviews/${review.id}`);
+                    }}
+                    className={`mt-3 ${linkText}`}
+                  >
+                    Read the full review
+                  </button>
+                )}
               </div>
-
-              {/* Expand/Collapse for very long content in full view */}
-              {shouldShowExpandButton && (
-                <button
-                  onClick={toggleExpanded}
-                  className="mt-2 text-sm text-orange-400 hover:text-orange-300 font-medium"
-                >
-                  {isExpanded ? "Show less" : "Show more"}
-                </button>
-              )}
-
-              {/* Read More button for list view */}
-              {!showFullContent && review.description.length > 100 && (
-                <button
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    router.push(`/reviews/${review.id}`);
-                  }}
-                  className="mt-2 text-sm text-orange-400 hover:text-orange-300 font-medium"
-                >
-                  Read full review
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Like Handler and Footer Actions */}
-      <div className="flex items-center justify-between pt-3 ">
-        <div className="flex items-center gap-4">
-          {/* Like Handler */}
-          <ReviewLikeHandler review={review} />
-
-          <div className="flex items-center space-x-2 text-zinc-400">
-            <MessageCircle size={20} />
-            <span className="text-sm">{review._count?.comments}</span>
-          </div>
-        </div>
-
-        {/* Click hint for list view */}
-        {!showFullContent && (
-          <div className="text-xs text-zinc-500 opacity-0 group-hover:opacity-100 transition-opacity duration-200 hidden sm:block">
-            Click to view full review
+            )}
           </div>
         )}
+
+        {/* Footer */}
+        <div className="mt-4 flex items-center gap-2 border-t-2 border-dashed border-zinc-700 pt-3 text-zinc-300">
+          <ReviewLikeHandler review={review} />
+          <span
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 text-sm font-bold opacity-70"
+            aria-label={`${review._count?.comments ?? 0} comments`}
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            {review._count?.comments}
+          </span>
+        </div>
       </div>
-    </div>
+    </ComicPanel>
   );
 };
 

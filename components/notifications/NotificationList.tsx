@@ -5,6 +5,7 @@ import type {
   BroadcastNotification,
 } from "@/types/Notification";
 import NotificationItem from "./NotificationItem";
+import { EmptyState } from "@/components/ui/comic";
 
 type NotificationListProps = {
   notifications: Array<
@@ -17,15 +18,16 @@ type NotificationListProps = {
 function NotificationList({ notifications }: NotificationListProps) {
   if (notifications.length === 0) {
     return (
-      <div className="text-center py-12">
-        <Bell className="w-12 h-12 mx-auto mb-4 text-zinc-700" />
-        <p className="text-zinc-500">No notifications yet</p>
-      </div>
+      <EmptyState
+        icon={<Bell />}
+        title="All quiet"
+        description="Nothing here yet. When someone likes, comments on or replies to your stuff, you'll see it here."
+      />
     );
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {notifications.map((notification) => (
         <NotificationItem key={notification.id} notification={notification} />
       ))}

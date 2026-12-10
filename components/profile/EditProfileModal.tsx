@@ -6,6 +6,8 @@ import { Modal } from "../ui/modal";
 import { useDebounce } from "@/hooks/common/useDebounce";
 import { useCheckUsername } from "@/hooks/user/useCheckUsername";
 import { Button } from "../ui/button";
+import { Input } from "../ui/Input";
+import { Check } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 interface Props {
@@ -53,7 +55,7 @@ const EditProfileModal = ({
 
     // Prevent submission if username is invalid
     if (!isUsernameValid) {
-      toast.error("Please fix the username before submitting");
+      toast.error("That username is taken or invalid. Pick another one.");
       return;
     }
 
@@ -75,11 +77,11 @@ const EditProfileModal = ({
       };
 
       await updateUser(body);
-      toast.success("Your Data is updated successfully");
+      toast.success("Profile updated");
       setIsEditProfileOpen(false);
       router.replace(`/profile/${formFields.username}`);
     } catch (error) {
-      toast.error("Something went wrong, please try again");
+      toast.error("Couldn't save your profile. Try again.");
       console.error(error);
     }
   };
@@ -88,96 +90,57 @@ const EditProfileModal = ({
     <Modal
       isOpen={isEditProfileOpen}
       onClose={() => setIsEditProfileOpen(false)}
+      title="Edit profile"
     >
-      <form
-        onSubmit={handleSubmit}
-        className="max-w-2xl mx-auto mt-10 p-6 rounded-xl shadow space-y-6"
-      >
-        <div className="space-y-2">
-          <label className="block font-medium">
-            Username <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <input
-              name="username"
-              value={formFields.username}
-              onChange={handleChange}
-              className={`w-full text-white px-3 py-2 border rounded-lg ${
-                showUsernameError
-                  ? "border-red-500 focus:ring-red-500 focus:border-red-500"
-                  : showUsernameSuccess
-                  ? "border-green-500 focus:ring-green-500 focus:border-green-500"
-                  : "border-gray-300 focus:ring-blue-500 focus:border-blue-500"
-              }`}
-              required
-            />
-            {showUsernameLoading && (
-              <div className="absolute right-3 top-2.5">
-                <div className="animate-spin h-5 w-5 border-2 border-gray-300 border-t-blue-500 rounded-full"></div>
-              </div>
-            )}
-          </div>
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Input
+          id="profile-username"
+          name="username"
+          label="Username"
+          value={formFields.username}
+          onChange={handleChange}
+          required
+          autoComplete="username"
+          error={showUsernameError ? data?.message : undefined}
+          helperText={
+            showUsernameSuccess
+              ? data?.message
+              : "Letters, numbers, '.' and '_' only, up to 20 characters."
+          }
+          rightIcon={
+            showUsernameLoading ? (
+              <span className="block h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent motion-reduce:animate-none" />
+            ) : showUsernameSuccess ? (
+              <Check className="h-5 w-5 text-green-700" strokeWidth={3} aria-hidden="true" />
+            ) : undefined
+          }
+        />
 
-          {/* Username validation feedback */}
-          {showUsernameError && (
-            <p className="text-sm text-red-600 flex items-center gap-1">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fillRule="evenodd"
-                  d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              {data?.message}
-            </p>
-          )}
+        <Input
+          id="profile-fullname"
+          name="fullName"
+          label="Full name"
+          value={formFields.fullName}
+          onChange={handleChange}
+          required
+          autoComplete="name"
+        />
 
-          {showUsernameSuccess && (
-            <p className="text-sm text-green-600 flex items-center gap-1">
-              <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                <path
-                  fillRule="evenodd"
-                  d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              {data?.message}
-            </p>
-          )}
-        </div>
+        <Input
+          id="profile-bio"
+          name="bio"
+          label="Bio"
+          value={formFields.bio}
+          onChange={handleChange}
+          required
+          placeholder="A line about you and what you read"
+        />
 
-        <div className="space-y-2">
-          <label className="block font-medium">
-            Full Name <span className="text-red-500">*</span>
-          </label>
-          <input
-            name="fullName"
-            value={formFields.fullName}
-            onChange={handleChange}
-            className="w-full text-white px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-            required
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label className="block font-medium">
-            Bio <span className="text-red-500">*</span>
-          </label>
-          <input
-            name="bio"
-            value={formFields.bio}
-            onChange={handleChange}
-            className="w-full text-white px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-            required
-          />
-        </div>
-
-        <div className="flex gap-3 pt-4">
+        <div className="flex flex-col-reverse gap-4 pt-2 sm:flex-row sm:justify-end">
           <Button
             variant="secondary"
             type="button"
             onClick={() => setIsEditProfileOpen(false)}
-            className="flex-1 px-4 py-2 rounded-lg"
           >
             Cancel
           </Button>
@@ -185,10 +148,10 @@ const EditProfileModal = ({
           <Button
             type="submit"
             disabled={!isUsernameValid || isCheckingUsername}
-            className={`flex-1 px-4 py-2 rounded-lg font-medium`}
             isLoading={isPending}
+            shadow="light"
           >
-            {isCheckingUsername ? "Checking..." : "Save Changes"}
+            {isCheckingUsername ? "Checking…" : "Save changes"}
           </Button>
         </div>
       </form>

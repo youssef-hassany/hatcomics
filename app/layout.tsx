@@ -1,20 +1,11 @@
 import { type Metadata } from "next";
 import { ClerkProvider, SignedIn, SignedOut } from "@clerk/nextjs";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Sidebar from "@/components/ui/sidebar";
 import Providers from "@/components/common/Providers";
 import Adsense from "@/components/common/Adsense";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { body } from "@/components/ui/comic";
+import { clerkAppearance } from "@/lib/clerk-appearance";
 
 export const metadata: Metadata = {
   title: "HatComics - هات كوميكس | Ultimate Comic Book Community Platform",
@@ -50,7 +41,9 @@ export const metadata: Metadata = {
   },
 };
 
-export const structuredData = {
+// Site-wide JSON-LD, rendered in <head>. (Not exported: layouts may only
+// export Next.js config like `metadata`.) No SearchAction: there is no /search page.
+const structuredData = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: "HatComics - هات كوميكس",
@@ -58,11 +51,6 @@ export const structuredData = {
   url: "https://hat-comics.com",
   description: "أفضل منصة كوميكس عربية لمحبي القصص المصورة",
   inLanguage: ["ar", "en"],
-  potentialAction: {
-    "@type": "SearchAction",
-    target: "https://hat-comics.com/search?q={search_term_string}",
-    "query-input": "required name=search_term_string",
-  },
 };
 
 export default function RootLayout({
@@ -75,6 +63,7 @@ export default function RootLayout({
       afterSignOutUrl="/"
       signInFallbackRedirectUrl="/home"
       signUpFallbackRedirectUrl="/home"
+      appearance={clerkAppearance}
     >
       <html lang="en">
         <head>
@@ -83,16 +72,20 @@ export default function RootLayout({
             content="ca-pub-8123628805164111"
           ></meta>
           <Adsense />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          />
         </head>
         <body
-          className={`${geistSans.variable} ${geistMono.variable} antialiased bg-zinc-900 text-white relative`}
+          className={`${body.className} antialiased bg-[#101014] text-zinc-100 relative`}
         >
           <Providers>
             <Sidebar />
 
             <main>
               <SignedOut>
-                <div className="pt-20">{children}</div>
+                <div>{children}</div>
               </SignedOut>
 
               <SignedIn>

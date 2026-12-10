@@ -6,6 +6,13 @@ import ComicReviewForm from "@/components/reviews/ComicReviewForm";
 import ComicReviewsList from "@/components/reviews/ComicReviewsList";
 import { auth } from "@clerk/nextjs/server";
 import ComicReleases from "@/components/release/ComicReleases";
+import StatusScreen from "@/components/ui/StatusScreen";
+import {
+  ComicButton,
+  HalftoneSection,
+  SectionHeading,
+} from "@/components/ui/comic";
+import { BookX } from "lucide-react";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -103,16 +110,19 @@ const page = async ({ params }: Props) => {
 
   if (!comic) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-zinc-950">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-zinc-100 mb-4">
-            comic Not Found
-          </h1>
-          <p className="text-zinc-400">
-            The comic you are looking for does not exist.
-          </p>
-        </div>
-      </div>
+      <StatusScreen
+        icon={<BookX />}
+        sticker="404!"
+        stickerTone="yellow"
+        title="Comic not found"
+        description="This comic doesn't exist, or it was removed from the collection."
+        showSupport={false}
+        actions={
+          <ComicButton size="sm" href="/comics">
+            Browse comics
+          </ComicButton>
+        }
+      />
     );
   }
 
@@ -136,12 +146,15 @@ const page = async ({ params }: Props) => {
         comicImage={comic.image}
       />
 
-      <ComicReviewForm comicId={comic.id} />
-
-      <div className="bg-zinc-900 p-4">
-        <h3 className="mb-4 font-bold text-2xl">Comic Reviews:</h3>
-        {comic && <ComicReviewsList comicId={comic.id} />}
-      </div>
+      <HalftoneSection variant="ink" width="5xl" className="py-14">
+        <SectionHeading size="md" className="mb-8">
+          Reviews
+        </SectionHeading>
+        <ComicReviewForm comicId={comic.id} />
+        <div className="mt-10">
+          <ComicReviewsList comicId={comic.id} />
+        </div>
+      </HalftoneSection>
     </>
   );
 };

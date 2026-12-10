@@ -3,7 +3,10 @@ import { GripVertical, Check, X, Plus, Trash2 } from "lucide-react";
 import { ListEntry } from "@/types/List";
 import { useReorderListItems } from "@/hooks/lists/useReorderListItems";
 import { toast } from "sonner";
-import Link from "next/link";
+import { Button } from "../ui/button";
+import IconButton from "../ui/IconButton";
+import { FormActions } from "../ui/FormPageLayout";
+import { ComicButton, display } from "@/components/ui/comic";
 import DeleteItemFromListModal from "./DeleteItemFromListModal";
 
 interface ListItemsReorderComponentProps {
@@ -140,17 +143,23 @@ const ListItemsReorderComponent: React.FC<ListItemsReorderComponentProps> = ({
 
     try {
       await reorder({ listId, newOrder: { entryOrders: updatedOrder } });
-      toast.success("Item reordered successfully");
+      toast.success("Order saved");
       onCancel();
     } catch (error) {
       console.error(error);
-      toast.error(error as string);
+      toast.error("Couldn't save the new order. Try again.");
     }
   };
 
   return (
-    <div className="space-y-4">
-      {/* Items List with Drag & Drop */}
+    <div className="space-y-6">
+      <p className="flex items-center gap-2 text-base font-medium text-zinc-300">
+        <GripVertical className="h-5 w-5 text-yellow-300" aria-hidden="true" />
+        <span className="hidden sm:inline">Drag items to put them in order.</span>
+        <span className="sm:hidden">Touch and drag items to put them in order.</span>
+      </p>
+
+      {/* Items, drag & drop */}
       <div ref={containerRef} className="space-y-3">
         {tempItems.map((item, index) => (
           <div
@@ -163,17 +172,11 @@ const ListItemsReorderComponent: React.FC<ListItemsReorderComponentProps> = ({
             onTouchStart={(e) => handleTouchStart(e, item, index)}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
-            className={`
-              bg-gradient-to-r from-zinc-800 to-zinc-700 rounded-xl p-4 border-2 
-              shadow-lg transition-all duration-300 cursor-move
-              hover:shadow-xl hover:border-orange-500 hover:-translate-y-1
-              touch-none select-none
-              ${
-                draggedItem?.id === item.id
-                  ? "opacity-50 scale-95 z-50 border-orange-500"
-                  : "border-zinc-600"
-              }
-            `}
+            className={`flex cursor-move select-none items-center gap-4 border-[3px] bg-zinc-900 p-3 transition-colors touch-none motion-reduce:transition-none ${
+              draggedItem?.id === item.id
+                ? "border-yellow-300 opacity-60"
+                : "border-zinc-700 hover:border-zinc-400"
+            }`}
             style={{
               touchAction: "none",
               userSelect: "none",
@@ -181,88 +184,61 @@ const ListItemsReorderComponent: React.FC<ListItemsReorderComponentProps> = ({
               WebkitTouchCallout: "none",
             }}
           >
-            <div className="flex items-center gap-4">
-              {/* Order Number & Drag Handle */}
-              <div className="flex items-center gap-3 flex-shrink-0">
-                <div className="bg-orange-600 text-white text-sm font-bold rounded-full w-8 h-8 flex items-center justify-center">
-                  {index + 1}
-                </div>
-                <GripVertical className="w-6 h-6 text-orange-300" />
-              </div>
+            <span
+              className={`${display.className} flex h-9 w-9 shrink-0 items-center justify-center border-2 border-black bg-yellow-300 text-xl text-black`}
+            >
+              {index + 1}
+            </span>
+            <GripVertical className="h-5 w-5 shrink-0 text-zinc-500" aria-hidden="true" />
 
-              {/* Item Image */}
-              {item.image && (
-                <div className="relative flex-shrink-0">
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="w-16 h-16 rounded-lg object-cover shadow-md pointer-events-none"
-                    draggable={false}
-                  />
-                </div>
-              )}
+            {item.image && (
+              <img
+                src={item.image}
+                alt=""
+                className="pointer-events-none h-16 w-12 shrink-0 border-2 border-black object-cover"
+                draggable={false}
+              />
+            )}
 
-              {/* Item Content */}
-              <div className="flex-1 min-w-0">
-                <h3 className="text-white font-bold text-lg truncate">
-                  {item.title}
-                </h3>
-              </div>
+            <h3 dir="auto" className="min-w-0 flex-1 truncate text-lg font-bold text-zinc-100">
+              {item.title}
+            </h3>
 
-              {/* Delete Button */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedItemForDelete(item.id);
-                }}
-                className="flex-shrink-0 p-2 text-red-400 hover:text-red-300 hover:bg-red-900/30 rounded-lg transition-colors duration-200 cursor-pointer"
-                aria-label="Delete item"
-              >
-                <Trash2 className="w-5 h-5" />
-              </button>
-            </div>
+            <IconButton
+              label={`Remove ${item.title}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedItemForDelete(item.id);
+              }}
+              onTouchStart={(e) => e.stopPropagation()}
+              className="text-red-400 hover:text-red-300"
+            >
+              <Trash2 className="h-5 w-5" />
+            </IconButton>
           </div>
         ))}
       </div>
 
-      <Link
+      <ComicButton
         href={`/lists/${listId}/add-item`}
-        className="w-full flex justify-center items-center gap-3 rounded-xl p-3 bg-orange-600 text-white cursor-pointer"
+        size="sm"
+        variant="yellow"
+        shadow="orange"
+        icon={<Plus className="h-5 w-5" />}
       >
-        <Plus />
-        Add Item
-      </Link>
+        Add item
+      </ComicButton>
 
-      {/* Reorder Controls */}
-      <div className="flex flex-col md:flex-row items-center gap-3 p-4 bg-orange-900/30 border border-orange-600 rounded-xl">
-        <div className="text-orange-300 text-sm flex-1">
-          <span className="hidden sm:inline">
-            Drag and drop items to reorder them
-          </span>
-          <span className="sm:hidden">
-            Touch and drag items to reorder them
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={handleSubmitReorder}
-          disabled={isLoading}
-          className="flex items-center gap-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <Check className="w-4 h-4" />
-          {isLoading ? "Saving..." : "Save Order"}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isLoading}
-          className="flex items-center gap-2 px-4 py-2 bg-zinc-600 hover:bg-zinc-700 text-white rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <X className="w-4 h-4" />
+      <FormActions>
+        <Button type="button" variant="secondary" onClick={onCancel} disabled={isLoading}>
+          <X className="h-4 w-4" aria-hidden="true" />
           Cancel
-        </button>
-      </div>
+        </Button>
+        <Button type="button" onClick={handleSubmitReorder} isLoading={isLoading} shadow="light">
+          {!isLoading && <Check className="h-4 w-4" aria-hidden="true" />}
+          {isLoading ? "Saving…" : "Save order"}
+        </Button>
+      </FormActions>
 
       <DeleteItemFromListModal
         entryId={selectedItemForDelete}

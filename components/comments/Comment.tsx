@@ -12,7 +12,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
-  Clock,
   Heart,
   MoreHorizontal,
   Pencil,
@@ -33,6 +32,9 @@ import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { useBanUserStore } from "@/store/userBanStore";
 import { useReportStore } from "@/store/reportStore";
 import { ContentType } from "@/types/Common";
+import { Textarea } from "../ui/Textarea";
+import IconButton from "../ui/IconButton";
+import ReactionButton from "../ui/ReactionButton";
 
 interface CommentProps {
   comment: CommentType;
@@ -128,115 +130,78 @@ const Comment = ({
     setShowReplyForm(!showReplyForm);
   };
 
-  // Different styling for replies
-  const containerClasses = isReply
-    ? "bg-zinc-800/50 border border-zinc-700/50 rounded-lg ml-8 relative"
-    : "bg-zinc-900 border-t border-zinc-700";
-
-  const paddingClasses = isReply ? "p-4" : "p-6";
+  const isStaff = loggedInUser?.role === "owner" || loggedInUser?.role === "admin";
 
   return (
-    <div className={`${containerClasses} ${paddingClasses}`}>
-      {/* Reply indicator line (like Reddit/Twitter) */}
-      {isReply && (
-        <>
-          {/* Vertical line connecting to parent */}
-          <div className="absolute h-[110%] -left-4 top-0 bottom-0 w-0.5 bg-zinc-700"></div>
-          {/* Horizontal line to comment */}
-          <div className="absolute -left-4 top-6 w-4 h-0.5 bg-zinc-700"></div>
-        </>
-      )}
-
-      {/* Reply badge/indicator */}
+    <div
+      className={
+        isReply
+          ? "ml-4 border-l-4 border-orange-600 py-3 pl-4 sm:ml-8"
+          : "border-[3px] border-zinc-700 bg-zinc-900 p-4 sm:p-5"
+      }
+    >
+      {/* Reply context */}
       {isReply && parentComment && (
-        <div className="flex items-center gap-2 mb-3 text-xs text-zinc-400">
-          <Reply className="w-3 h-3 text-orange-500" />
-          <span>Replying to</span>
-          <span className="text-orange-400 font-medium">
+        <p className="mb-2 flex items-center gap-1.5 text-sm font-medium text-zinc-400">
+          <Reply className="h-3.5 w-3.5 text-orange-500" aria-hidden="true" />
+          Replying to
+          <span className="font-bold text-orange-500">
             @{parentComment.user?.username || "user"}
           </span>
-        </div>
+        </p>
       )}
 
-      <div className="flex gap-4">
-        {/* User Avatar - Smaller for replies */}
-        <div className="flex-shrink-0">
-          <Avatar
-            url={comment.user?.photo || "/placeholder-avatar.png"}
-            username={comment.user?.username || "User"}
-            className={`${isReply && "w-6 h-6"}`}
-          />
-        </div>
+      <div className="flex gap-3 sm:gap-4">
+        <Avatar
+          url={comment.user?.photo || "/placeholder-avatar.png"}
+          username={comment.user?.username || "User"}
+          className={isReply ? "h-8 w-8" : "h-10 w-10"}
+        />
 
-        {/* Comment Content */}
-        <div className="flex-1 space-y-3">
-          <div className="flex justify-between flex-wrap gap-2">
-            {/* Left Side */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:gap-2">
-              <span
-                className={`font-semibold text-zinc-100 ${
-                  isReply ? "text-sm" : ""
-                }`}
-              >
+        <div className="min-w-0 flex-1 space-y-2">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
+              <span className="font-bold text-zinc-100">
                 {comment.user?.fullname || "Anonymous"}
               </span>
-              <span
-                className={`text-zinc-500 ${isReply ? "text-xs" : "text-sm"}`}
-              >
+              <span className="text-sm text-zinc-500">
                 @{comment.user?.username || "user"}
               </span>
-              <span
-                className={`text-zinc-500 sm:ml-2 flex items-center gap-1 ${
-                  isReply ? "text-xs" : "text-sm"
-                }`}
-              >
-                <Clock className="w-3 h-3" />
-                {getTimeAgo(comment.createdAt)}
+              <span className="text-sm text-zinc-500">
+                · {getTimeAgo(comment.createdAt)}
               </span>
             </div>
 
-            {/* Right Side (3 dots menu) */}
+            {/* Actions menu */}
             <ComponentProtector>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="h-6 w-6 p-0 flex items-center justify-center text-zinc-500 hover:text-zinc-400 transition-colors">
-                    <MoreHorizontal
-                      className={isReply ? "w-3 h-3" : "w-4 h-4"}
-                    />
-                  </button>
+                  <IconButton label="Comment actions" className="-mr-1.5 -mt-1 h-8 min-w-8 text-zinc-300">
+                    <MoreHorizontal className="h-4 w-4" />
+                  </IconButton>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  className="bg-zinc-800 border-zinc-700"
-                >
+                <DropdownMenuContent align="end">
                   {isOwner && !isEditing && (
-                    <DropdownMenuItem
-                      onClick={handleEdit}
-                      className="text-zinc-300 hover:text-zinc-100 hover:bg-zinc-700 cursor-pointer"
-                    >
-                      <Pencil className="w-4 h-4 mr-2" />
+                    <DropdownMenuItem onClick={handleEdit} className="cursor-pointer">
+                      <Pencil className="h-4 w-4" />
                       Edit
                     </DropdownMenuItem>
                   )}
 
                   {isOwner && (
-                    <DropdownMenuItem
-                      onClick={handleDelete}
-                      className="text-red-400 hover:text-red-300 hover:bg-zinc-700 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4 mr-2" />
+                    <DropdownMenuItem onClick={handleDelete} className="cursor-pointer text-red-600">
+                      <Trash2 className="h-4 w-4" />
                       Delete
                     </DropdownMenuItem>
                   )}
 
-                  {(loggedInUser?.role === "owner" ||
-                    loggedInUser?.role === "admin") && (
+                  {isStaff && (
                     <DropdownMenuItem
                       onClick={() => setBanUserId(comment.userId)}
-                      className="text-red-400 hover:text-red-300 hover:bg-zinc-700 cursor-pointer"
+                      className="cursor-pointer text-red-600"
                     >
-                      <CircleAlert className="w-4 h-4 mr-2" />
-                      Ban User
+                      <CircleAlert className="h-4 w-4" />
+                      Ban user
                     </DropdownMenuItem>
                   )}
 
@@ -246,9 +211,9 @@ const Comment = ({
                         e.stopPropagation();
                         setReferenceUrl(`/${type}/${referenceId}`);
                       }}
-                      className="text-zinc-300 hover:text-zinc-100 hover:bg-zinc-700 cursor-pointer"
+                      className="cursor-pointer"
                     >
-                      <CircleAlert className="w-4 h-4 mr-2" />
+                      <CircleAlert className="h-4 w-4" />
                       Report
                     </DropdownMenuItem>
                   )}
@@ -257,67 +222,53 @@ const Comment = ({
             </ComponentProtector>
           </div>
 
-          {/* Comment Text or Edit Form */}
+          {/* Text, or the edit form */}
           {isEditing ? (
             <div className="space-y-3">
-              <textarea
+              <Textarea
+                aria-label="Edit your comment"
                 value={editContent}
                 onChange={(e) => setEditContent(e.target.value)}
-                className={`w-full p-3 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 resize-none focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent ${
-                  isReply ? "min-h-[60px] text-sm" : "min-h-[80px]"
-                }`}
                 placeholder="Edit your comment..."
                 disabled={updateCommentMutation.isPending}
+                minRows={2}
+                className="min-h-[80px] text-base"
               />
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-3">
                 <Button
+                  type="button"
                   onClick={handleSave}
-                  disabled={
-                    !editContent.trim() || updateCommentMutation.isPending
-                  }
-                  className={`bg-green-600 hover:bg-green-700 text-white ${
-                    isReply ? "px-2 py-1 text-xs" : "px-3 py-1 text-sm"
-                  }`}
+                  disabled={!editContent.trim()}
+                  isLoading={updateCommentMutation.isPending}
+                  shadow="light"
+                  className="px-3 py-0.5 text-base"
                 >
-                  {updateCommentMutation.isPending ? (
-                    <div
-                      className={`border-2 border-white border-t-transparent rounded-full animate-spin ${
-                        isReply ? "w-3 h-3" : "w-4 h-4"
-                      }`}
-                    ></div>
-                  ) : (
-                    <Check className={isReply ? "w-3 h-3" : "w-4 h-4"} />
-                  )}
-                  <span className="ml-1">
-                    {updateCommentMutation.isPending ? "Saving..." : "Save"}
-                  </span>
+                  {!updateCommentMutation.isPending && <Check className="h-4 w-4" aria-hidden="true" />}
+                  {updateCommentMutation.isPending ? "Saving…" : "Save"}
                 </Button>
                 <Button
+                  type="button"
                   onClick={handleCancel}
                   disabled={updateCommentMutation.isPending}
                   variant="secondary"
-                  className={
-                    isReply ? "px-2 py-1 text-xs" : "px-3 py-1 text-sm"
-                  }
+                  className="px-3 py-0.5 text-base"
                 >
-                  <X className={isReply ? "w-3 h-3" : "w-4 h-4"} />
-                  <span className="ml-1">Cancel</span>
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  Cancel
                 </Button>
               </div>
             </div>
           ) : (
             <>
-              <div className="prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none prose-zinc rich-text-editor">
-                <p
-                  className={`whitespace-pre-wrap text-white ${
-                    isReply ? "text-sm" : ""
-                  }`}
-                >
-                  {comment.content}
-                </p>
-              </div>
+              <p
+                dir="auto"
+                className={`whitespace-pre-wrap leading-relaxed text-zinc-100 ${
+                  isReply ? "text-base" : "text-lg"
+                }`}
+              >
+                {comment.content}
+              </p>
 
-              {/* Attachment */}
               {comment.attachment && (
                 <div className="mt-3">
                   <AttachmentsDisplay attachments={[comment.attachment]} />
@@ -326,34 +277,27 @@ const Comment = ({
             </>
           )}
 
-          {/* Actions */}
+          {/* Like / reply */}
           <ComponentProtector>
-            <div className="flex items-center gap-6 pt-2">
-              <button
+            <div className="-ml-2 flex items-center gap-1 pt-1 text-zinc-300">
+              <ReactionButton
+                Icon={Heart}
+                active={isLiked}
+                count={optimisticLikeCount}
+                label="Like comment"
                 onClick={handleLike}
-                className={`flex items-center gap-2 transition-colors cursor-pointer ${
-                  isReply ? "text-xs" : "text-sm"
-                } ${
-                  isLiked
-                    ? "text-orange-500 hover:text-orange-400"
-                    : "text-zinc-500 hover:text-zinc-400"
-                }`}
-              >
-                <Heart
-                  className={`${isReply ? "w-3 h-3" : "w-4 h-4"} ${
-                    isLiked ? "fill-current" : ""
-                  }`}
-                />
-                <span>{optimisticLikeCount}</span>
-              </button>
+              />
 
               {!isReply && (
                 <button
+                  type="button"
                   onClick={handleReplyClick}
-                  className={`flex items-center gap-2 text-sm transition-colors cursor-pointer text-zinc-500 hover:text-zinc-400`}
+                  aria-expanded={showReplyForm}
+                  className="inline-flex cursor-pointer items-center gap-1.5 px-2 py-0.5 text-sm font-bold opacity-70 transition-colors hover:text-orange-500 hover:opacity-100 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 motion-reduce:transition-none"
                 >
-                  <MessageCircle className={`w-4 h-4`} />
-                  <span>{comment?.replies?.length}</span>
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  {showReplyForm ? "Cancel reply" : "Reply"}
+                  {comment?.replies?.length ? ` (${comment.replies.length})` : ""}
                 </button>
               )}
             </div>

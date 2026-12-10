@@ -20,8 +20,8 @@ const Toggle: React.FC<ToggleProps> = ({
   icon: Icon = AlertTriangle,
   disabled = false,
   activeColor = "bg-orange-500",
-  inactiveColor = "bg-zinc-600",
-  iconActiveColor = "text-orange-400",
+  inactiveColor = "bg-zinc-700",
+  iconActiveColor = "text-orange-500",
   iconInactiveColor = "text-zinc-400",
 }) => {
   return (
@@ -31,18 +31,18 @@ const Toggle: React.FC<ToggleProps> = ({
           type="checkbox"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
-          className="sr-only"
+          className="peer sr-only"
           disabled={disabled}
         />
         <div
-          className={`w-11 h-6 rounded-full transition-colors ${
+          className={`h-7 w-12 border-[3px] border-black shadow-[3px_3px_0_0_#000] transition-colors motion-reduce:transition-none peer-focus-visible:outline peer-focus-visible:outline-4 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-yellow-300 ${
             checked ? activeColor : inactiveColor
           } ${disabled ? "opacity-50" : ""}`}
         >
           <div
-            className={`w-5 h-5 bg-white rounded-full shadow-lg transform transition-transform ${
-              checked ? "translate-x-5" : "translate-x-0.5"
-            } translate-y-0.5`}
+            className={`h-[16px] w-[16px] translate-y-[2px] border-2 border-black bg-white transition-transform motion-reduce:transition-none ${
+              checked ? "translate-x-[24px]" : "translate-x-[2px]"
+            }`}
           />
         </div>
       </div>
@@ -50,7 +50,7 @@ const Toggle: React.FC<ToggleProps> = ({
         <Icon
           className={`w-4 h-4 ${checked ? iconActiveColor : iconInactiveColor}`}
         />
-        <span className="text-sm text-zinc-300">{label}</span>
+        <span className="text-base font-semibold text-zinc-200">{label}</span>
       </div>
     </label>
   );

@@ -2,6 +2,8 @@
 
 import React, { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { display, halftone } from "@/components/ui/comic";
 
 interface ModalProps {
   isOpen: boolean;
@@ -45,11 +47,10 @@ export const Modal: React.FC<ModalProps> = ({
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-200 motion-reduce:transition-none ${
-        isOpen
-          ? "visible bg-black/70 opacity-100 backdrop-blur-sm"
-          : "invisible bg-transparent opacity-0 backdrop-blur-none"
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-200 motion-reduce:transition-none ${
+        isOpen ? "visible bg-black/80 opacity-100" : "invisible opacity-0"
       }`}
+      style={halftone("rgba(255,255,255,0.06)", 14)}
       onClick={onClose}
     >
       <div
@@ -59,18 +60,13 @@ export const Modal: React.FC<ModalProps> = ({
         aria-labelledby={title ? titleId : undefined}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()} // prevent close when clicking inside modal
-        className={`relative flex w-full max-w-lg md:max-w-3xl max-h-[90vh] flex-col overflow-hidden rounded-2xl border border-zinc-700/60 bg-zinc-900 shadow-2xl shadow-black/50 outline-none ring-1 ring-white/5 transition-all duration-200 ease-out motion-reduce:transition-none ${
-          isOpen
-            ? "translate-y-0 scale-100 opacity-100"
-            : "translate-y-3 scale-95 opacity-0"
+        className={`relative flex w-full max-w-lg md:max-w-3xl max-h-[90vh] flex-col overflow-hidden border-4 border-zinc-100 bg-zinc-900 text-zinc-100 shadow-[9px_9px_0_0_#ea580c] outline-none transition-transform duration-200 ease-out motion-reduce:transition-none ${
+          isOpen ? "translate-y-0 rotate-0" : "translate-y-3 -rotate-1"
         }`}
       >
         {title && (
-          <div className="flex items-center justify-between gap-4 border-b border-zinc-800 px-6 py-4">
-            <h2
-              id={titleId}
-              className="text-lg font-semibold tracking-tight text-zinc-100"
-            >
+          <div className="flex items-center justify-between gap-4 border-b-4 border-black bg-yellow-300 py-3 pl-6 pr-16 text-black">
+            <h2 id={titleId} className={`${display.className} text-3xl tracking-wide leading-none`}>
               {title}
             </h2>
           </div>
@@ -80,26 +76,18 @@ export const Modal: React.FC<ModalProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="absolute right-3 top-3 z-10 rounded-lg p-2 text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500"
+          className={`absolute right-3 top-3 z-10 border-2 p-1 transition-transform hover:-translate-y-0.5 active:translate-y-0 motion-reduce:transition-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 ${
+            title
+              ? "border-black bg-white text-black shadow-[2px_2px_0_0_#000]"
+              : "border-zinc-100 bg-black text-zinc-100 shadow-[2px_2px_0_0_#ea580c]"
+          }`}
         >
-          <svg
-            width="18"
-            height="18"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+          <X className="h-5 w-5" strokeWidth={3} aria-hidden="true" />
         </button>
 
         <div
-          className={`overflow-y-auto px-6 pb-6 text-zinc-300 [scrollbar-color:theme(colors.zinc.700)_transparent] [scrollbar-width:thin] ${
-            title ? "pt-5" : "pt-12"
+          className={`overflow-y-auto px-6 pb-6 text-zinc-200 scrollbar-orange ${
+            title ? "pt-5" : "pt-14"
           }`}
         >
           {children}

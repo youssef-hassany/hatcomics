@@ -4,9 +4,17 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import React, { cache } from "react";
-import { ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import ComicReviewForm from "@/components/reviews/ComicReviewForm";
 import ComicReviewsList from "@/components/reviews/ComicReviewsList";
+import { formatReleaseType, releaseLabel, sortReleases } from "@/lib/release";
+import {
+  ComicBadge,
+  HalftoneSection,
+  SectionHeading,
+  StarRating,
+  display,
+} from "@/components/ui/comic";
 
 type Props = {
   params: Promise<{ id: string; releaseId: string }>;
@@ -24,19 +32,6 @@ const getRelease = cache(async (comicId: string, releaseId: string) =>
     },
   }),
 );
-
-const formatType = (type: string) =>
-  type.charAt(0) + type.slice(1).toLowerCase();
-
-const releaseLabel = (r: {
-  releaseType: string;
-  issueNumber: string | null;
-  volumeNumber: string | null;
-}) => {
-  if (r.issueNumber) return `Issue #${r.issueNumber}`;
-  if (r.volumeNumber) return `Volume ${r.volumeNumber}`;
-  return formatType(r.releaseType);
-};
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id, releaseId } = await params;
@@ -89,29 +84,18 @@ const page = async ({ params }: Props) => {
 
   const { userId } = await auth();
 
-  const navSelect = {
-    id: true,
-    releaseType: true,
-    issueNumber: true,
-    volumeNumber: true,
-  } as const;
-
-  // Prev/next stay within the same type (issues with issues, volumes with volumes)
-  const [prev, next, existingReview] = await Promise.all([
-    prisma.release.findFirst({
-      where: {
-        comicId: id,
-        releaseType: release.releaseType,
+  // Prev/next stay within the same type (issues with issues, volumes with volumes),
+  // in the same natural order the comic page uses (1, 2, ... 10, Annual).
+  const [siblings, existingReview] = await Promise.all([
+    prisma.release.findMany({
+      where: { comicId: id, releaseType: release.releaseType },
+      select: {
+        id: true,
+        title: true,
+        releaseType: true,
+        issueNumber: true,
+        volumeNumber: true,
       },
-      orderBy: { createdAt: "asc" },
-      select: navSelect,
-    }),
-    prisma.release.findFirst({
-      where: {
-        comicId: id,
-        releaseType: release.releaseType,
-      },
-      select: navSelect,
     }),
     userId
       ? prisma.review.findFirst({
@@ -121,6 +105,12 @@ const page = async ({ params }: Props) => {
       : null,
   ]);
 
+  const ordered = sortReleases(siblings);
+  const index = ordered.findIndex((r) => r.id === release.id);
+  const prev = index > 0 ? ordered[index - 1] : null;
+  const next =
+    index >= 0 && index < ordered.length - 1 ? ordered[index + 1] : null;
+
   const releaseDate = release.releaseDate?.toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
@@ -128,120 +118,123 @@ const page = async ({ params }: Props) => {
     timeZone: "UTC",
   });
 
+  const navLink = `${display.className} inline-flex items-center gap-1 border-2 border-zinc-600 px-3 py-0.5 text-xl tracking-wide text-zinc-200 transition-colors hover:border-zinc-100 hover:text-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 motion-reduce:transition-none`;
+
   return (
     <>
       {/* Header */}
-      <section className="bg-zinc-900 p-4 lg:p-8">
+      <HalftoneSection variant="ink" width="6xl" className="pb-14 pt-16 md:pt-10">
         <Link
           href={`/comics/${id}`}
-          className="inline-flex items-center gap-1 text-sm text-zinc-400 hover:text-orange-400 transition-colors mb-6"
+          className="mb-8 inline-flex items-center gap-1 text-base font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
         >
-          <ChevronLeft className="w-4 h-4" />
-          {release.comic.name}
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          <span dir="auto">{release.comic.name}</span>
         </Link>
 
-        <div className="flex flex-col sm:flex-row gap-6">
-          <div className="w-40 sm:w-56 shrink-0 aspect-[2/3] rounded-xl overflow-hidden bg-zinc-800 border border-zinc-700">
+        <div className="flex flex-col gap-8 sm:flex-row">
+          <div className="aspect-[2/3] w-44 shrink-0 overflow-hidden border-4 border-zinc-100 bg-zinc-800 shadow-[9px_9px_0_0_#ea580c] sm:w-60">
             {release.coverImage ? (
-              // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={release.coverImage}
                 alt={release.title}
-                className="w-full h-full object-cover"
+                className="h-full w-full object-cover"
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-sm text-zinc-600">
+              <div className="flex h-full w-full items-center justify-center text-sm text-zinc-500">
                 No cover
               </div>
             )}
           </div>
 
-          <div className="flex-1 space-y-4">
+          <div className="flex-1 space-y-5">
             <div>
-              <span className="inline-block px-2 py-1 mb-2 rounded-md bg-orange-600/20 text-orange-400 text-xs font-medium">
-                {formatType(release.releaseType)}
-              </span>
-              <h1 className="text-3xl font-bold text-zinc-100">
-                {release.title}
-              </h1>
-              <p className="text-zinc-400">
+              <ComicBadge tone="orange" className="mb-4">
+                {formatReleaseType(release.releaseType)}
+              </ComicBadge>
+              <SectionHeading as="h1" size="lg" tilt>
+                <span dir="auto">{release.title}</span>
+              </SectionHeading>
+              <p className="mt-3 text-lg font-semibold text-zinc-400">
                 {releaseLabel(release)} · {release.comic.publisher}
               </p>
             </div>
 
             {/* Rating */}
-            <div className="flex items-center gap-2">
-              <Star className="w-6 h-6 text-orange-400 fill-current" />
+            <div className="flex flex-wrap items-center gap-2">
               {release.averageRating ? (
                 <>
-                  <span className="text-2xl font-bold text-zinc-100">
+                  <StarRating value={release.averageRating} size={24} />
+                  <span className={`${display.className} text-3xl leading-none tracking-wide text-yellow-300`}>
                     {release.averageRating.toFixed(1)}
                   </span>
-                  <span className="text-sm text-zinc-400">
+                  <span className="text-sm font-medium text-zinc-400">
                     / 5 · {release.totalReviews} review
                     {release.totalReviews === 1 ? "" : "s"}
                   </span>
                 </>
               ) : (
-                <span className="text-zinc-400">No ratings yet</span>
+                <span className="italic text-zinc-400">
+                  No ratings yet. Be the first to review it below.
+                </span>
               )}
             </div>
 
             {/* Meta */}
             {(releaseDate || release.pageCount) && (
-              <div className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-zinc-400">
+              <div className="flex flex-wrap gap-x-6 gap-y-1 text-base font-semibold text-zinc-400">
                 {releaseDate && <span>Released {releaseDate}</span>}
                 {release.pageCount && <span>{release.pageCount} pages</span>}
               </div>
             )}
 
             {release.description && (
-              <p className="text-zinc-300 whitespace-pre-line">
+              <p dir="auto" className="max-w-2xl whitespace-pre-line text-lg text-zinc-200">
                 {release.description}
               </p>
             )}
           </div>
         </div>
-      </section>
 
-      {/* Prev / next release */}
-      {(prev || next) && (
-        <nav className="bg-zinc-900 border-t border-zinc-800 px-4 py-3 flex items-center justify-between text-sm">
-          {prev ? (
-            <Link
-              href={`/comics/${id}/releases/${prev.id}`}
-              className="inline-flex items-center gap-1 text-zinc-400 hover:text-orange-400 transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              {releaseLabel(prev)}
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link
-              href={`/comics/${id}/releases/${next.id}`}
-              className="inline-flex items-center gap-1 text-zinc-400 hover:text-orange-400 transition-colors"
-            >
-              {releaseLabel(next)}
-              <ChevronRight className="w-4 h-4" />
-            </Link>
-          ) : (
-            <span />
-          )}
-        </nav>
-      )}
+        {/* Prev / next release */}
+        {(prev || next) && (
+          <nav
+            aria-label="Other releases"
+            className="mt-12 flex items-center justify-between gap-4 border-t-4 border-zinc-800 pt-6"
+          >
+            {prev ? (
+              <Link href={`/comics/${id}/releases/${prev.id}`} className={navLink}>
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                {releaseLabel(prev)}
+              </Link>
+            ) : (
+              <span />
+            )}
+            {next ? (
+              <Link href={`/comics/${id}/releases/${next.id}`} className={navLink}>
+                {releaseLabel(next)}
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </Link>
+            ) : (
+              <span />
+            )}
+          </nav>
+        )}
+      </HalftoneSection>
 
-      <ComicReviewForm
-        comicId={id}
-        releaseId={release.id}
-        initialReviewed={!!existingReview}
-      />
-
-      <div className="bg-zinc-900 p-4">
-        <h3 className="mb-4 font-bold text-2xl">Reviews of {release.title}:</h3>
-        <ComicReviewsList comicId={id} releaseId={release.id} />
-      </div>
+      <HalftoneSection variant="ink" width="5xl" className="py-14">
+        <SectionHeading size="md" className="mb-8">
+          Reviews of <span dir="auto">{release.title}</span>
+        </SectionHeading>
+        <ComicReviewForm
+          comicId={id}
+          releaseId={release.id}
+          initialReviewed={!!existingReview}
+        />
+        <div className="mt-10">
+          <ComicReviewsList comicId={id} releaseId={release.id} />
+        </div>
+      </HalftoneSection>
     </>
   );
 };

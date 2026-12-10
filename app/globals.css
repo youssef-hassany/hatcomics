@@ -1,32 +1,24 @@
+/* Clerk's styles sit in their own layer (see lib/clerk-appearance.ts) so Tailwind utilities override them. */
+@layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 
+/* HatComics comic kit: shared colors. Components in components/ui/comic use the
+   Tailwind palette directly; these tokens are for the few places that need raw CSS. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --comic-ink: #101014;
+  --comic-orange: #ea580c;
+  --comic-yellow: #fde047;
+  --comic-paper: #f4f4f5;
+  color-scheme: dark;
 }
 
 @utility no-scrollbar {
   @apply [scrollbar-width:none] [&::-webkit-scrollbar]:hidden;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+::selection {
+  background: var(--comic-yellow);
+  color: #000;
 }
 
 h1.heading-1 {
@@ -39,6 +31,108 @@ h2.heading-2 {
 
 h3.heading-3 {
   @apply text-xl font-bold mb-3 mt-5;
+}
+
+/* Rendered rich text (comic descriptions, posts, reviews, roadmaps).
+   @tailwindcss/typography is not installed, so `prose` classes do nothing; use this.
+   Text colour comes from the container. Add `comic-prose-paper` on light panels. */
+.comic-prose {
+  --prose-link: #f97316;
+  --prose-link-hover: var(--comic-yellow);
+  font-size: 1.125rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.comic-prose-paper {
+  --prose-link: #c2410c;
+  --prose-link-hover: #000;
+}
+.comic-prose > :first-child {
+  margin-top: 0;
+}
+.comic-prose p {
+  margin: 0 0 0.9em;
+}
+.comic-prose h1,
+.comic-prose h2,
+.comic-prose h3,
+.comic-prose h4 {
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 1.4em 0 0.5em;
+}
+.comic-prose h1 {
+  font-size: 2em;
+}
+.comic-prose h2 {
+  font-size: 1.6em;
+}
+.comic-prose h3 {
+  font-size: 1.3em;
+}
+.comic-prose a {
+  color: var(--prose-link);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+.comic-prose a:hover {
+  color: var(--prose-link-hover);
+}
+.comic-prose strong {
+  font-weight: 700;
+}
+.comic-prose ul {
+  list-style: disc;
+  padding-inline-start: 1.5em;
+  margin: 0 0 0.9em;
+}
+.comic-prose ol {
+  list-style: decimal;
+  padding-inline-start: 1.5em;
+  margin: 0 0 0.9em;
+}
+.comic-prose li {
+  margin: 0.25em 0;
+}
+.comic-prose blockquote {
+  border-inline-start: 4px solid var(--comic-orange);
+  background: rgb(234 88 12 / 0.08);
+  padding: 0.5em 1em;
+  font-style: italic;
+  margin: 0 0 0.9em;
+}
+.comic-prose img {
+  max-width: 100%;
+  height: auto;
+  margin: 1em 0;
+  border: 3px solid #000;
+  box-shadow: 5px 5px 0 var(--comic-orange);
+}
+.comic-prose code {
+  background: rgb(127 127 127 / 0.2);
+  padding: 0.1em 0.35em;
+  font-family: ui-monospace, monospace;
+  font-size: 0.9em;
+}
+.comic-prose pre {
+  background: #000;
+  color: #f4f4f5;
+  padding: 1em;
+  overflow-x: auto;
+  border: 3px solid #000;
+  margin: 0 0 0.9em;
+}
+.comic-prose pre code {
+  background: none;
+  padding: 0;
+}
+.comic-prose hr {
+  border: 0;
+  border-top: 3px solid currentColor;
+  opacity: 0.3;
+  margin: 1.5em 0;
 }
 
 /* RTL/LTR Direction Styles for Rich Text Editor */
@@ -146,7 +240,7 @@ h3.heading-3 {
 .rich-text-editor blockquote[dir="rtl"] {
   direction: rtl;
   text-align: right;
-  border-right: 4px solid #e5e7eb;
+  border-right: 4px solid var(--comic-orange);
   border-left: none;
   padding-right: 1em;
   padding-left: 0;
@@ -158,7 +252,7 @@ h3.heading-3 {
 .rich-text-editor blockquote[dir="ltr"] {
   direction: ltr;
   text-align: left;
-  border-left: 4px solid #e5e7eb;
+  border-left: 4px solid var(--comic-orange);
   border-right: none;
   padding-left: 1em;
   padding-right: 0;
@@ -170,18 +264,8 @@ h3.heading-3 {
 .rich-text-editor blockquote:not([dir]) {
   unicode-bidi: plaintext;
   text-align: start;
-  border-left: 4px solid #e5e7eb;
+  border-left: 4px solid var(--comic-orange);
   padding-left: 1em;
-}
-
-/* Dark mode support for borders */
-.dark .rich-text-editor blockquote[dir="rtl"] {
-  border-right-color: #4b5563;
-}
-
-.dark .rich-text-editor blockquote[dir="ltr"],
-.dark .rich-text-editor blockquote:not([dir]) {
-  border-left-color: #4b5563;
 }
 
 /* Ensure proper text flow in mixed content */
@@ -294,7 +378,7 @@ h3.heading-3 {
 /* Orange accent variant */
 .scrollbar-orange {
   scrollbar-width: thin;
-  scrollbar-color: rgb(251 146 60) rgb(24 24 27); /* orange-400 */
+  scrollbar-color: var(--comic-orange) rgb(24 24 27);
 }
 
 .scrollbar-orange::-webkit-scrollbar {
@@ -304,17 +388,17 @@ h3.heading-3 {
 
 .scrollbar-orange::-webkit-scrollbar-track {
   background: rgb(24 24 27);
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .scrollbar-orange::-webkit-scrollbar-thumb {
-  background: rgb(251 146 60); /* orange-400 */
-  border-radius: 4px;
+  background: var(--comic-orange);
+  border-radius: 0;
   transition: background-color 0.2s ease;
 }
 
 .scrollbar-orange::-webkit-scrollbar-thumb:hover {
-  background: rgb(255 159 67); /* lighter orange */
+  background: var(--comic-yellow);
 }
 
 .scrollbar-orange::-webkit-scrollbar-corner {
