@@ -1,5 +1,7 @@
 import { memo } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check } from "lucide-react";
+import { ComicChip } from "@/components/ui/comic";
+import { Button } from "@/components/ui/button";
 
 type FilterType = "all" | "activity" | "announcement";
 
@@ -12,6 +14,12 @@ type NotificationFiltersProps = {
   isMarkingAllAsRead: boolean;
 };
 
+const filters: { value: FilterType; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "activity", label: "For you" },
+  { value: "announcement", label: "Following" },
+];
+
 function NotificationFilters({
   filter,
   onFilterChange,
@@ -21,53 +29,26 @@ function NotificationFilters({
   isMarkingAllAsRead,
 }: NotificationFiltersProps) {
   return (
-    <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
-      <div className="flex gap-2">
-        <button
-          onClick={() => onFilterChange("all")}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            filter === "all"
-              ? "bg-orange-600 text-white"
-              : "bg-zinc-900 text-zinc-400 hover:bg-zinc-800"
-          }`}
-        >
-          All {totalCount > 0 && `(${totalCount})`}
-        </button>
-        <button
-          onClick={() => onFilterChange("activity")}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            filter === "activity"
-              ? "bg-orange-600 text-white"
-              : "bg-zinc-900 text-zinc-400 hover:bg-zinc-800"
-          }`}
-        >
-          For You
-        </button>
-        <button
-          onClick={() => onFilterChange("announcement")}
-          className={`px-4 py-2 rounded-lg font-medium transition-colors ${
-            filter === "announcement"
-              ? "bg-orange-600 text-white"
-              : "bg-zinc-900 text-zinc-400 hover:bg-zinc-800"
-          }`}
-        >
-          Following
-        </button>
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter notifications">
+        {filters.map(({ value, label }) => (
+          <ComicChip key={value} active={filter === value} onClick={() => onFilterChange(value)}>
+            {label}
+            {value === "all" && totalCount > 0 && ` (${totalCount})`}
+          </ComicChip>
+        ))}
       </div>
 
       {unreadCount > 0 && (
-        <button
+        <Button
+          type="button"
+          variant="secondary"
           onClick={onMarkAllAsRead}
-          disabled={isMarkingAllAsRead}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-300 transition-colors disabled:opacity-50"
+          isLoading={isMarkingAllAsRead}
         >
-          {isMarkingAllAsRead ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
-          ) : (
-            <Check className="w-4 h-4" />
-          )}
-          Mark all as read
-        </button>
+          {!isMarkingAllAsRead && <Check className="h-4 w-4" aria-hidden="true" />}
+          Mark {unreadCount} as read
+        </Button>
       )}
     </div>
   );

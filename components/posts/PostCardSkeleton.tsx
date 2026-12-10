@@ -1,43 +1,30 @@
 import React from "react";
-import { Bookmark, Heart, MessageCircle } from "lucide-react";
+import { Skeleton } from "@/components/ui/comic";
 
+/** Loading placeholder shaped like PostCard. */
 const PostCardSkeleton: React.FC = () => {
   return (
-    <div className="bg-zinc-800 rounded-lg p-6 border border-zinc-700 animate-pulse">
-      {/* User Info Skeleton */}
-      <div className="flex items-center mb-4">
-        <div className="w-10 h-10 rounded-full bg-zinc-600"></div>
-        <div className="ml-3">
-          <div className="h-4 bg-zinc-600 rounded w-32 mb-1"></div>
+    <div className="flex h-full flex-col border-4 border-zinc-700 bg-zinc-900 p-4 shadow-[6px_6px_0_0_#3f3f46]">
+      <div className="mb-4 flex items-center gap-2">
+        <Skeleton className="h-9 w-9 rounded-full" />
+        <div className="space-y-1.5">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-3 w-16" />
         </div>
       </div>
 
-      {/* Post Title Skeleton */}
-      <div className="mb-4">
-        <div className="h-6 bg-zinc-600 rounded w-3/4 mb-2"></div>
-        <div className="h-6 bg-zinc-600 rounded w-1/2"></div>
+      <div className="mb-auto space-y-2">
+        <Skeleton className="h-6 w-11/12" />
+        <Skeleton className="h-6 w-2/3" />
       </div>
 
-      {/* Engagement Stats Skeleton */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-6">
-          <div className="flex items-center space-x-2 text-zinc-600">
-            <Heart size={20} />
-            <div className="h-4 bg-zinc-600 rounded w-6"></div>
-          </div>
-
-          <div className="flex items-center space-x-2 text-zinc-600">
-            <MessageCircle size={20} />
-            <div className="h-4 bg-zinc-600 rounded w-6"></div>
-          </div>
-
-          <div className="flex items-center space-x-2 text-zinc-600">
-            <Bookmark size={20} />
-            <div className="h-4 bg-zinc-600 rounded w-6"></div>
-          </div>
+      <div className="mt-4 flex items-center justify-between border-t-2 border-zinc-800 pt-3">
+        <div className="flex gap-3">
+          <Skeleton className="h-5 w-10" />
+          <Skeleton className="h-5 w-10" />
+          <Skeleton className="h-5 w-10" />
         </div>
-
-        <div className="bg-zinc-600 h-9 w-24 rounded-md"></div>
+        <Skeleton className="h-8 w-20" />
       </div>
     </div>
   );

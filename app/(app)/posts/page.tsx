@@ -3,10 +3,10 @@
 import React, { useEffect, useRef, useCallback } from "react";
 import { useGetPostsList } from "@/hooks/posts/useGetPostsList";
 import PostCard from "@/components/posts/PostCard";
-import Link from "next/link";
 import PostCardSkeleton from "@/components/posts/PostCardSkeleton";
-import NoPostsMsg from "@/components/posts/NoPostsMsg";
-import { Newspaper, Plus } from "lucide-react";
+import PostsHeader, { postsGrid } from "@/components/posts/PostsHeader";
+import { ComicButton, EmptyState, HalftoneSection } from "@/components/ui/comic";
+import { Newspaper, PenLine } from "lucide-react";
 
 const PostsPage: React.FC = () => {
   const { data, isLoading, isFetchingNextPage, fetchNextPage, hasNextPage } =
@@ -48,42 +48,22 @@ const PostsPage: React.FC = () => {
   }, [handleObserver]);
 
   return (
-    <div className="min-h-screen bg-zinc-900 pb-8">
-      <div className="max-w-4xl mx-auto px-4">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white py-12 px-4">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-3 mb-4">
-              <Newspaper className="w-8 h-8 text-orange-600" />
-              <h1 className="text-4xl font-bold">Latest Posts</h1>
-            </div>
-            <p className="text-zinc-200 text-lg max-w-2xl mb-6">
-              Discover the latest articles and discussions from our community
-            </p>
-          </div>
-          <div className="flex items-center gap-3 mb-8">
-            <Link
-              href="posts/create"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-orange-600 text-white rounded-full font-medium hover:bg-orange-700 transition-all hover:shadow-lg"
-            >
-              <Plus className="w-4 h-4" />
-              Create New
-            </Link>
-          </div>
-        </div>
+    <div className="min-h-screen bg-[#101014]">
+      <PostsHeader />
 
+      <HalftoneSection variant="ink" width="6xl" className="py-12">
         {/* Initial loading skeleton */}
         {isLoading && (
-          <div className="space-y-6">
-            {[1, 2, 3, 4, 5].map((post) => (
+          <div className={postsGrid}>
+            {[1, 2, 3, 4].map((post) => (
               <PostCardSkeleton key={post} />
             ))}
           </div>
         )}
 
-        {/* Posts List */}
-        {!isLoading && (
-          <div className="space-y-6">
+        {/* Posts list */}
+        {!isLoading && allPosts.length > 0 && (
+          <div className={postsGrid}>
             {allPosts.map((post) => (
               <PostCard key={post.id} post={post} />
             ))}
@@ -92,24 +72,35 @@ const PostsPage: React.FC = () => {
 
         {/* Load more trigger */}
         {hasNextPage && (
-          <div ref={loadMoreRef} className="flex justify-center py-8">
+          <div ref={loadMoreRef} className="flex justify-center pt-8">
             {isFetchingNextPage ? (
-              <div className="space-y-6 w-full">
-                {[1, 2, 3].map((skeleton) => (
+              <div className={`${postsGrid} w-full`}>
+                {[1, 2].map((skeleton) => (
                   <PostCardSkeleton key={skeleton} />
                 ))}
               </div>
             ) : (
-              <div className="text-zinc-400 text-sm">
-                Scroll to load more...
-              </div>
+              <p className="text-base font-semibold text-zinc-400">
+                Scroll to load more…
+              </p>
             )}
           </div>
         )}
 
-        {/* Empty State */}
-        {!isLoading && allPosts.length === 0 && <NoPostsMsg />}
-      </div>
+        {/* Empty state */}
+        {!isLoading && allPosts.length === 0 && (
+          <EmptyState
+            icon={<Newspaper />}
+            title="No posts yet"
+            description="Nobody has posted yet. Write the first one and get the conversation going."
+            action={
+              <ComicButton size="sm" href="/posts/create" icon={<PenLine className="h-5 w-5" />}>
+                Write a post
+              </ComicButton>
+            }
+          />
+        )}
+      </HalftoneSection>
     </div>
   );
 };

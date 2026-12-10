@@ -5,6 +5,7 @@ import { CreateReportModal } from "../reports/CreateReportModal";
 import { BanUserModal } from "../user/BanUserModal";
 import AddCommentForm from "./AddCommentForm";
 import CommentsList from "./CommentsList";
+import { display } from "@/components/ui/comic";
 
 interface CommentsSectionProps {
   referenceId: string;
@@ -13,21 +14,21 @@ interface CommentsSectionProps {
 
 const CommentsSection = ({ referenceId, type }: CommentsSectionProps) => {
   return (
-    <div className="space-y-6 bg-zinc-900 rounded-xl p-4">
-      {/* Add Comment Form */}
-      <div>
-        <AddCommentForm referenceId={referenceId} type={type} />
-      </div>
+    <section className="space-y-8" aria-labelledby="comments-heading">
+      <h2
+        id="comments-heading"
+        className={`${display.className} text-4xl tracking-wide text-zinc-100`}
+      >
+        Comments
+      </h2>
 
-      {/* Comments List */}
-      <div>
-        <h3 className="text-xl font-semibold text-zinc-100 mb-4">Comments</h3>
-        <CommentsList referenceId={referenceId} type={type} />
-      </div>
+      <AddCommentForm referenceId={referenceId} type={type} />
+
+      <CommentsList referenceId={referenceId} type={type} />
 
       <BanUserModal />
       <CreateReportModal />
-    </div>
+    </section>
   );
 };
 

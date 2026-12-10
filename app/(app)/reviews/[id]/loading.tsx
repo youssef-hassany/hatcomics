@@ -1,27 +1,18 @@
 "use client";
 
 import ComicReviewSkeleton from "@/components/reviews/ComicReviewSkeleton";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import { BackToReviews } from "@/components/reviews/ReviewPageClient";
+import { HalftoneSection, Skeleton } from "@/components/ui/comic";
 
 const ReviewPageLoading = () => {
   return (
-    <div className="min-h-screen bg-zinc-900 p-6">
-      <div className="max-w-2xl mx-auto">
-        {/* Back Button */}
-        <div className="mb-8">
-          <Link
-            href="/reviews"
-            className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors duration-200"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Reviews
-          </Link>
-        </div>
-
-        {/* Loading Skeleton */}
+    <div className="min-h-screen bg-[#101014]">
+      <HalftoneSection variant="ink" width="4xl" className="pb-14 pt-16 md:pt-10">
+        <BackToReviews />
+        <Skeleton className="mb-3 h-12 w-3/4" />
+        <Skeleton className="mb-10 h-5 w-1/3" />
         <ComicReviewSkeleton />
-      </div>
+      </HalftoneSection>
     </div>
   );
 };

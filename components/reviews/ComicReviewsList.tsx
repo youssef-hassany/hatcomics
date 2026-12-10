@@ -5,6 +5,7 @@ import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import React from "react";
 import ComicReviewSkeleton from "./ComicReviewSkeleton";
 import ComicReview from "./ComicReview";
+import { CaptionBox } from "@/components/ui/comic";
 
 interface Props {
   comicId: string;
@@ -18,8 +19,8 @@ const ComicReviewsList = ({ comicId, releaseId }: Props) => {
 
   if (isPending) {
     return (
-      <div className="space-y-6">
-        {[1, 2, 3, 4, 5].map((el) => (
+      <div className="space-y-8">
+        {[1, 2, 3].map((el) => (
           <ComicReviewSkeleton key={el} />
         ))}
       </div>
@@ -32,14 +33,14 @@ const ComicReviewsList = ({ comicId, releaseId }: Props) => {
 
   if (reviews.length === 0) {
     return (
-      <p className="text-zinc-400">
-        No reviews yet. Be the first to share your thoughts!
-      </p>
+      <CaptionBox tone="white" className="w-fit">
+        No reviews yet. Be the first to share what you thought!
+      </CaptionBox>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {reviews.map((review) => (
         <ComicReview
           review={review}

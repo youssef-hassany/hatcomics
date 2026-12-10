@@ -68,7 +68,7 @@ const ImageWithRemove: React.FC<any> = (props) => {
       <img
         src={src}
         alt=""
-        className="rounded-lg max-w-full h-auto cursor-pointer"
+        className="h-auto max-w-full cursor-pointer border-[3px] border-black"
         draggable={false}
         onClick={() => setShowActions(!showActions)}
       />
@@ -77,7 +77,7 @@ const ImageWithRemove: React.FC<any> = (props) => {
       <button
         type="button"
         onClick={handleRemove}
-        className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/90 hover:bg-red-500 text-red-600 hover:text-white rounded-full p-1.5 shadow-lg focus:outline-none cursor-pointer hidden md:block"
+        className="absolute right-2 top-2 hidden cursor-pointer border-2 border-black bg-white p-1.5 text-red-600 opacity-0 shadow-[2px_2px_0_0_#000] transition-opacity hover:bg-red-600 hover:text-white focus-visible:opacity-100 group-hover:opacity-100 md:block"
         title="Remove image"
       >
         <Trash2 className="w-4 h-4" />
@@ -85,12 +85,12 @@ const ImageWithRemove: React.FC<any> = (props) => {
 
       {/* Mobile action overlay */}
       {showActions && (
-        <div className="absolute inset-0 bg-black/50 rounded-lg flex items-center justify-center md:hidden">
-          <div className="bg-zinc-800 rounded-lg p-4 shadow-xl flex gap-3">
+        <div className="absolute inset-0 flex items-center justify-center bg-black/60 md:hidden">
+          <div className="flex gap-3 border-[3px] border-black bg-zinc-900 p-4 shadow-[4px_4px_0_0_#ea580c]">
             <button
               type="button"
               onClick={handleRemove}
-              className="flex items-center gap-2 px-3 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors"
+              className="flex items-center gap-2 border-2 border-red-500 px-3 py-2 font-bold text-red-400 transition-colors hover:bg-red-600 hover:text-white"
             >
               <Trash2 className="w-4 h-4" />
               Remove
@@ -102,7 +102,7 @@ const ImageWithRemove: React.FC<any> = (props) => {
                 e.stopPropagation();
                 setShowActions(false);
               }}
-              className="flex items-center gap-2 px-3 py-2 bg-gray-500 text-white rounded-md hover:bg-gray-600 transition-colors"
+              className="flex items-center gap-2 border-2 border-zinc-500 px-3 py-2 font-bold text-zinc-100"
             >
               <X className="w-4 h-4" />
               Cancel
@@ -161,7 +161,7 @@ const RichTextEditor: React.FC<Props> = ({
         inline: false,
         allowBase64: true,
         HTMLAttributes: {
-          class: "rounded-lg max-w-full h-auto cursor-pointer",
+          class: "max-w-full h-auto cursor-pointer border-[3px] border-black",
         },
       }).extend({
         addNodeView() {
@@ -184,7 +184,7 @@ const RichTextEditor: React.FC<Props> = ({
     },
     editorProps: {
       attributes: {
-        class: `prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none min-h-[120px] p-3 prose-zinc`,
+        class: `comic-prose comic-prose-paper text-lg text-zinc-900 focus:outline-none min-h-[260px] p-4 sm:p-5`,
       },
       handleDrop: (view, event, slice, moved) => {
         if (!moved && event.dataTransfer?.files?.length) {
@@ -345,10 +345,12 @@ const RichTextEditor: React.FC<Props> = ({
       }}
       title={title}
       disabled={disabled}
-      className={`p-2 rounded hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${
+      aria-label={title}
+      aria-pressed={isActive}
+      className={`p-2 transition-colors disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-300 motion-reduce:transition-none ${
         isActive
-          ? "bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400"
-          : "text-zinc-600 dark:text-zinc-400"
+          ? "bg-yellow-300 text-black"
+          : "text-zinc-200 hover:bg-zinc-800 hover:text-white"
       } cursor-pointer ${className}`}
     >
       {children}
@@ -367,10 +369,11 @@ const RichTextEditor: React.FC<Props> = ({
     <button
       type="button"
       onClick={() => setActiveSection(section)}
-      className={`px-3 py-2 text-sm font-medium rounded-md transition-colors ${
+      aria-pressed={isActive}
+      className={`px-3 py-1.5 text-sm font-bold uppercase tracking-wider transition-colors ${
         isActive
-          ? "bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400"
-          : "text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-700"
+          ? "bg-yellow-300 text-black"
+          : "text-zinc-300 hover:bg-zinc-800 hover:text-white"
       }`}
     >
       {title}
@@ -380,13 +383,13 @@ const RichTextEditor: React.FC<Props> = ({
   const currentDirection = getCurrentDirection();
 
   const renderDesktopToolbar = () => (
-    <div className="hidden md:flex border-b border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-700 p-2 flex-wrap gap-1">
+    <div className="hidden md:flex items-center border-b-4 border-black bg-zinc-950 p-2 flex-wrap gap-1">
       {/* Direction Controls */}
       <ToolbarButton
         onClick={() => editor.chain().focus().setDirection("ltr").run()}
         isActive={currentDirection === "ltr"}
         title="Set LTR Direction"
-        className="border border-zinc-300 dark:border-zinc-600"
+        className="border-2 border-zinc-600"
       >
         <span className="text-xs font-mono">LTR</span>
       </ToolbarButton>
@@ -395,7 +398,7 @@ const RichTextEditor: React.FC<Props> = ({
         onClick={() => editor.chain().focus().setDirection("rtl").run()}
         isActive={currentDirection === "rtl"}
         title="Set RTL Direction"
-        className="border border-zinc-300 dark:border-zinc-600"
+        className="border-2 border-zinc-600"
       >
         <span className="text-xs font-mono">RTL</span>
       </ToolbarButton>
@@ -404,12 +407,12 @@ const RichTextEditor: React.FC<Props> = ({
         onClick={() => editor.chain().focus().setDirection(null).run()}
         isActive={currentDirection === null}
         title="Auto Direction"
-        className="border border-zinc-300 dark:border-zinc-600"
+        className="border-2 border-zinc-600"
       >
         <Languages className="w-4 h-4" />
       </ToolbarButton>
 
-      <div className="w-px h-6 bg-zinc-300 dark:bg-zinc-600 mx-1" />
+      <div className="mx-1 h-6 w-0.5 bg-zinc-700" aria-hidden="true" />
 
       {/* Text Formatting */}
       <ToolbarButton
@@ -428,7 +431,7 @@ const RichTextEditor: React.FC<Props> = ({
         <Italic className="w-4 h-4" />
       </ToolbarButton>
 
-      <div className="w-px h-6 bg-zinc-300 dark:bg-zinc-600 mx-1" />
+      <div className="mx-1 h-6 w-0.5 bg-zinc-700" aria-hidden="true" />
 
       {/* Headings */}
       <ToolbarButton
@@ -455,7 +458,7 @@ const RichTextEditor: React.FC<Props> = ({
         <Type className="w-4 h-4" />
       </ToolbarButton>
 
-      <div className="w-px h-6 bg-zinc-300 dark:bg-zinc-600 mx-1" />
+      <div className="mx-1 h-6 w-0.5 bg-zinc-700" aria-hidden="true" />
 
       {/* Text Alignment */}
       <ToolbarButton
@@ -482,7 +485,7 @@ const RichTextEditor: React.FC<Props> = ({
         <AlignRight className="w-4 h-4" />
       </ToolbarButton>
 
-      <div className="w-px h-6 bg-zinc-300 dark:bg-zinc-600 mx-1" />
+      <div className="mx-1 h-6 w-0.5 bg-zinc-700" aria-hidden="true" />
 
       {/* Lists */}
       <ToolbarButton
@@ -509,7 +512,7 @@ const RichTextEditor: React.FC<Props> = ({
         <Quote className="w-4 h-4" />
       </ToolbarButton>
 
-      <div className="w-px h-6 bg-zinc-300 dark:bg-zinc-600 mx-1" />
+      <div className="mx-1 h-6 w-0.5 bg-zinc-700" aria-hidden="true" />
 
       {/* Links */}
       <ToolbarButton
@@ -528,7 +531,7 @@ const RichTextEditor: React.FC<Props> = ({
         <Link2Off className="w-4 h-4" />
       </ToolbarButton>
 
-      <div className="w-px h-6 bg-zinc-300 dark:bg-zinc-600 mx-1" />
+      <div className="mx-1 h-6 w-0.5 bg-zinc-700" aria-hidden="true" />
 
       {/* Media */}
       <ToolbarButton
@@ -552,7 +555,7 @@ const RichTextEditor: React.FC<Props> = ({
         </ToolbarButton>
       )}
 
-      <div className="w-px h-6 bg-zinc-300 dark:bg-zinc-600 mx-1" />
+      <div className="mx-1 h-6 w-0.5 bg-zinc-700" aria-hidden="true" />
 
       {/* Undo/Redo */}
       <ToolbarButton
@@ -570,7 +573,7 @@ const RichTextEditor: React.FC<Props> = ({
       </ToolbarButton>
 
       {isUploading && (
-        <div className="flex items-center px-2 text-sm text-zinc-500">
+        <div className="flex items-center px-2 text-sm font-semibold text-yellow-300">
           Uploading...
         </div>
       )}
@@ -578,7 +581,7 @@ const RichTextEditor: React.FC<Props> = ({
   );
 
   const renderMobileToolbar = () => (
-    <div className="md:hidden border-b border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-700">
+    <div className="md:hidden border-b-4 border-black bg-zinc-950">
       {/* Mobile Menu Toggle */}
       <div className="p-2 flex justify-between items-center">
         <div className="flex gap-2">
@@ -586,7 +589,7 @@ const RichTextEditor: React.FC<Props> = ({
             onClick={() => editor.chain().focus().setDirection("ltr").run()}
             isActive={currentDirection === "ltr"}
             title="LTR"
-            className="border border-zinc-300 dark:border-zinc-600"
+            className="border-2 border-zinc-600"
           >
             <span className="text-xs font-mono">LTR</span>
           </ToolbarButton>
@@ -594,7 +597,7 @@ const RichTextEditor: React.FC<Props> = ({
             onClick={() => editor.chain().focus().setDirection("rtl").run()}
             isActive={currentDirection === "rtl"}
             title="RTL"
-            className="border border-zinc-300 dark:border-zinc-600"
+            className="border-2 border-zinc-600"
           >
             <span className="text-xs font-mono">RTL</span>
           </ToolbarButton>
@@ -603,7 +606,9 @@ const RichTextEditor: React.FC<Props> = ({
         <button
           type="button"
           onClick={() => setShowMobileMenu(!showMobileMenu)}
-          className="flex items-center gap-1 px-3 py-1 rounded-md bg-zinc-200 dark:bg-zinc-600 text-zinc-700 dark:text-zinc-300"
+          aria-label="More formatting options"
+          aria-expanded={showMobileMenu}
+          className="flex items-center gap-1 border-2 border-zinc-600 px-3 py-1 text-zinc-200"
         >
           <MoreHorizontal className="w-4 h-4" />
           <ChevronDown
@@ -616,9 +621,9 @@ const RichTextEditor: React.FC<Props> = ({
 
       {/* Mobile Menu */}
       {showMobileMenu && (
-        <div className="border-t border-zinc-200 dark:border-zinc-600 bg-white dark:bg-zinc-800">
+        <div className="border-t-2 border-zinc-800 bg-zinc-900">
           {/* Section Tabs */}
-          <div className="p-2 border-b border-zinc-200 dark:border-zinc-600">
+          <div className="p-2 border-b-2 border-zinc-800">
             <div className="flex gap-1">
               <MobileSectionButton
                 section="format"
@@ -755,7 +760,7 @@ const RichTextEditor: React.FC<Props> = ({
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     disabled={isUploading || !onImageUpload}
-                    className="flex items-center gap-2 px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors disabled:opacity-50"
+                    className="flex items-center gap-2 border-2 border-zinc-500 px-3 py-2 font-bold text-zinc-100 transition-colors hover:border-yellow-300 hover:text-yellow-300 disabled:opacity-50"
                   >
                     <ImageIcon className="w-4 h-4" />
                     Upload Image
@@ -763,7 +768,7 @@ const RichTextEditor: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={handleImageUrl}
-                    className="flex items-center gap-2 px-3 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors"
+                    className="flex items-center gap-2 border-2 border-zinc-500 px-3 py-2 font-bold text-zinc-100 transition-colors hover:border-yellow-300 hover:text-yellow-300 disabled:opacity-50"
                   >
                     <span className="text-xs">IMG</span>
                     Image URL
@@ -775,10 +780,10 @@ const RichTextEditor: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={handleSetLink}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-md transition-colors ${
+                    className={`flex items-center gap-2 border-2 px-3 py-2 font-bold transition-colors ${
                       editor.isActive("link")
-                        ? "bg-orange-500 text-white"
-                        : "bg-purple-500 text-white hover:bg-purple-600"
+                        ? "border-black bg-yellow-300 text-black"
+                        : "border-zinc-500 text-zinc-100 hover:border-yellow-300 hover:text-yellow-300"
                     }`}
                   >
                     <LinkIcon className="w-4 h-4" />
@@ -788,7 +793,7 @@ const RichTextEditor: React.FC<Props> = ({
                     <button
                       type="button"
                       onClick={handleUnsetLink}
-                      className="flex items-center gap-2 px-3 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors"
+                      className="flex items-center gap-2 border-2 border-red-500 px-3 py-2 font-bold text-red-400 transition-colors hover:bg-red-600 hover:text-white"
                     >
                       <Link2Off className="w-4 h-4" />
                       Remove Link
@@ -800,7 +805,7 @@ const RichTextEditor: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={deleteSelectedImage}
-                    className="flex items-center gap-2 px-3 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition-colors"
+                    className="flex items-center gap-2 border-2 border-red-500 px-3 py-2 font-bold text-red-400 transition-colors hover:bg-red-600 hover:text-white"
                   >
                     <Trash2 className="w-4 h-4" />
                     Delete Selected
@@ -808,8 +813,8 @@ const RichTextEditor: React.FC<Props> = ({
                 )}
 
                 {isUploading && (
-                  <div className="flex items-center gap-2 text-sm text-zinc-500">
-                    <div className="w-4 h-4 border-2 border-zinc-400 border-t-transparent rounded-full animate-spin"></div>
+                  <div className="flex items-center gap-2 text-sm font-semibold text-yellow-300">
+                    <div className="h-4 w-4 animate-spin border-2 border-yellow-300 border-t-transparent"></div>
                     Uploading...
                   </div>
                 )}
@@ -822,7 +827,7 @@ const RichTextEditor: React.FC<Props> = ({
   );
 
   return (
-    <div className="border border-zinc-300 dark:border-zinc-600 rounded-lg overflow-hidden bg-white dark:bg-zinc-800">
+    <div className="overflow-hidden border-4 border-black bg-white shadow-[4px_4px_0_0_#ea580c] transition-shadow focus-within:shadow-[6px_6px_0_0_#facc15] motion-reduce:transition-none">
       <input
         ref={fileInputRef}
         type="file"
@@ -837,15 +842,16 @@ const RichTextEditor: React.FC<Props> = ({
       <div className="relative">
         <EditorContent editor={editor} className="rich-text-editor" />
         {(!value || value === "") && (
-          <div className="absolute top-3 left-3 text-zinc-400 dark:text-zinc-500 pointer-events-none">
+          <div className="pointer-events-none absolute left-4 top-5 text-lg text-zinc-500 sm:left-5 sm:top-6">
             {placeholder}
           </div>
         )}
       </div>
 
-      <div className="px-3 py-2 text-xs text-zinc-500 border-t border-zinc-200 dark:border-zinc-600 bg-zinc-50 dark:bg-zinc-700">
-        💡 Tip: Select text first, then click the link button to create URLs.
-        Use LTR/RTL buttons to set direction per paragraph.
+      <div className="border-t-2 border-zinc-200 bg-zinc-100 px-4 py-2 text-sm text-zinc-600">
+        <strong className="text-zinc-900">Tip:</strong> select text, then use
+        the link button to turn it into a link. LTR/RTL sets each
+        paragraph&apos;s direction.
       </div>
     </div>
   );

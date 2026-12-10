@@ -2,11 +2,14 @@
 
 import { useCreateComment } from "@/hooks/comments/useCreateComment";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
-import { Image, Send, X } from "lucide-react";
+import { Image as ImageIcon, Send, X } from "lucide-react";
 import { useState, useRef } from "react";
 import { Button } from "../ui/button";
 import ComponentProtector from "../common/ComponentProtector";
 import { ContentType } from "@/types/Common";
+import Avatar from "../ui/avatar";
+import { Textarea } from "../ui/Textarea";
+import { CaptionBox } from "@/components/ui/comic";
 
 interface AddCommentFormProps {
   referenceId: string;
@@ -78,138 +81,98 @@ const AddCommentForm = ({
 
   if (!loggedInUser) {
     return (
-      <div
-        className={`rounded-xl p-4 ${
-          addReply
-            ? "bg-zinc-800/50 border border-zinc-700/50"
-            : "bg-zinc-900 border border-zinc-800 p-6"
-        }`}
-      >
-        <p className="text-zinc-400 text-center text-sm">
-          Please sign in to {addReply ? "reply" : "leave a comment"}.
-        </p>
-      </div>
+      <CaptionBox tone="white" size={addReply ? "sm" : "md"} className="w-fit">
+        Sign in to {addReply ? "reply" : "join the conversation"}.
+      </CaptionBox>
     );
   }
 
-  // Different styling for replies vs main comments
-  const containerClasses = addReply
-    ? "bg-zinc-800/30 border border-zinc-700/30 rounded-lg p-4"
-    : "bg-zinc-900 rounded-xl border border-zinc-700 p-6";
-
-  const textareaClasses = addReply
-    ? "w-full min-h-[80px] p-3 bg-zinc-800/50 border border-zinc-600 rounded-lg text-zinc-100 placeholder-zinc-400 resize-none focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:border-orange-500/50 text-sm"
-    : "w-full min-h-[100px] p-4 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 resize-none focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent";
-
   return (
     <ComponentProtector>
-      <div className={containerClasses}>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* User Info - Smaller for replies */}
-          <div className="flex items-center gap-3">
+      <form
+        onSubmit={handleSubmit}
+        className={
+          addReply
+            ? "space-y-3 border-l-4 border-orange-600 py-2 pl-4"
+            : "space-y-4 border-4 border-zinc-100 bg-zinc-900 p-4 shadow-[6px_6px_0_0_#ea580c] sm:p-5"
+        }
+      >
+        {/* Who is writing */}
+        <div className="flex items-center gap-3">
+          <Avatar
+            url={loggedInUser.photo || "/placeholder-avatar.png"}
+            username={loggedInUser.username}
+            className={addReply ? "h-8 w-8" : "h-10 w-10"}
+          />
+          <div className="min-w-0">
+            <p className="truncate font-bold text-zinc-100">{loggedInUser.fullname}</p>
+            <p className="truncate text-sm text-zinc-500">@{loggedInUser.username}</p>
+          </div>
+        </div>
+
+        <Textarea
+          aria-label={addReply ? "Your reply" : "Your comment"}
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          placeholder={addReply ? "Write a reply..." : "What do you think?"}
+          disabled={createCommentMutation.isPending}
+          minRows={addReply ? 2 : 3}
+          className={addReply ? "min-h-[80px] text-base" : "min-h-[100px]"}
+        />
+
+        {/* Attachment preview */}
+        {previewUrl && (
+          <div className="relative w-fit">
             <img
-              src={loggedInUser.photo || "/placeholder-avatar.png"}
-              alt={loggedInUser.fullname}
-              className={`rounded-full ${addReply ? "w-8 h-8" : "w-10 h-10"}`}
-            />
-            <div>
-              <p
-                className={`font-semibold text-zinc-100 ${
-                  addReply ? "text-sm" : ""
-                }`}
-              >
-                {loggedInUser.fullname}
-              </p>
-              <p
-                className={`text-zinc-500 ${addReply ? "text-xs" : "text-sm"}`}
-              >
-                @{loggedInUser.username}
-              </p>
-            </div>
-          </div>
-
-          {/* Comment Input */}
-          <div className="relative">
-            <textarea
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              placeholder={`Write your ${addReply ? "reply" : "comment"}...`}
-              className={textareaClasses}
-              disabled={createCommentMutation.isPending}
-            />
-          </div>
-
-          {/* Attachment Preview */}
-          {previewUrl && (
-            <div className="relative">
-              <img
-                src={previewUrl}
-                alt="Attachment preview"
-                className={`w-full h-auto rounded-lg object-cover ${
-                  addReply ? "max-h-32" : "max-h-48"
-                }`}
-              />
-              <button
-                type="button"
-                onClick={removeAttachment}
-                className="absolute top-2 right-2 p-1 bg-red-500 hover:bg-red-600 rounded-full text-white transition-colors"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          )}
-
-          {/* Actions - Simplified for replies */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-              <Button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className={`flex items-center gap-2 text-white hover:text-zinc-300 transition-colors ${
-                  addReply ? "px-2 py-1 text-xs" : "px-3 py-2 text-sm"
-                }`}
-              >
-                <Image className={addReply ? "w-3 h-3" : "w-4 h-4"} />
-                <span
-                  className={addReply ? "hidden lg:block" : "hidden md:block"}
-                >
-                  Add Image
-                </span>
-              </Button>
-            </div>
-
-            <button
-              type="submit"
-              disabled={!content.trim() || createCommentMutation.isPending}
-              className={`flex items-center gap-2 bg-orange-500 hover:bg-orange-600 disabled:bg-zinc-700 disabled:text-zinc-500 text-white rounded-lg transition-colors ${
-                addReply ? "px-3 py-1.5 text-sm" : "px-4 py-2"
+              src={previewUrl}
+              alt="Attachment preview"
+              className={`h-auto w-auto border-[3px] border-black object-cover ${
+                addReply ? "max-h-32" : "max-h-48"
               }`}
+            />
+            <button
+              type="button"
+              onClick={removeAttachment}
+              aria-label="Remove image"
+              className="absolute -right-3 -top-3 border-2 border-black bg-red-600 p-1 text-white shadow-[2px_2px_0_0_#000] focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
             >
-              {createCommentMutation.isPending ? (
-                <div
-                  className={`border-2 border-white border-t-transparent rounded-full animate-spin ${
-                    addReply ? "w-3 h-3" : "w-4 h-4"
-                  }`}
-                ></div>
-              ) : (
-                <Send className={addReply ? "w-3 h-3" : "w-4 h-4"} />
-              )}
-              <span
-                className={addReply ? "hidden sm:block" : "hidden md:block"}
-              >
-                {addReply ? "Reply" : "Add Comment"}
-              </span>
+              <X className="h-4 w-4" strokeWidth={3} />
             </button>
           </div>
-        </form>
-      </div>
+        )}
+
+        <div className="flex items-center justify-between gap-3">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => fileInputRef.current?.click()}
+            className="px-3 py-0.5 text-base"
+          >
+            <ImageIcon className="h-4 w-4" aria-hidden="true" />
+            <span className={addReply ? "hidden lg:inline" : "hidden sm:inline"}>
+              Add image
+            </span>
+          </Button>
+
+          <Button
+            type="submit"
+            disabled={!content.trim()}
+            isLoading={createCommentMutation.isPending}
+            shadow="light"
+            className={addReply ? "px-3 py-0.5 text-base" : ""}
+          >
+            {!createCommentMutation.isPending && <Send className="h-4 w-4" aria-hidden="true" />}
+            {addReply ? "Reply" : "Post comment"}
+          </Button>
+        </div>
+      </form>
     </ComponentProtector>
   );
 };

@@ -32,7 +32,7 @@ const AttachmentsDisplay = ({ attachments }: { attachments: string[] }) => {
     return (
       <>
         <div
-          className="mt-3 rounded-2xl overflow-hidden border border-zinc-700 cursor-pointer hover:opacity-90 transition-opacity"
+          className="mt-3 w-fit max-w-full overflow-hidden border-[3px] border-black cursor-pointer transition-opacity hover:opacity-90"
           onClick={(e) => handleImageClick(e, 0)}
         >
           <img
@@ -55,7 +55,7 @@ const AttachmentsDisplay = ({ attachments }: { attachments: string[] }) => {
   if (attachmentCount === 2) {
     return (
       <>
-        <div className="mt-3 grid grid-cols-2 gap-1 rounded-2xl overflow-hidden border border-zinc-700">
+        <div className="mt-3 grid grid-cols-2 gap-1 overflow-hidden border-[3px] border-black bg-black">
           {attachments.slice(0, 2).map((attachment, index) => (
             <img
               key={index}
@@ -80,7 +80,7 @@ const AttachmentsDisplay = ({ attachments }: { attachments: string[] }) => {
   if (attachmentCount === 3) {
     return (
       <>
-        <div className="mt-3 rounded-2xl overflow-hidden border border-zinc-700">
+        <div className="mt-3 overflow-hidden border-[3px] border-black bg-black">
           <div className="grid grid-cols-2 gap-1">
             <img
               src={attachments[0]}
@@ -118,7 +118,7 @@ const AttachmentsDisplay = ({ attachments }: { attachments: string[] }) => {
   if (attachmentCount >= 4) {
     return (
       <>
-        <div className="mt-3 grid grid-cols-2 gap-1 rounded-2xl overflow-hidden border border-zinc-700">
+        <div className="mt-3 grid grid-cols-2 gap-1 overflow-hidden border-[3px] border-black bg-black">
           {attachments.slice(0, 4).map((attachment, index) => (
             <div key={index} className="relative">
               <img

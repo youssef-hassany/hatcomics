@@ -7,11 +7,26 @@ import ComponentProtector from "@/components/common/ComponentProtector";
 import PostActions from "@/components/posts/PostActions";
 import PostLikeHandler from "@/components/posts/PostLikeHandler";
 import Avatar from "@/components/ui/avatar";
+import UserInfo from "@/components/ui/user-info";
+import StatusScreen from "@/components/ui/StatusScreen";
 import { useGetThought } from "@/hooks/book-club/useGetThought";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { getTimeAgo } from "@/lib/date";
-import { MessageCircle } from "lucide-react";
+import { resolveActiveBadge } from "@/lib/active-badge-resolver";
+import { ArrowLeft, MessageCircle, SearchX } from "lucide-react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
+import { ComicBadge, ComicButton, HalftoneSection } from "@/components/ui/comic";
+
+const BackToBookClub = () => (
+  <Link
+    href="/book-club"
+    className="mb-8 inline-flex items-center gap-1 text-base font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
+  >
+    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+    Book club
+  </Link>
+);
 
 export default function ThoughtPage() {
   const { thoughtId } = useParams();
@@ -23,80 +38,91 @@ export default function ThoughtPage() {
 
   if (isPending) return <ThoughtPageSkeleton />;
 
+  if (!thought) {
+    return (
+      <StatusScreen
+        icon={<SearchX />}
+        sticker="404!"
+        stickerTone="yellow"
+        title="Thought not found"
+        description="This thought doesn't exist, or its author deleted it."
+        showSupport={false}
+        actions={
+          <ComicButton size="sm" href="/book-club" icon={<ArrowLeft className="h-5 w-5" />}>
+            Book club
+          </ComicButton>
+        }
+      />
+    );
+  }
+
   return (
-    <div>
-      <div className="py-8 bg-zinc-900"></div>
+    <div className="min-h-screen bg-[#101014]">
+      <HalftoneSection variant="ink" width="4xl" className="pb-16 pt-16 md:pt-10">
+        <BackToBookClub />
 
-      {/* the post itself */}
-      <article className="relative bg-zinc-900 border-b border-zinc-800 px-4 py-3">
-        <div className="flex space-x-3">
-          {/* Avatar Column */}
-          <div className="flex-shrink-0">
-            <Avatar
-              url={thought?.user?.photo || "/placeholder-avatar.png"}
-              username={thought?.user?.username as string}
-            />
-          </div>
-
-          {/* Main Content Column */}
-          <div className="flex-1 min-w-0">
-            {/* Header */}
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center space-x-2">
-                <h3 className="text-white font-bold text-sm hover:underline">
-                  {thought?.user?.fullname}
-                </h3>
-                <span className="text-zinc-500 text-sm">
-                  @{thought?.user?.username}
-                </span>
-                <span className="text-zinc-500 text-sm">·</span>
-                <span className="text-zinc-500 text-sm hover:underline">
-                  {getTimeAgo(thought?.createdAt as string)}
-                </span>
+        <article className="border-4 border-zinc-100 bg-zinc-900 p-5 shadow-[8px_8px_0_0_#ea580c] sm:p-7">
+          <div className="mb-5 flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <Avatar
+                url={thought.user?.photo || "/placeholder-avatar.png"}
+                username={thought.user?.username as string}
+                className="h-12 w-12"
+              />
+              <div className="min-w-0">
+                <UserInfo
+                  fullname={thought.user.fullname}
+                  username={thought.user.username}
+                  points={thought.user.points}
+                  activeBadge={resolveActiveBadge(thought.user.points, thought.user.badges ?? [])}
+                />
+                <p className="text-sm font-medium text-zinc-400">
+                  {getTimeAgo(thought.createdAt as unknown as string)}
+                </p>
               </div>
             </div>
 
-            {/* Content */}
-            <>
-              <div className="text-white text-sm leading-relaxed mb-2 prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none prose-zinc rich-text-editor whitespace-pre-wrap">
-                <p>{thought?.content}</p>
-              </div>
-              {/* Attachments */}
-              <AttachmentsDisplay attachments={thought?.attachments || []} />
-            </>
-
-            {/* Engagement Actions */}
-            <div className="flex items-center gap-6 max-w-md mt-3">
-              {/* Likes */}
-              <ComponentProtector>
-                {/* @ts-expect-error: this error here won't affect anything because the type requires title which is not used in the component */}
-                <PostLikeHandler post={thought} />
-              </ComponentProtector>
-
-              {/* Comments */}
-              <div className="flex items-center space-x-1 text-zinc-500">
-                <button className="p-2 rounded-full">
-                  <MessageCircle size={16} />
-                </button>
-                <span className="text-sm">{thought?._count?.comments}</span>
-              </div>
+            <div className="text-zinc-200">
+              <PostActions
+                isOwner={isOwner}
+                onEdit={() => {}}
+                postId={thought.id}
+                showEdit={false}
+                postOwnerId={thought.user.id}
+              />
             </div>
           </div>
-        </div>
 
-        <div className="absolute top-1 right-3">
-          <PostActions
-            isOwner={isOwner}
-            onEdit={() => {}}
-            postId={thought?.id as string}
-            showEdit={false}
-            postOwnerId={thought?.user.id as string}
-          />
-        </div>
-      </article>
+          {thought.hasSpoiler && (
+            <ComicBadge tone="red" className="mb-3 text-white">
+              Spoiler!
+            </ComicBadge>
+          )}
 
-      {/* Comments Section */}
-      <CommentsSection referenceId={thought?.id || ""} type="thought" />
+          <p dir="auto" className="whitespace-pre-wrap text-xl leading-relaxed text-zinc-100">
+            {thought.content}
+          </p>
+          <AttachmentsDisplay attachments={thought.attachments || []} />
+
+          <div className="-ml-2 mt-5 flex items-center gap-1 border-t-2 border-dashed border-zinc-700 pt-3 text-zinc-300">
+            <ComponentProtector>
+              {/* @ts-expect-error: PostLikeHandler's type wants a title, which it doesn't use */}
+              <PostLikeHandler post={thought} />
+            </ComponentProtector>
+            <span
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 text-sm font-bold opacity-70"
+              aria-label={`${thought._count?.comments ?? 0} comments`}
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {thought._count?.comments}
+            </span>
+          </div>
+        </article>
+
+        <div className="mt-16">
+          <CommentsSection referenceId={thought.id} type="thought" />
+        </div>
+      </HalftoneSection>
     </div>
   );
 }

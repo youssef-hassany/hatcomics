@@ -7,7 +7,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Modal } from "@/components/ui/modal";
+import ConfirmModal from "@/components/ui/ConfirmModal";
+import IconButton from "@/components/ui/IconButton";
 import { useDeletePost } from "@/hooks/posts/useDeletePost";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -54,23 +55,23 @@ const PostActions = ({
       <div className="flex items-center gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="p-2 hover:bg-zinc-800 rounded-lg transition-colors border border-zinc-600">
-              <MoreHorizontal className="w-3 h-3 text-zinc-400" />
-            </button>
+            <IconButton label="Post actions">
+              <MoreHorizontal className="h-5 w-5" />
+            </IconButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {showEdit && (
               <DropdownMenuItem onClick={onEdit}>
-                <Edit className="w-4 h-4 mr-2" />
+                <Edit className="h-4 w-4" />
                 Edit
               </DropdownMenuItem>
             )}
             {isOwner && (
               <DropdownMenuItem
                 onClick={() => setShowDeleteModal(true)}
-                className="text-red-400 focus:text-red-300 focus:bg-red-900/20"
+                className="text-red-600"
               >
-                <Trash2 className="w-4 h-4 mr-2" />
+                <Trash2 className="h-4 w-4" />
                 Delete
               </DropdownMenuItem>
             )}
@@ -79,10 +80,10 @@ const PostActions = ({
               loggedInUser?.role === "admin") && (
               <DropdownMenuItem
                 onClick={() => setBanUserId(postOwnerId)}
-                className="text-red-400 hover:text-red-300 hover:bg-zinc-700 cursor-pointer"
+                className="cursor-pointer text-red-600"
               >
-                <CircleAlert className="w-4 h-4 mr-2" />
-                Ban User
+                <CircleAlert className="h-4 w-4" />
+                Ban user
               </DropdownMenuItem>
             )}
 
@@ -94,7 +95,7 @@ const PostActions = ({
                 }}
                 className="cursor-pointer"
               >
-                <CircleAlert className="w-4 h-4 mr-2" />
+                <CircleAlert className="h-4 w-4" />
                 Report
               </DropdownMenuItem>
             )}
@@ -102,30 +103,16 @@ const PostActions = ({
         </DropdownMenu>
       </div>
 
-      <Modal isOpen={showDeleteModal} onClose={() => setShowDeleteModal(false)}>
-        <div className="space-y-4 overflow-hidden">
-          <h3 className="text-lg font-semibold text-white">Delete Post</h3>
-          <p className="text-zinc-300">
-            Are you sure you want to delete this post? This action cannot be
-            undone.
-          </p>
-          <div className="flex gap-3 justify-end">
-            <button
-              onClick={() => setShowDeleteModal(false)}
-              className="px-4 py-2 text-sm font-medium text-zinc-300 hover:text-white transition-colors"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={handleDelete}
-              disabled={isDeleting}
-              className="px-4 py-2 text-sm font-medium bg-red-600 hover:bg-red-700 disabled:bg-red-800 text-white rounded-lg transition-colors"
-            >
-              {isDeleting ? "Deleting..." : "Delete"}
-            </button>
-          </div>
-        </div>
-      </Modal>
+      <ConfirmModal
+        isOpen={showDeleteModal}
+        onClose={() => setShowDeleteModal(false)}
+        onConfirm={handleDelete}
+        title="Delete post?"
+        description="This removes the post for good, and you'll lose 5 points."
+        confirmLabel="Delete post"
+        pendingLabel="Deleting…"
+        isPending={isDeleting}
+      />
     </ComponentProtector>
   );
 };

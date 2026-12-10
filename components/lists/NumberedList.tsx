@@ -1,4 +1,6 @@
 import React from "react";
+import { display } from "@/components/ui/comic";
+import { ListCover } from "./FlatList";
 
 interface ListItem {
   id: string;
@@ -9,114 +11,82 @@ interface ListItem {
   order: number | null;
 }
 
+/** Ranked list: a top-3 podium, then numbered rows. */
 const NumberedList = ({ items }: { items: ListItem[] }) => {
-  const sortedItems = [...items].sort(
-    (a, b) => (a.order || 0) - (b.order || 0)
-  );
+  const sortedItems = [...items].sort((a, b) => (a.order || 0) - (b.order || 0));
   const topThree = sortedItems.slice(0, 3);
   const remaining = sortedItems.slice(3);
 
+  const podium = [
+    { item: topThree[0], rank: 1 },
+    { item: topThree[1], rank: 2 },
+    { item: topThree[2], rank: 3 },
+  ].filter((p) => p.item);
+
   return (
-    <div className="space-y-8">
-      {/* Top 3 - Podium Style */}
-      <div className="flex items-end justify-center gap-2 sm:gap-6 mb-12 px-2">
-        {/* Second Place */}
-        {topThree[1] && (
-          <div className="flex flex-col items-center transform hover:scale-105 transition-all duration-300">
-            <div className="relative mb-4">
-              <img
-                src={topThree[1].image || ""}
-                alt={topThree[1].title}
-                className="w-20 sm:w-24 rounded-xl object-cover border-4 border-zinc-400 shadow-lg"
-              />
-              <div className="absolute -top-3 -right-3 bg-gradient-to-r from-zinc-500 to-zinc-600 text-white rounded-full w-10 h-10 flex items-center justify-center text-lg font-black shadow-lg border-2 border-white">
-                2
-              </div>
-            </div>
-            <div className="bg-gradient-to-br from-zinc-700 to-zinc-800 rounded-xl p-2 sm:p-4 text-center border-2 border-zinc-500 shadow-lg w-20 sm:w-32">
-              <h3 className="text-white font-bold text-xs sm:text-sm truncate">
-                {topThree[1].title}
-              </h3>
-            </div>
-          </div>
-        )}
-
-        {/* First Place */}
-        {topThree[0] && (
-          <div className="flex flex-col items-center transform hover:scale-110 transition-all duration-300">
-            <div className="relative mb-4">
-              <img
-                src={topThree[0].image || ""}
-                alt={topThree[0].title}
-                className="w-22 sm:w-32 rounded-xl object-cover border-4 border-orange-400 shadow-xl ring-2 ring-orange-300"
-              />
-              <div className="absolute -top-3 -right-3 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-full w-12 h-12 flex items-center justify-center text-xl font-black shadow-xl border-2 border-yellow-300">
-                1
-              </div>
-            </div>
-            <div className="bg-gradient-to-br from-orange-600 to-red-700 rounded-xl p-2 sm:p-4 text-center border-2 border-orange-400 shadow-xl w-28 sm:w-36">
-              <h3 className="text-yellow-100 font-bold text-sm sm:text-base truncate">
-                {topThree[0].title}
-              </h3>
-            </div>
-          </div>
-        )}
-
-        {/* Third Place */}
-        {topThree[2] && (
-          <div className="flex flex-col items-center transform hover:scale-105 transition-all duration-300">
-            <div className="relative mb-4">
-              <img
-                src={topThree[2].image || ""}
-                alt={topThree[2].title}
-                className="w-18 sm:w-20 rounded-xl object-cover border-4 border-amber-500 shadow-lg"
-              />
-              <div className="absolute -top-3 -right-3 bg-gradient-to-r from-amber-600 to-amber-700 text-white rounded-full w-9 h-9 flex items-center justify-center text-base font-black shadow-lg border-2 border-white">
-                3
-              </div>
-            </div>
-            <div className="bg-gradient-to-br from-amber-700 to-amber-800 rounded-xl p-2 sm:p-4 text-center border-2 border-amber-500 shadow-lg w-16 sm:w-28">
-              <h3 className="text-white font-bold text-xs truncate">
-                {topThree[2].title}
-              </h3>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Remaining Items */}
-      {remaining.length > 0 && (
-        <div className="space-y-4 max-w-3xl mx-auto">
-          {remaining.map((item) => (
-            <div
+    <div className="space-y-16">
+      {/* Top 3 */}
+      <ol className="grid grid-cols-1 gap-10 sm:grid-cols-3 sm:items-end sm:gap-6">
+        {podium.map(({ item, rank }) => {
+          const first = rank === 1;
+          return (
+            <li
               key={item.id}
-              className="bg-gradient-to-r from-zinc-800 to-zinc-700 rounded-xl p-4 border-2 border-zinc-600 shadow-lg hover:shadow-xl hover:border-orange-500 transition-all duration-300 transform hover:-translate-y-1"
+              className={`relative flex flex-col items-center border-[3px] p-5 text-center ${
+                first
+                  ? "border-black bg-orange-500 pb-7 pt-8 text-black shadow-[8px_8px_0_0_#fafafa]"
+                  : "border-zinc-100 bg-zinc-900 text-zinc-100 shadow-[6px_6px_0_0_#3f3f46]"
+              } ${rank === 1 ? "sm:order-2" : rank === 2 ? "sm:order-1" : "sm:order-3"}`}
             >
-              <div className="flex items-center gap-4">
-                <div className="relative flex-shrink-0">
-                  <img
-                    src={item.image || ""}
-                    alt={item.title}
-                    className="w-16 rounded-lg object-cover shadow-md"
-                  />
-                  <div className="absolute -top-2 -right-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-full w-7 h-7 flex items-center justify-center text-xs font-black shadow-lg border-2 border-white">
-                    {item.order}
-                  </div>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h3 className="text-white font-bold text-lg truncate">
-                    {item.title}
-                  </h3>
-                  {item.description && (
-                    <p className="text-zinc-400 text-sm truncate">
-                      {item.description}
-                    </p>
-                  )}
-                </div>
+              <span
+                className={`${display.className} absolute -left-3 -top-4 flex h-12 w-12 items-center justify-center border-[3px] border-black bg-yellow-300 text-2xl text-black`}
+              >
+                #{rank}
+              </span>
+              <ListCover
+                item={item}
+                className={`aspect-[2/3] border-[3px] border-black ${first ? "w-32 sm:w-36" : "w-24 sm:w-28"}`}
+              />
+              <h3
+                dir="auto"
+                className={`${display.className} mt-4 line-clamp-2 leading-tight tracking-wide ${
+                  first ? "text-3xl" : "text-2xl"
+                }`}
+              >
+                {item.title}
+              </h3>
+            </li>
+          );
+        })}
+      </ol>
+
+      {/* Everything else */}
+      {remaining.length > 0 && (
+        <ol className="mx-auto max-w-3xl space-y-4">
+          {remaining.map((item, i) => (
+            <li
+              key={item.id}
+              className="flex items-center gap-4 border-[3px] border-zinc-700 bg-zinc-900 p-3 shadow-[4px_4px_0_0_#3f3f46]"
+            >
+              <span
+                className={`${display.className} w-10 shrink-0 text-center text-3xl text-orange-500`}
+              >
+                {item.order ?? i + 4}
+              </span>
+              <ListCover item={item} className="h-20 w-14 shrink-0 border-2 border-black" />
+              <div className="min-w-0 flex-1">
+                <h3 dir="auto" className="truncate text-lg font-bold text-zinc-100">
+                  {item.title}
+                </h3>
+                {item.description && (
+                  <p dir="auto" className="truncate text-sm text-zinc-400">
+                    {item.description}
+                  </p>
+                )}
               </div>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       )}
     </div>
   );

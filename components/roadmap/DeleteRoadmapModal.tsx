@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal } from "../ui/modal";
+import ConfirmModal from "../ui/ConfirmModal";
 import { useDeleteRoadmap } from "@/hooks/roadmaps/useDeleteRoadmap";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
@@ -18,41 +18,25 @@ const DeleteRoadmapModal = ({ isOpen, onClose, roadmapId }: Props) => {
   const handleDelete = async () => {
     try {
       await deleteRoadmap(roadmapId);
-      toast.success("Roadmap Deleted Successfully");
+      toast.success("Roadmap deleted");
       router.replace("/roadmaps");
     } catch (error) {
       console.error(error);
-      toast.error("Error Deleting Roadmap");
+      toast.error("Couldn't delete the roadmap. Try again.");
     }
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <div className="space-y-4 overflow-hidden">
-        <h3 className="text-lg font-semibold text-white">Delete Roadmap</h3>
-        <p className="text-zinc-300">
-          Are you sure you want to delete this Roadmap? This action cannot be
-          undone.
-        </p>
-        <div className="flex gap-3 justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-zinc-300 hover:text-white transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            onClick={handleDelete}
-            disabled={isDeleting}
-            className="px-4 py-2 text-sm font-medium bg-red-600 hover:bg-red-700 disabled:bg-red-800 text-white rounded-lg transition-colors"
-          >
-            {isDeleting ? "Deleting..." : "Delete"}
-          </button>
-        </div>
-      </div>
-    </Modal>
+    <ConfirmModal
+      isOpen={isOpen}
+      onClose={onClose}
+      onConfirm={handleDelete}
+      title="Delete roadmap?"
+      description="This removes the roadmap for good, and you'll lose 10 points."
+      confirmLabel="Delete roadmap"
+      pendingLabel="Deleting…"
+      isPending={isDeleting}
+    />
   );
 };
 

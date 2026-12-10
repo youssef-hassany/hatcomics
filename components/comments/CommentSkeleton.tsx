@@ -1,35 +1,21 @@
 import React from "react";
+import { Skeleton } from "@/components/ui/comic";
 
+/** Loading placeholder shaped like a top-level Comment. */
 const CommentSkeleton = () => {
   return (
-    <div className="animate-pulse">
-      <div className="flex gap-4 p-6 bg-zinc-900 rounded-xl border border-zinc-800">
-        {/* Avatar skeleton */}
-        <div className="flex-shrink-0">
-          <div className="w-10 h-10 bg-zinc-800 rounded-full"></div>
+    <div className="flex gap-4 border-[3px] border-zinc-800 bg-zinc-900 p-4 sm:p-5">
+      <Skeleton className="h-10 w-10 shrink-0 rounded-full" />
+      <div className="flex-1 space-y-3">
+        <div className="flex items-center gap-2">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-3 w-16" />
         </div>
-
-        {/* Content skeleton */}
-        <div className="flex-1 space-y-3">
-          {/* User info skeleton */}
-          <div className="flex items-center gap-2">
-            <div className="h-4 bg-zinc-800 rounded w-24"></div>
-            <div className="h-3 bg-zinc-800 rounded w-16"></div>
-          </div>
-
-          {/* Comment text skeleton */}
-          <div className="space-y-2">
-            <div className="h-4 bg-zinc-800 rounded w-full"></div>
-            <div className="h-4 bg-zinc-800 rounded w-3/4"></div>
-            <div className="h-4 bg-zinc-800 rounded w-1/2"></div>
-          </div>
-
-          {/* Actions skeleton */}
-          <div className="flex items-center gap-4 pt-2">
-            <div className="h-4 bg-zinc-800 rounded w-12"></div>
-            <div className="h-4 bg-zinc-800 rounded w-16"></div>
-          </div>
+        <div className="space-y-2">
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-3/4" />
         </div>
+        <Skeleton className="h-4 w-24" />
       </div>
     </div>
   );

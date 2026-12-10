@@ -1,10 +1,17 @@
 "use client";
 
-import { Book, RefreshCw } from "lucide-react";
+import { Library, RefreshCw } from "lucide-react";
 import { useParams } from "next/navigation";
-import ComicCard from "@/components/comics/ComicCard";
+import ComicCard, { comicGrid } from "@/components/comics/ComicCard";
 import ComicCardSkeleton from "@/components/comics/ComicCardSekelton";
+import ReadlistHeader from "@/components/profile/ReadlistHeader";
 import { useGetReadlist } from "@/hooks/readlist/useGetReadList";
+import {
+  ComicButton,
+  EmptyState,
+  FormMessage,
+  HalftoneSection,
+} from "@/components/ui/comic";
 
 const ReadlistPage = () => {
   const params = useParams();
@@ -18,118 +25,51 @@ const ReadlistPage = () => {
     isRefetching,
   } = useGetReadlist(userId);
 
-  // Loading state
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-zinc-900">
-        {/* Header Section */}
-        <div className="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white py-12 px-4">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-3 mb-4">
-              <Book className="w-8 h-8 text-orange-400" />
-              <h1 className="text-4xl font-bold">ReadList</h1>
-            </div>
-            <p className="text-zinc-200 text-lg max-w-2xl mb-6">
-              Browse through all the comics that have been added to your
-              readlist.
-            </p>
-          </div>
-        </div>
+  return (
+    <div className="min-h-screen bg-[#101014]">
+      <ReadlistHeader count={isLoading || error ? undefined : comicsList?.length ?? 0} />
 
-        {/* Loading Content */}
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
-            {Array.from({ length: 8 }).map((_, index) => (
+      <HalftoneSection variant="ink" width="7xl" className="py-12">
+        {isLoading ? (
+          <div className={comicGrid}>
+            {Array.from({ length: 10 }).map((_, index) => (
               <ComicCardSkeleton key={index} />
             ))}
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Error state
-  if (error) {
-    return (
-      <div className="min-h-screen bg-zinc-900">
-        {/* Header Section */}
-        <div className="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white py-12 px-4">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-3 mb-4">
-              <Book className="w-8 h-8 text-orange-400" />
-              <h1 className="text-4xl font-bold">ReadList</h1>
-            </div>
-            <p className="text-zinc-200 text-lg max-w-2xl mb-6">
-              Browse through all the comics that have been added to your
-              readlist.
-            </p>
-          </div>
-        </div>
-
-        {/* Error Content */}
-        <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="bg-red-900/20 border border-red-500 text-red-200 px-4 py-3 rounded-lg mb-6">
-            <p className="mb-3">Error loading comics</p>
-            <button
+        ) : error ? (
+          <div className="flex flex-col items-start gap-5">
+            <FormMessage tone="error">
+              Couldn&apos;t load this readlist. Try again in a moment.
+            </FormMessage>
+            <ComicButton
+              size="sm"
               onClick={() => refetch()}
               disabled={isRefetching}
-              className="flex items-center gap-2 bg-red-600 hover:bg-red-700 disabled:bg-red-800 text-white px-4 py-2 rounded-md transition-colors duration-200"
+              shadow="light"
+              icon={<RefreshCw className={`h-5 w-5 ${isRefetching ? "animate-spin" : ""}`} />}
             >
-              <RefreshCw
-                className={`w-4 h-4 ${isRefetching ? "animate-spin" : ""}`}
-              />
-              {isRefetching ? "Retrying..." : "Try Again"}
-            </button>
+              {isRefetching ? "Retrying…" : "Try again"}
+            </ComicButton>
           </div>
-        </div>
-      </div>
-    );
-  }
-
-  // Success state
-  return (
-    <div className="min-h-screen bg-zinc-900">
-      {/* Header Section */}
-      <div className="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white py-12 px-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-3 mb-4">
-            <Book className="w-8 h-8 text-orange-400" />
-            <h1 className="text-4xl font-bold">ReadList</h1>
-          </div>
-          <p className="text-zinc-200 text-lg max-w-2xl mb-6">
-            Browse through all the comics that have been added to your readlist.
-          </p>
-        </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 py-8">
-        <div className="mb-8">
-          <p className="text-zinc-300">
-            Found{" "}
-            <span className="font-semibold text-orange-400">
-              {comicsList?.length || 0}
-            </span>{" "}
-            comics
-          </p>
-        </div>
-
-        {comicsList?.length === 0 ? (
-          <div className="text-center py-20">
-            <Book className="w-16 h-16 text-zinc-500 mx-auto mb-4" />
-            <p className="text-zinc-300 text-lg">No comics found</p>
-            <p className="text-zinc-400 text-sm mt-2">
-              Start by adding some comics to the collection
-            </p>
-          </div>
+        ) : comicsList?.length === 0 ? (
+          <EmptyState
+            icon={<Library />}
+            title="Nothing here yet"
+            description="Comics added to this readlist will show up here."
+            action={
+              <ComicButton size="sm" href="/comics">
+                Browse comics
+              </ComicButton>
+            }
+          />
         ) : (
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-6">
+          <div className={comicGrid}>
             {comicsList?.map((comic) => (
               <ComicCard comic={comic.comic} key={comic.id} />
             ))}
           </div>
         )}
-      </div>
+      </HalftoneSection>
     </div>
   );
 };

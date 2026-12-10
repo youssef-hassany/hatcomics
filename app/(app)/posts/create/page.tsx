@@ -7,7 +7,9 @@ import ThreadBuilder from "@/components/posts/ThreadBuilder";
 import { useCreatePost } from "@/hooks/posts/useCreatePost";
 import React, { useState } from "react";
 import { toast } from "sonner";
-import { FileText, MessageSquare } from "lucide-react";
+import { FileText, FolderOpen, MessageSquare } from "lucide-react";
+import PostFormLayout from "@/components/posts/PostFormLayout";
+import { ComicChip } from "@/components/ui/comic";
 
 type EditorMode = "blog" | "thread";
 
@@ -49,10 +51,10 @@ const CreatePostsPage = () => {
 
       setTitle("");
       setContent("");
-      toast.success("Post Published, You Got 5 points!");
+      toast.success("Post published. You earned 5 points!");
     } catch (error) {
       console.error("Error publishing post:", error);
-      toast.error("Error publishing post, Try Again");
+      toast.error("Couldn't publish your post. Try again.");
     }
   };
 
@@ -69,10 +71,10 @@ const CreatePostsPage = () => {
     try {
       await createPost(body);
 
-      toast.success("Content Saved As Draft Successfully");
+      toast.success("Draft saved");
     } catch (error) {
-      console.error("Error publishing post:", error);
-      toast.error("Error publishing post, Try Again");
+      console.error("Error saving draft:", error);
+      toast.error("Couldn't save your draft. Try again.");
     } finally {
       setIsDraft(false);
     }
@@ -110,128 +112,85 @@ const CreatePostsPage = () => {
     setContent(htmlContent);
   };
 
+  const cannotSave = isLoading || !title.trim() || !content.trim();
+
   return (
-    <div className="min-h-screen bg-zinc-900 px-4 py-8">
-      <div className="max-w-3xl mx-auto">
-        <div className="mb-8">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-3xl font-bold text-white mb-2">
-                Create Post
-              </h1>
-              <p className="text-zinc-400">Write and publish your thoughts</p>
-            </div>
-
-            <Button
-              variant="secondary"
-              onClick={() => setIsDraftModalOpen(true)}
+    <>
+      <PostFormLayout
+        heading="Write a post"
+        description="Share a review, a hot take or a reading guide. Publishing earns you 5 points."
+        headerAction={
+          <Button
+            type="button"
+            variant="outline"
+            shadow="orange"
+            onClick={() => setIsDraftModalOpen(true)}
+          >
+            <FolderOpen className="h-5 w-5" aria-hidden="true" />
+            Drafts
+          </Button>
+        }
+        title={title}
+        onTitleChange={setTitle}
+        contentLabel="Format"
+        contentControls={
+          <div className="flex gap-3" role="group" aria-label="Post format">
+            <ComicChip
+              active={editorMode === "blog"}
+              onClick={() => handleEditorModeChange("blog")}
             >
-              Drafts
-            </Button>
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              Blog
+            </ComicChip>
+            <ComicChip
+              active={editorMode === "thread"}
+              onClick={() => handleEditorModeChange("thread")}
+            >
+              <MessageSquare className="h-4 w-4" aria-hidden="true" />
+              Thread
+            </ComicChip>
           </div>
-        </div>
-
-        <div className="bg-zinc-800 rounded-lg p-3 md:p-6 space-y-6">
-          <div>
-            <label className="block text-sm font-medium text-zinc-300 mb-2">
-              Title
-            </label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Enter your post title"
-              className="w-full bg-zinc-700 border border-zinc-600 rounded-md px-3 py-2 text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500"
-              required
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-zinc-300 mb-2">
-              Content
-            </label>
-
-            {/* Editor Mode Toggle */}
-            <div className="flex justify-center">
-              <div className="w-full p-1 rounded-lg flex justify-evenly mb-2">
-                <Button
-                  type="button"
-                  variant={editorMode !== "blog" ? "secondary" : "primary"}
-                  onClick={() => handleEditorModeChange("blog")}
-                  className="flex items-center gap-2"
-                >
-                  <FileText size={16} />
-                  Blog
-                </Button>
-
-                <Button
-                  type="button"
-                  variant={editorMode !== "thread" ? "secondary" : "primary"}
-                  onClick={() => handleEditorModeChange("thread")}
-                  className="flex items-center gap-2"
-                >
-                  <MessageSquare size={16} />
-                  Thread
-                </Button>
-              </div>
-            </div>
-
-            {editorMode === "blog" ? (
-              <div className="bg-zinc-700 rounded-md border border-zinc-600">
-                <RichTextEditor
-                  onImageUpload={handleImageUpload}
-                  value={content}
-                  onChange={setContent}
-                  placeholder="Start writing your post..."
-                />
-              </div>
-            ) : (
-              <div className="bg-zinc-700 rounded-md border border-zinc-600 py-4 px-1">
-                <ThreadBuilder onContentChange={handleThreadContentChange} />
-              </div>
-            )}
-          </div>
-
-          {/* Content Preview (only show for thread mode) */}
-          {/* {editorMode === "thread" && content && (
-            <div className="space-y-2">
-              <label className="block text-sm font-medium text-zinc-300">
-                HTML Preview
-              </label>
-              <div className="bg-zinc-900 border border-zinc-600 rounded-md p-3">
-                <code className="text-xs text-zinc-300 break-all">
-                  {content || "<p>No content generated yet...</p>"}
-                </code>
-              </div>
-            </div>
-          )} */}
-
-          <div className="flex gap-3 pt-4">
+        }
+        actions={
+          <>
             <Button
               variant="secondary"
               type="button"
               onClick={handleSaveAsDraft}
-              disabled={isLoading || !title.trim() || !content.trim()}
+              disabled={cannotSave}
             >
-              {isLoading && isDraft === true ? "Saving..." : "Save Draft"}
+              {isLoading && isDraft === true ? "Saving…" : "Save draft"}
             </Button>
 
             <Button
+              type="button"
               onClick={handleSubmit}
-              disabled={isLoading || !title.trim() || !content.trim()}
+              disabled={cannotSave}
+              shadow="light"
             >
-              {isLoading && isDraft === false ? "Publishing..." : "Publish"}
+              {isLoading && isDraft === false ? "Publishing…" : "Publish"}
             </Button>
-          </div>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {editorMode === "blog" ? (
+          <RichTextEditor
+            onImageUpload={handleImageUpload}
+            value={content}
+            onChange={setContent}
+            placeholder="Start writing your post..."
+          />
+        ) : (
+          <ThreadBuilder onContentChange={handleThreadContentChange} />
+        )}
+      </PostFormLayout>
 
       <DraftsModal
         isOpen={isDraftModalOpen}
         onClose={() => setIsDraftModalOpen(false)}
         onSelectDraft={handleSelectDraft}
       />
-    </div>
+    </>
   );
 };
 

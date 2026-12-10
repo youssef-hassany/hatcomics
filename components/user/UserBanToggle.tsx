@@ -28,7 +28,11 @@ const UserBanToggle = ({ isBanned, userId }: Props) => {
   }
 
   return (
-    <Button onClick={handleClick}>
+    <Button
+      type="button"
+      variant={isBanned ? "primary" : "danger"}
+      onClick={handleClick}
+    >
       {isBanned ? "Unban Account" : "Ban Account"}
     </Button>
   );

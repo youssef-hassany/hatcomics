@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { X, ImagePlus, AlertTriangle } from "lucide-react";
+import { X, ImagePlus } from "lucide-react";
 import { toast } from "sonner";
 import { useCreateThought } from "@/hooks/book-club/useCreateThought";
 import { Button } from "../ui/button";
+import { Textarea } from "../ui/Textarea";
+import Toggle from "../ui/toggle";
+import { display } from "@/components/ui/comic";
 
 interface CreateThoughtFormProps {
   comicId: string;
@@ -43,18 +46,13 @@ const CreateThoughtForm: React.FC<CreateThoughtFormProps> = ({ comicId }) => {
         formData.append("images", file);
       });
 
-      console.log("Starting upload...");
-
       await createThought({
         comicId,
         formData,
         onUploadProgress: (progress) => {
-          console.log("Progress update received in form:", progress);
           setUploadProgress(progress);
         },
       });
-
-      console.log("Upload complete");
 
       // Reset form
       setContent("");
@@ -62,171 +60,141 @@ const CreateThoughtForm: React.FC<CreateThoughtFormProps> = ({ comicId }) => {
       setHasSpoiler(false);
       setUploadProgress(0);
 
-      toast.success("Thought added successfully");
+      toast.success("Thought posted");
     } catch (error) {
       console.error(error);
       setUploadProgress(0);
-      toast.error("Couldn't post, try again");
+      toast.error("Couldn't post your thought. Try again.");
     }
   };
 
   const canAddMoreImages = images.length < 4;
 
   return (
-    <div className="bg-zinc-800 rounded-xl border border-zinc-700 overflow-hidden">
-      <form onSubmit={handleSubmit} className="p-4">
-        {/* Content Textarea */}
-        <div className="mb-4">
-          <textarea
-            value={content}
-            onChange={(e) => {
-              setContent(e.target.value);
-            }}
-            placeholder="What's on your mind? Share your thoughts..."
-            className="w-full bg-zinc-900 border border-zinc-600 rounded-lg px-4 py-3 text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-none transition-all duration-200"
-            rows={4}
-            disabled={isPending}
-          />
-          <div className="flex justify-between items-center mt-2">
-            <span className="text-xs text-zinc-500">
-              {content.length} characters
-            </span>
-            {content.length > 1000 && (
-              <span className="text-xs text-orange-400">
-                Long posts are great for detailed discussions!
-              </span>
-            )}
-          </div>
-        </div>
+    <form
+      onSubmit={handleSubmit}
+      className="space-y-5 border-4 border-zinc-100 bg-zinc-900 p-4 shadow-[6px_6px_0_0_#ea580c] sm:p-5"
+    >
+      <h2 className={`${display.className} text-3xl tracking-wide text-yellow-300`}>
+        Share a thought
+      </h2>
 
-        {/* Image Upload Section */}
-        <div className="mb-4">
-          <div className="flex items-center gap-2 mb-3">
-            <ImagePlus className="w-4 h-4 text-zinc-400" />
-            <span className="text-sm text-zinc-300">
-              Images ({images.length}/4)
-            </span>
-          </div>
+      <Textarea
+        aria-label="Your thought"
+        value={content}
+        onChange={(e) => setContent(e.target.value)}
+        placeholder="What's on your mind? React to what you just read..."
+        minRows={4}
+        disabled={isPending}
+        helperText={
+          content.length > 1000
+            ? `${content.length} characters. Long posts are great for detailed discussions!`
+            : `${content.length} characters`
+        }
+      />
 
-          {/* Image Preview Grid */}
-          {images.length > 0 && (
-            <div className="grid grid-cols-2 gap-2 mb-3">
-              {images.map((image, index) => (
-                <div key={index} className="relative group">
-                  <img
-                    src={URL.createObjectURL(image)}
-                    alt={`Upload ${index + 1}`}
-                    className="w-full h-24 lg:h-48 object-cover rounded-lg border border-zinc-600"
-                    onClick={() => !isPending && removeImage(index)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => removeImage(index)}
-                    disabled={isPending}
-                    className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity disabled:opacity-50"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Add Images Button */}
-          {canAddMoreImages && (
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isPending}
-              className="flex items-center gap-2 px-3 py-2 bg-zinc-700 hover:bg-zinc-600 text-zinc-300 rounded-lg text-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ImagePlus className="w-4 h-4" />
-              Add Images
-            </button>
-          )}
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            multiple
-            accept="image/*"
-            onChange={handleImageUpload}
-            className="hidden"
-            disabled={isPending}
-          />
-        </div>
-
-        {/* Upload Progress Bar */}
-        {isPending && uploadProgress > 0 && (
-          <div className="mb-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-sm text-zinc-300">Uploading...</span>
-              <span className="text-sm text-orange-400 font-medium">
-                {uploadProgress}%
-              </span>
-            </div>
-            <div className="w-full bg-zinc-700 rounded-full h-2 overflow-hidden">
-              <div
-                className="bg-orange-500 h-full transition-all duration-300 ease-out"
-                style={{ width: `${uploadProgress}%` }}
-              />
-            </div>
+      {/* Images */}
+      <div>
+        {images.length > 0 && (
+          <div className="mb-4 grid grid-cols-2 gap-4">
+            {images.map((image, index) => (
+              <div key={index} className="relative">
+                <img
+                  src={URL.createObjectURL(image)}
+                  alt={`Upload ${index + 1}`}
+                  className="h-24 w-full border-[3px] border-black object-cover lg:h-48"
+                />
+                <button
+                  type="button"
+                  onClick={() => removeImage(index)}
+                  disabled={isPending}
+                  aria-label={`Remove image ${index + 1}`}
+                  className="absolute -right-3 -top-3 border-2 border-black bg-red-600 p-1 text-white shadow-[2px_2px_0_0_#000] focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 disabled:opacity-50"
+                >
+                  <X className="h-4 w-4" strokeWidth={3} />
+                </button>
+              </div>
+            ))}
           </div>
         )}
 
-        {/* Spoiler Toggle */}
-        <div className="mb-4">
-          <label className="flex items-center gap-3 cursor-pointer">
-            <div className="relative">
-              <input
-                type="checkbox"
-                checked={hasSpoiler}
-                onChange={(e) => setHasSpoiler(e.target.checked)}
-                className="sr-only"
-                disabled={isPending}
-              />
-              <div
-                className={`w-11 h-6 rounded-full transition-colors ${
-                  hasSpoiler ? "bg-orange-500" : "bg-zinc-600"
-                } ${isPending ? "opacity-50" : ""}`}
-              >
-                <div
-                  className={`w-5 h-5 bg-white rounded-full shadow-lg transform transition-transform ${
-                    hasSpoiler ? "translate-x-5" : "translate-x-0.5"
-                  } translate-y-0.5`}
-                />
-              </div>
-            </div>
-            <div className="flex items-center gap-2">
-              <AlertTriangle
-                className={`w-4 h-4 ${
-                  hasSpoiler ? "text-orange-400" : "text-zinc-400"
-                }`}
-              />
-              <span className="text-sm text-zinc-300">Contains spoilers</span>
-            </div>
-          </label>
+        <div className="flex flex-wrap items-center gap-4">
+          {canAddMoreImages && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isPending}
+              className="px-3 py-0.5 text-base"
+            >
+              <ImagePlus className="h-4 w-4" aria-hidden="true" />
+              Add images
+            </Button>
+          )}
+          <span className="text-sm font-medium text-zinc-400">
+            {images.length}/4 images
+          </span>
+        </div>
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          multiple
+          accept="image/*"
+          onChange={handleImageUpload}
+          className="hidden"
+          disabled={isPending}
+        />
+      </div>
+
+      {/* Upload progress */}
+      {isPending && uploadProgress > 0 && (
+        <div>
+          <div className="mb-2 flex items-center justify-between text-sm font-bold">
+            <span className="text-zinc-300">Uploading…</span>
+            <span className="text-yellow-300">{uploadProgress}%</span>
+          </div>
+          <div
+            className="h-4 w-full overflow-hidden border-2 border-black bg-zinc-800"
+            role="progressbar"
+            aria-label="Upload progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={uploadProgress}
+          >
+            <div
+              className="h-full bg-orange-500 transition-[width] duration-300 ease-out motion-reduce:transition-none"
+              style={{ width: `${uploadProgress}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Spoiler + submit */}
+      <div className="flex flex-col gap-4 border-t-2 border-dashed border-zinc-700 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <Toggle
+            checked={hasSpoiler}
+            onChange={setHasSpoiler}
+            label="Contains spoilers"
+            disabled={isPending}
+          />
           {hasSpoiler && (
-            <p className="text-xs text-zinc-500 mt-1 ml-14">
-              Your post will be marked with a spoiler warning
+            <p className="mt-1 text-sm text-zinc-400">
+              Readers will see a spoiler warning first.
             </p>
           )}
         </div>
-
-        {/* Action Buttons */}
-        <div className="flex justify-end gap-3 pt-4 border-t border-zinc-700">
-          <Button
-            type="submit"
-            disabled={!content.trim() || isPending}
-            variant={!content.trim() ? "secondary" : "primary"}
-            className="px-6 py-2 disabled:cursor-not-allowed font-medium rounded-lg text-sm"
-            isLoading={isPending}
-          >
-            {isPending ? "Posting..." : "Post"}
-          </Button>
-        </div>
-      </form>
-    </div>
+        <Button
+          type="submit"
+          disabled={!content.trim()}
+          isLoading={isPending}
+          shadow="light"
+        >
+          {isPending ? "Posting…" : "Post thought"}
+        </Button>
+      </div>
+    </form>
   );
 };
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Modal } from "@/components/ui/modal";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useDeleteReview } from "@/hooks/reviews/useDeleteReview";
 
 interface DeleteReviewModalProps {
@@ -30,30 +30,16 @@ const DeleteReviewModal = ({
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose}>
-      <div className="space-y-4 overflow-hidden">
-        <h3 className="text-lg font-semibold text-white">Delete Review</h3>
-        <p className="text-zinc-300">
-          Are you sure you want to delete this review? This action cannot be
-          undone and you will lose 2 points.
-        </p>
-        <div className="flex gap-3 justify-end">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 text-sm font-medium text-zinc-300 hover:text-white transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            onClick={handleDelete}
-            disabled={isDeleting}
-            className="px-4 py-2 text-sm font-medium bg-red-600 hover:bg-red-700 disabled:bg-red-800 text-white rounded-lg transition-colors"
-          >
-            {isDeleting ? "Deleting..." : "Delete"}
-          </button>
-        </div>
-      </div>
-    </Modal>
+    <ConfirmModal
+      isOpen={isOpen}
+      onClose={onClose}
+      onConfirm={handleDelete}
+      title="Delete review?"
+      description="This removes the review for good, and you'll lose 2 points."
+      confirmLabel="Delete review"
+      pendingLabel="Deleting…"
+      isPending={isDeleting}
+    />
   );
 };
 

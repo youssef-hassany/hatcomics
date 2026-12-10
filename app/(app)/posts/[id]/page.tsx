@@ -2,6 +2,9 @@ import PostContent from "@/components/posts/PostContent";
 import { prisma } from "@/lib/db";
 import { Metadata } from "next";
 import React from "react";
+import { ArrowLeft, SearchX } from "lucide-react";
+import StatusScreen from "@/components/ui/StatusScreen";
+import { ComicButton } from "@/components/ui/comic";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -112,16 +115,19 @@ const page = async ({ params }: Props) => {
 
   if (!post) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-zinc-800">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-zinc-100 mb-4">
-            Post Not Found
-          </h1>
-          <p className="text-zinc-400">
-            The post you are looking for does not exist.
-          </p>
-        </div>
-      </div>
+      <StatusScreen
+        icon={<SearchX />}
+        sticker="404!"
+        stickerTone="yellow"
+        title="Post not found"
+        description="This post doesn't exist, or its author deleted it."
+        showSupport={false}
+        actions={
+          <ComicButton size="sm" href="/posts" icon={<ArrowLeft className="h-5 w-5" />}>
+            All posts
+          </ComicButton>
+        }
+      />
     );
   }
 

@@ -3,6 +3,7 @@ import { Library } from "lucide-react";
 import ComponentProtector from "../common/ComponentProtector";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ComicButton } from "@/components/ui/comic";
 
 interface ReadlistToggleButtonProps {
   userId: string;
@@ -35,61 +36,34 @@ export const ReadlistToggleButton = ({
       });
 
       toast.success(
-        `Comic ${
-          !isComicInReadlist ? "Added To" : "Removed From"
-        } Your ReadList`,
+        !isComicInReadlist
+          ? "Added to your readlist"
+          : "Removed from your readlist",
       );
     } catch (error) {
       setIsComicInReadlist((prev) => !prev);
-      toast.error("Failed To Add Comic To Your ReadList, Try Again");
+      toast.error("Couldn't update your readlist. Try again.");
       console.error(error);
     }
   };
 
-  const sizeClasses = {
-    sm: "p-1.5 text-sm",
-    md: "p-2 text-base",
-    lg: "p-3 text-lg",
-  };
-
-  const iconSizes = {
-    sm: 16,
-    md: 20,
-    lg: 24,
-  };
-
   return (
     <ComponentProtector>
-      <button
+      <ComicButton
+        size={size}
+        variant={isComicInReadlist ? "ink" : "primary"}
+        shadow={isComicInReadlist ? "orange" : "light"}
         onClick={handleToggle}
         disabled={disabled}
-        className={`
-        inline-flex items-center justify-center gap-2 rounded-lg font-medium cursor-pointer
-        transition-all duration-200 ease-in-out
-        focus:outline-none focus:ring-2 focus:ring-orange-500/50 focus:ring-offset-2 focus:ring-offset-zinc-900
-        disabled:opacity-50 disabled:cursor-not-allowed
-        ${sizeClasses[size]}
-        ${
-          isComicInReadlist
-            ? "bg-orange-600 hover:bg-orange-500 text-white shadow-lg hover:shadow-orange-500/25"
-            : "bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-orange-400 border border-zinc-700 hover:border-orange-500/50"
-        }
-        ${className}
-      `}
-        title={isComicInReadlist ? "Remove from readlist" : "Add to readlist"}
+        aria-pressed={isComicInReadlist}
+        className={className}
       >
         <Library
-          size={iconSizes[size]}
-          className={`
-          transition-transform duration-200
-          ${isComicInReadlist ? "fill-current" : ""}
-        `}
+          className={`h-5 w-5 ${isComicInReadlist ? "fill-current" : ""}`}
+          aria-hidden="true"
         />
-
-        <p className="text-sm font-bold">
-          {isComicInReadlist ? "Remove From Readlist" : "Add To Readlist"}
-        </p>
-      </button>
+        {isComicInReadlist ? "Remove from readlist" : "Add to readlist"}
+      </ComicButton>
     </ComponentProtector>
   );
 };

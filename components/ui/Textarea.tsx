@@ -1,6 +1,7 @@
-import React, { forwardRef } from "react";
+import React, { forwardRef, useId } from "react";
 import { useTextDirection } from "@/hooks/common/useTextDirection";
 import { cn } from "@/lib/utils";
+import { ComicField, comicFieldClass } from "@/components/ui/comic";
 
 export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -28,11 +29,14 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
       maxRows,
       value = "",
       rows,
+      id,
       ...props
     },
     ref
   ) => {
     const { direction, textAlign } = useTextDirection(String(value));
+    const autoId = useId();
+    const fieldId = id ?? autoId;
 
     const currentLength = String(value).length;
 
@@ -49,29 +53,25 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     };
 
     return (
-      <div className="space-y-2">
-        {label && (
-          <label className="block text-sm font-medium text-zinc-300">
-            {label}
-            {props.required && <span className="text-red-400 ml-1">*</span>}
-          </label>
-        )}
-
+      <ComicField
+        id={fieldId}
+        label={label}
+        hint={helperText}
+        error={error}
+        required={props.required}
+      >
         <div className="relative">
           <textarea
+            id={fieldId}
+            aria-invalid={!!error}
+            aria-describedby={error || helperText ? `${fieldId}-msg` : undefined}
             className={cn(
-              "w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500",
-              "focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent",
-              "disabled:opacity-50 disabled:cursor-not-allowed",
-              "resize-vertical transition-all duration-200",
-              "min-h-[120px]",
-              error && "border-red-500 focus:ring-red-500",
+              comicFieldClass,
+              "min-h-[120px] resize-y disabled:cursor-not-allowed",
+              error && "border-red-600",
               className
             )}
-            style={{
-              direction,
-              textAlign,
-            }}
+            style={{ direction, textAlign }}
             ref={ref}
             disabled={isLoading || props.disabled}
             value={value}
@@ -81,38 +81,28 @@ const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           />
 
           {isLoading && (
-            <div className="absolute top-3 right-3">
-              <div className="w-4 h-4 border-2 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
+            <div className="absolute right-3 top-3" aria-hidden="true">
+              <div className="h-4 w-4 animate-spin rounded-full border-2 border-black border-t-transparent motion-reduce:animate-none" />
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between">
-          <div>
-            {error && <p className="text-sm text-red-400">{error}</p>}
-
-            {helperText && !error && (
-              <p className="text-sm text-zinc-500">{helperText}</p>
+        {(showCharCount || maxLength) && (
+          <p
+            className={cn(
+              "self-end text-sm font-semibold",
+              maxLength && currentLength > maxLength * 0.9
+                ? currentLength >= maxLength
+                  ? "text-red-500"
+                  : "text-yellow-300"
+                : "text-zinc-400"
             )}
-          </div>
-
-          {(showCharCount || maxLength) && (
-            <p
-              className={cn(
-                "text-xs",
-                maxLength && currentLength > maxLength * 0.9
-                  ? currentLength >= maxLength
-                    ? "text-red-400"
-                    : "text-yellow-400"
-                  : "text-zinc-500"
-              )}
-            >
-              {currentLength}
-              {maxLength && `/${maxLength}`} characters
-            </p>
-          )}
-        </div>
-      </div>
+          >
+            {currentLength}
+            {maxLength && `/${maxLength}`} characters
+          </p>
+        )}
+      </ComicField>
     );
   }
 );

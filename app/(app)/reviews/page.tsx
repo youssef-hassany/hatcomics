@@ -3,7 +3,8 @@
 import { BanUserModal } from "@/components/user/BanUserModal";
 import ComicReview from "@/components/reviews/ComicReview";
 import ComicReviewSkeleton from "@/components/reviews/ComicReviewSkeleton";
-import NoReviewsMsg from "@/components/reviews/NoReviewsMsg";
+import PageHeader from "@/components/ui/PageHeader";
+import { ComicButton, EmptyState, HalftoneSection } from "@/components/ui/comic";
 import { useGetAllReviews } from "@/hooks/reviews/useGetAllReview";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { Star } from "lucide-react";
@@ -54,33 +55,26 @@ const Page = () => {
   }, [handleObserver]);
 
   return (
-    <div className="min-h-screen bg-zinc-900 p-6 pt-0">
-      <div className="max-w-2xl mx-auto">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 text-white py-12 px-4">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center gap-3 mb-4">
-              <Star className="w-8 h-8 text-orange-400" />
-              <h1 className="text-4xl font-bold">Reviews</h1>
-            </div>
-            <p className="text-zinc-200 text-lg max-w-2xl mb-6">
-              Take a Look at Our Users Comic Reviews
-            </p>
-          </div>
-        </div>
+    <div className="min-h-screen bg-[#101014]">
+      <PageHeader
+        Icon={Star}
+        title="Reviews"
+        description="What the community thinks of the comics they've read, newest first."
+      />
 
+      <HalftoneSection variant="ink" width="4xl" className="py-12">
         {/* Initial loading skeleton */}
         {isLoading && (
-          <div className="space-y-6">
-            {[1, 2, 3, 4, 5].map((el) => (
+          <div className="space-y-8">
+            {[1, 2, 3].map((el) => (
               <ComicReviewSkeleton key={el} />
             ))}
           </div>
         )}
 
-        {/* Reviews List */}
+        {/* Reviews list */}
         {!isLoading && (
-          <div className="space-y-6">
+          <div className="space-y-8">
             {allReviews?.map((review) => (
               <ComicReview
                 review={review}
@@ -95,22 +89,33 @@ const Page = () => {
         {allReviews && hasNextPage && (
           <div ref={loadMoreRef} className="flex justify-center py-8">
             {isFetchingNextPage ? (
-              <div className="space-y-6 w-full">
-                {[1, 2, 3].map((skeleton) => (
+              <div className="w-full space-y-8">
+                {[1, 2].map((skeleton) => (
                   <ComicReviewSkeleton key={skeleton} />
                 ))}
               </div>
             ) : (
-              <div className="text-zinc-400 text-sm">
-                Scroll to load more...
-              </div>
+              <p className="text-base font-semibold text-zinc-400">
+                Scroll to load more…
+              </p>
             )}
           </div>
         )}
 
-        {/* Empty State */}
-        {!isLoading && allReviews.length === 0 && <NoReviewsMsg />}
-      </div>
+        {/* Empty state */}
+        {!isLoading && allReviews.length === 0 && (
+          <EmptyState
+            icon={<Star />}
+            title="No reviews yet"
+            description="Nobody has reviewed a comic yet. Open one you've read and be the first."
+            action={
+              <ComicButton size="sm" href="/comics">
+                Browse comics
+              </ComicButton>
+            }
+          />
+        )}
+      </HalftoneSection>
 
       <BanUserModal />
       <CreateReportModal />

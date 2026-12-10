@@ -4,6 +4,8 @@ import { ComicToReOrder } from "@/types/Roadmap";
 import { useReorderComics } from "@/hooks/roadmaps/useReorderComics";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
+import { FormActions } from "../ui/FormPageLayout";
+import { display } from "@/components/ui/comic";
 
 interface ComicsReorderComponentProps {
   comics: ComicToReOrder[];
@@ -154,20 +156,25 @@ const ComicsReorderComponent: React.FC<ComicsReorderComponentProps> = ({
         roadmapId,
         newOrder: { entryOrders: updatedOrder },
       });
-      toast.success("Comic re-ordered successfully");
+      toast.success("Order saved");
       onCancel();
     } catch (error) {
       console.error(error);
-      toast.error("Error re-ordering Comics, try again");
+      toast.error("Couldn't save the new order. Try again.");
     }
   };
 
   return (
-    <div className="space-y-4">
-      {/* Comics Grid with Drag & Drop */}
+    <div className="space-y-6">
+      <p className="flex items-center gap-2 text-base font-medium text-zinc-300">
+        <GripVertical className="h-5 w-5 text-yellow-300" aria-hidden="true" />
+        <span className="hidden sm:inline">Drag comics to put them in reading order.</span>
+        <span className="sm:hidden">Touch and drag comics to put them in reading order.</span>
+      </p>
+
       <div
         ref={containerRef}
-        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4"
+        className="grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 md:grid-cols-4"
       >
         {tempComics.map((comic, index) => (
           <div
@@ -180,78 +187,49 @@ const ComicsReorderComponent: React.FC<ComicsReorderComponentProps> = ({
             onTouchStart={(e) => handleTouchStart(e, comic, index)}
             onTouchMove={handleTouchMove}
             onTouchEnd={handleTouchEnd}
-            className={`
-              group relative bg-zinc-700 rounded-xl overflow-hidden border-2 transition-all duration-300
-              border-orange-500 cursor-move hover:scale-105 hover:shadow-lg hover:shadow-orange-500/25
-              touch-none select-none
-              ${draggedItem?.id === comic.id ? "opacity-50 scale-95 z-50" : ""}
-            `}
+            className={`relative cursor-move select-none touch-none ${
+              draggedItem?.id === comic.id ? "opacity-50" : ""
+            }`}
             style={{
-              // Add touch-action to prevent default touch behaviors
               touchAction: "none",
               userSelect: "none",
               WebkitUserSelect: "none",
               WebkitTouchCallout: "none",
             }}
           >
-            {/* Order Number */}
-            <div className="absolute top-2 left-2 z-10 bg-orange-600 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center">
+            <span
+              className={`${display.className} absolute -left-2 -top-3 z-10 flex h-8 w-8 items-center justify-center border-2 border-black bg-yellow-300 text-lg text-black`}
+            >
               {index + 1}
-            </div>
-
-            {/* Comic Image */}
-            <div className="aspect-[2/3] overflow-hidden">
+            </span>
+            <div className="relative border-4 border-dashed border-yellow-300">
               <img
                 src={comic.image}
-                alt={comic.title}
-                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110 pointer-events-none"
+                alt=""
+                className="pointer-events-none aspect-[2/3] w-full object-cover"
                 draggable={false}
               />
+              <div className="absolute inset-0 flex items-center justify-center bg-black/30">
+                <GripVertical className="h-8 w-8 text-yellow-300" aria-hidden="true" />
+              </div>
             </div>
-
-            {/* Drag Overlay */}
-            <div className="absolute inset-0 bg-orange-600/20 flex items-center justify-center">
-              <GripVertical className="w-8 h-8 text-orange-300" />
-            </div>
-
-            {/* Comic Title */}
-            <div className="p-3">
-              <h3 className="text-sm font-medium text-zinc-200 truncate">
-                {comic.title}
-              </h3>
-            </div>
+            <h3 dir="auto" className="mt-3 truncate text-base font-bold text-zinc-100">
+              {comic.title}
+            </h3>
           </div>
         ))}
       </div>
 
-      {/* Reorder Controls */}
-      <div className="flex flex-col md:flex-row items-center gap-3 p-4 bg-orange-900/30 border border-orange-600 rounded-xl">
-        <div className="text-orange-300 text-sm flex-1">
-          <span className="hidden sm:inline">
-            Drag and drop comics to reorder them
-          </span>
-          <span className="sm:hidden">
-            Touch and drag comics to reorder them
-          </span>
-        </div>
-        <Button
-          isLoading={isPending}
-          type="button"
-          onClick={handleSubmitReorder}
-          className="flex items-center gap-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors duration-200"
-        >
-          <Check className="w-4 h-4" />
-          Save Order
-        </Button>
-        <button
-          type="button"
-          onClick={handleCancelReorder}
-          className="flex items-center gap-2 px-4 py-2 bg-zinc-600 hover:bg-zinc-700 text-white rounded-lg transition-colors duration-200 cursor-pointer"
-        >
-          <X className="w-4 h-4" />
+      <FormActions>
+        <Button type="button" variant="secondary" onClick={handleCancelReorder} disabled={isPending}>
+          <X className="h-4 w-4" aria-hidden="true" />
           Cancel
-        </button>
-      </div>
+        </Button>
+        <Button isLoading={isPending} type="button" onClick={handleSubmitReorder} shadow="light">
+          {!isPending && <Check className="h-4 w-4" aria-hidden="true" />}
+          Save order
+        </Button>
+      </FormActions>
     </div>
   );
 };

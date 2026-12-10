@@ -4,18 +4,20 @@ import { useAddReadingLink } from "@/hooks/comics/useAddReadingLink";
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
+import { Input } from "../ui/Input";
+import { ComicSelect, display } from "@/components/ui/comic";
 
 const colorOptions = [
   { value: "orange", label: "Orange", bgColor: "bg-orange-500" },
-  { value: "yellow", label: "Yellow", bgColor: "bg-yellow-500" },
-  { value: "rose", label: "Rose", bgColor: "bg-rose-500" },
-  { value: "cyan", label: "Cyan", bgColor: "bg-cyan-500" },
-  { value: "blue", label: "Blue", bgColor: "bg-blue-500" },
+  { value: "yellow", label: "Yellow", bgColor: "bg-yellow-300" },
+  { value: "rose", label: "Rose", bgColor: "bg-rose-400" },
+  { value: "cyan", label: "Cyan", bgColor: "bg-cyan-300" },
+  { value: "blue", label: "Blue", bgColor: "bg-blue-400" },
   { value: "white", label: "White", bgColor: "bg-white" },
-  { value: "green", label: "Green", bgColor: "bg-green-500" },
-  { value: "purple", label: "Purple", bgColor: "bg-purple-500" },
+  { value: "green", label: "Green", bgColor: "bg-green-400" },
+  { value: "purple", label: "Purple", bgColor: "bg-purple-400" },
   { value: "red", label: "Red", bgColor: "bg-red-500" },
-  { value: "lime", label: "Lime", bgColor: "bg-lime-500" },
+  { value: "lime", label: "Lime", bgColor: "bg-lime-300" },
 ];
 
 const languageOptions = [
@@ -45,7 +47,7 @@ const AddReadingLinkForm = ({
     e.preventDefault();
 
     if (!formData.readingLink.trim() || !formData.translatorName.trim()) {
-      toast.error("Please fill in all required fields");
+      toast.error("Add the translator name and the link before saving.");
       return;
     }
 
@@ -57,10 +59,10 @@ const AddReadingLinkForm = ({
         language: formData.language,
         color: formData.color,
       });
-      toast.success("Reading Link added to the comic!");
+      toast.success("Reading link added");
       onSuccess();
     } catch (error) {
-      toast.error("Something went wrong, try again");
+      toast.error("Couldn't add the link. Try again.");
       console.error(error);
     }
   };
@@ -80,116 +82,77 @@ const AddReadingLinkForm = ({
   };
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="max-w-2xl mx-auto mt-10 p-6 bg-zinc-900 rounded-xl shadow-lg space-y-6 border border-zinc-800"
-    >
-      <h1 className="text-2xl font-bold text-zinc-100">Add Reading Link</h1>
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <Input
+        name="translatorName"
+        label="Translator name"
+        value={formData.translatorName}
+        onChange={handleInputChange}
+        placeholder="Who translated it?"
+        required
+      />
 
-      {/* Translator Name */}
-      <div className="space-y-2">
-        <label className="block font-medium text-zinc-200">
-          Translator Name <span className="text-red-500">*</span>
-        </label>
-        <input
-          name="translatorName"
-          value={formData.translatorName}
-          onChange={handleInputChange}
-          className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          placeholder="Enter translator name"
-          required
-        />
-      </div>
+      <Input
+        name="readingLink"
+        label="Reading link URL"
+        value={formData.readingLink}
+        onChange={handleInputChange}
+        placeholder="https://..."
+        type="url"
+        required
+      />
 
-      {/* Reading Link URL */}
-      <div className="space-y-2">
-        <label className="block font-medium text-zinc-200">
-          Reading Link URL <span className="text-red-500">*</span>
-        </label>
-        <input
-          name="readingLink"
-          value={formData.readingLink}
-          onChange={handleInputChange}
-          className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          placeholder="Enter reading link URL"
-          type="url"
-          required
-        />
-      </div>
+      <ComicSelect
+        name="language"
+        label="Language"
+        value={formData.language}
+        onChange={handleSelectChange}
+        required
+      >
+        {languageOptions.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </ComicSelect>
 
-      {/* Language Selection */}
-      <div className="space-y-2">
-        <label className="block font-medium text-zinc-200">
-          Language <span className="text-red-500">*</span>
-        </label>
-        <select
-          name="language"
-          value={formData.language}
-          onChange={handleSelectChange}
-          className="w-full px-3 py-2 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent"
-          required
-        >
-          {languageOptions.map((option) => (
-            <option
-              key={option.value}
-              value={option.value}
-              className="bg-zinc-800"
-            >
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {/* Color Selection */}
-      <div className="space-y-3">
-        <label className="block font-medium text-zinc-200">
-          Color Theme <span className="text-red-500">*</span>
-        </label>
+      {/* Colour of the link button on the comic page */}
+      <fieldset>
+        <legend className={`${display.className} mb-3 text-xl tracking-wide`}>
+          Button colour <span className="text-orange-500" aria-hidden="true">*</span>
+        </legend>
         <div className="grid grid-cols-5 gap-3">
-          {colorOptions.map((option) => (
-            <label
-              key={option.value}
-              className={`
-                relative cursor-pointer p-3 rounded-lg border-2 transition-all duration-200
-                ${
-                  formData.color === option.value
-                    ? "border-zinc-400 bg-zinc-700"
-                    : "border-zinc-700 hover:border-zinc-600 bg-zinc-800"
-                }
-              `}
-            >
-              <input
-                type="radio"
-                name="color"
-                value={option.value}
-                checked={formData.color === option.value}
-                onChange={handleInputChange}
-                className="sr-only"
-              />
-              <div className="flex flex-col items-center space-y-2">
-                <div
-                  className={`
-                    w-6 h-6 rounded-full border-2 
-                    ${option.bgColor} 
-                    ${
-                      option.value === "white"
-                        ? "border-zinc-600"
-                        : "border-zinc-800"
-                    }
-                  `}
+          {colorOptions.map((option) => {
+            const selected = formData.color === option.value;
+            return (
+              <label
+                key={option.value}
+                className={`flex cursor-pointer flex-col items-center gap-2 border-2 p-2 transition-colors motion-reduce:transition-none has-[:focus-visible]:outline has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-yellow-300 ${
+                  selected
+                    ? "border-black bg-yellow-300 text-black shadow-[3px_3px_0_0_#ea580c]"
+                    : "border-zinc-700 text-zinc-300 hover:border-zinc-100"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="color"
+                  value={option.value}
+                  checked={selected}
+                  onChange={handleInputChange}
+                  className="sr-only"
                 />
-                <span className="text-xs text-zinc-300 font-medium">
-                  {option.label}
-                </span>
-              </div>
-            </label>
-          ))}
+                <span
+                  className={`h-7 w-7 border-2 border-black ${option.bgColor}`}
+                  aria-hidden="true"
+                />
+                <span className="text-sm font-semibold">{option.label}</span>
+              </label>
+            );
+          })}
         </div>
-      </div>
+      </fieldset>
 
-      {/* Action Buttons */}
-      <div className="flex space-x-4 pt-4">
+      <div className="flex gap-4 pt-2">
         <Button
           type="button"
           onClick={onCancel}
@@ -206,7 +169,7 @@ const AddReadingLinkForm = ({
           isLoading={isPending}
           className="flex-1"
         >
-          Add Link
+          Add link
         </Button>
       </div>
     </form>

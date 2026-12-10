@@ -3,8 +3,7 @@
 import React from "react";
 import { useBanUser } from "@/hooks/user/useBanUser";
 import { useBanUserStore } from "@/store/userBanStore";
-import { Modal } from "../ui/modal";
-import { Button } from "../ui/button";
+import ConfirmModal from "../ui/ConfirmModal";
 import { toast } from "sonner";
 
 export const BanUserModal: React.FC = () => {
@@ -23,45 +22,23 @@ export const BanUserModal: React.FC = () => {
     try {
       await mutateAsync(banUserId);
       setBanUserId(null);
-      toast.success("User banned successfully");
+      toast.success("User banned");
     } catch (error) {
       console.error("Failed to ban user:", error);
-      toast.error("Failed to ban user");
+      toast.error("Couldn't ban this user. Try again.");
     }
   };
 
   return (
-    <Modal isOpen={!!banUserId} onClose={handleClose}>
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-2xl font-bold text-white mb-2">Ban User</h2>
-          <p className="text-zinc-400">
-            Are you sure you want to ban this user? This action will restrict
-            their access to the platform.
-          </p>
-        </div>
-
-        <div className="flex gap-3 justify-end">
-          <Button
-            variant="secondary"
-            onClick={handleClose}
-            disabled={isLoading}
-          >
-            Cancel
-          </Button>
-
-          <Button
-            isLoading={isLoading}
-            onClick={handleBanUser}
-            disabled={isLoading}
-            className={`inline-flex items-center justify-center px-4 py-2 rounded-xl text-white font-medium transition-all duration-200 focus:outline-none bg-red-600 hover:bg-red-700 ${
-              isLoading ? "opacity-60 cursor-not-allowed" : "cursor-pointer"
-            }`}
-          >
-            Ban User
-          </Button>
-        </div>
-      </div>
-    </Modal>
+    <ConfirmModal
+      isOpen={!!banUserId}
+      onClose={handleClose}
+      onConfirm={handleBanUser}
+      title="Ban this user?"
+      description="They won't be able to use HatComics until an admin removes the ban."
+      confirmLabel="Ban user"
+      pendingLabel="Banning…"
+      isPending={isLoading}
+    />
   );
 };

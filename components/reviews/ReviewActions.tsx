@@ -13,6 +13,7 @@ import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { useBanUserStore } from "@/store/userBanStore";
 import { useReportStore } from "@/store/reportStore";
 import ComponentProtector from "../common/ComponentProtector";
+import IconButton from "@/components/ui/IconButton";
 
 interface ReviewActionsProps {
   reviewId: string;
@@ -38,9 +39,9 @@ const ReviewActions = ({
       <div className="flex items-center gap-2">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="p-2 hover:bg-zinc-800 rounded-lg transition-colors border border-zinc-600">
-              <MoreHorizontal className="w-5 h-5 text-zinc-400" />
-            </button>
+            <IconButton label="Review actions" onClick={(e) => e.stopPropagation()}>
+              <MoreHorizontal className="h-5 w-5" />
+            </IconButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             {isOwner && (
@@ -49,9 +50,9 @@ const ReviewActions = ({
                   e.stopPropagation();
                   setShowDeleteModal(true);
                 }}
-                className="text-red-400 focus:text-red-300 focus:bg-red-900/20"
+                className="text-red-600"
               >
-                <Trash2 className="w-4 h-4 mr-2" />
+                <Trash2 className="h-4 w-4" />
                 Delete
               </DropdownMenuItem>
             )}
@@ -63,10 +64,10 @@ const ReviewActions = ({
                   e.stopPropagation();
                   setBanUserId(reviewOwnerId);
                 }}
-                className="text-red-400 hover:text-red-300 hover:bg-zinc-700 cursor-pointer"
+                className="cursor-pointer text-red-600"
               >
-                <CircleAlert className="w-4 h-4 mr-2" />
-                Ban User
+                <CircleAlert className="h-4 w-4" />
+                Ban user
               </DropdownMenuItem>
             )}
 
@@ -76,9 +77,9 @@ const ReviewActions = ({
                   e.stopPropagation();
                   setReferenceUrl(`/reviews/${reviewId}`);
                 }}
-                className="hover:bg-zinc-700 cursor-pointer"
+                className="cursor-pointer"
               >
-                <CircleAlert className="w-4 h-4 mr-2" />
+                <CircleAlert className="h-4 w-4" />
                 Report
               </DropdownMenuItem>
             )}

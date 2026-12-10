@@ -3,11 +3,17 @@ import ComponentProtector from "@/components/common/ComponentProtector";
 import LikeHandler from "@/components/common/LikeHandler";
 import ShareButton from "@/components/common/ShareButton";
 import ListItems from "@/components/lists/ListItems";
-import PageHeader from "@/components/ui/PageHeader";
+import StatusScreen from "@/components/ui/StatusScreen";
+import {
+  ComicBadge,
+  ComicButton,
+  HalftoneSection,
+  SectionHeading,
+} from "@/components/ui/comic";
 import { listService } from "@/services/list.service";
 import { userService } from "@/services/user.service";
 import { auth } from "@clerk/nextjs/server";
-import { List, Pencil } from "lucide-react";
+import { ArrowLeft, Pencil, SearchX } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
 import React from "react";
@@ -88,62 +94,105 @@ const ListPage = async ({ params }: Props) => {
 
   if (!list) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-zinc-800">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-zinc-100 mb-4">
-            List Not Found
-          </h1>
-          <p className="text-zinc-400">
-            The List you are looking for does not exist.
-          </p>
-        </div>
-      </div>
+      <StatusScreen
+        icon={<SearchX />}
+        sticker="404!"
+        stickerTone="yellow"
+        title="List not found"
+        description="This list doesn't exist, or its creator deleted it."
+        showSupport={false}
+        actions={
+          <ComicButton size="sm" href="/lists" icon={<ArrowLeft className="h-5 w-5" />}>
+            All lists
+          </ComicButton>
+        }
+      />
     );
   }
 
+  const isOwner = !!visitor && list.createdBy === visitor.id;
+
   return (
-    <div className="relative min-h-screen bg-zinc-900">
-      <PageHeader
-        Icon={List}
-        title={list.title}
-        description={`Created By: ${list.creator.fullname}`}
-      />
+    <div className="min-h-screen bg-[#101014]">
+      <HalftoneSection variant="ink" width="6xl" className="pb-12 pt-16 md:pt-10">
+        <Link
+          href="/lists"
+          className="mb-8 inline-flex items-center gap-1 text-base font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          All lists
+        </Link>
 
-      <ListItems items={list.entries} type={list.type} />
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-end">
+          {list.image && (
+            <img
+              src={list.image}
+              alt=""
+              className="w-32 shrink-0 -rotate-2 border-4 border-zinc-100 shadow-[6px_6px_0_0_#ea580c] sm:w-40"
+            />
+          )}
+          <div className="min-w-0 flex-1">
+            <div className="mb-3 flex flex-wrap gap-2">
+              <ComicBadge tone={list.type === "numbered" ? "orange" : "sky"}>
+                {list.type === "numbered" ? "Ranked list" : "List"}
+              </ComicBadge>
+              <ComicBadge tone="white">
+                {list.entries.length} item{list.entries.length === 1 ? "" : "s"}
+              </ComicBadge>
+            </div>
+            <SectionHeading as="h1" size="md" tilt>
+              <span dir="auto">{list.title}</span>
+            </SectionHeading>
+            <p className="mt-3 text-lg text-zinc-300">
+              by{" "}
+              <Link
+                href={`/profile/${list.creator.username}`}
+                className="font-bold text-orange-500 underline decoration-2 underline-offset-2 hover:text-yellow-300"
+              >
+                {list.creator.fullname}
+              </Link>
+            </p>
 
-      <div className="absolute top-3 right-3 flex flex-col items-end gap-4">
-        <ShareButton
-          contentPublisher={list.creator.fullname}
-          contentTitle={list.title}
-          contentType="list"
-        />
-
-        {visitor && list.createdBy === visitor?.id && (
-          <Link
-            href={`/lists/${list.id}/manage`}
-            className="group relative inline-flex items-center gap-2 px-4 py-2 bg-zinc-800/50 backdrop-blur-sm rounded-xl border border-zinc-700/50 hover:border-orange-500/50 transition-all duration-300 hover:bg-orange-500/10 cursor-pointer"
-            title="Share"
-          >
-            <Pencil className="w-4 h-4 text-zinc-400 group-hover:text-orange-400 transition-colors duration-300" />
-            <span className="text-sm text-zinc-300 group-hover:text-white transition-colors duration-300 hidden sm:inline">
-              Manage
-            </span>
-          </Link>
-        )}
-      </div>
-
-      <ComponentProtector>
-        <div className="absolute top-48 md:top-40 left-4">
-          <LikeHandler
-            contentId={list.id}
-            contentType="list"
-            isLikedByCurrentUser={list.isLikedByCurrentUser}
-            likesInitialCount={list._count.likes}
-          />
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-zinc-200">
+              <ComponentProtector>
+                <div className="-ml-2">
+                  <LikeHandler
+                    contentId={list.id}
+                    contentType="list"
+                    isLikedByCurrentUser={list.isLikedByCurrentUser}
+                    likesInitialCount={list._count.likes}
+                  />
+                </div>
+              </ComponentProtector>
+              <ShareButton
+                contentPublisher={list.creator.fullname}
+                contentTitle={list.title}
+                contentType="list"
+              />
+              {isOwner && (
+                <ComicButton
+                  href={`/lists/${list.id}/manage`}
+                  size="sm"
+                  variant="outline"
+                  shadow="orange"
+                  className="ml-2 px-3 py-0.5 text-base"
+                  icon={<Pencil className="h-4 w-4" />}
+                >
+                  Manage
+                </ComicButton>
+              )}
+            </div>
+          </div>
         </div>
-      </ComponentProtector>
+      </HalftoneSection>
 
-      {list && <CommentsSection referenceId={list.id} type="list" />}
+      <HalftoneSection variant="ink" width="6xl" className="py-14">
+        <ListItems items={list.entries} type={list.type} />
+      </HalftoneSection>
+
+      <HalftoneSection variant="ink" width="4xl" className="py-14">
+        <CommentsSection referenceId={list.id} type="list" />
+      </HalftoneSection>
     </div>
   );
 };

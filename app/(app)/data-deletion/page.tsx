@@ -1,242 +1,124 @@
 import React from "react";
-import { Trash2, Shield, Clock, CheckCircle } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle, Clock, Send, Shield, Trash2 } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import DataDeletionForm, { PRIVACY_EMAIL } from "@/components/common/DataDeletionForm";
+import { CaptionBox, ComicPanel, HalftoneSection, display } from "@/components/ui/comic";
+
+const steps = [
+  { Icon: Send, title: "Send the request", text: "Fill in the form below. It sends us an email from your account address." },
+  { Icon: Clock, title: "We process it", text: "We handle requests within 30 days and email you a confirmation." },
+  { Icon: CheckCircle, title: "Done", text: "Your data is permanently removed from our systems and backups." },
+];
+
+const deleted = [
+  {
+    title: "Account information",
+    items: [
+      "Profile information and preferences",
+      "Login credentials and session data",
+      "Account settings",
+      "Facebook authentication tokens",
+    ],
+  },
+  {
+    title: "Usage data",
+    items: [
+      "Reading history and bookmarks",
+      "Comments and reviews",
+      "Analytics and usage statistics",
+      "Device and browser information",
+    ],
+  },
+];
 
 const DataDeletionPage: React.FC = () => {
   return (
-    <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      {/* Header */}
-      <header className="border-b border-zinc-800 bg-zinc-900/50">
-        <div className="max-w-4xl mx-auto px-6 py-4">
-          <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center font-bold text-zinc-900">
-              H
-            </div>
-            <h1 className="text-xl font-semibold text-zinc-100">HatComics</h1>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-screen bg-[#101014]">
+      <PageHeader
+        Icon={Trash2}
+        title="Delete your data"
+        description="Ask us to permanently remove your HatComics account and everything tied to it."
+        width="4xl"
+      />
 
-      {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-6 py-12">
-        <div className="mb-8">
-          <div className="flex items-center space-x-3 mb-4">
-            <Trash2 className="w-8 h-8 text-orange-500" />
-            <h1 className="text-3xl font-bold text-zinc-100">
-              Data Deletion Request
-            </h1>
-          </div>
-          <p className="text-zinc-400 text-lg">
-            Manage your data and privacy with HatComics
-          </p>
-        </div>
-
-        {/* Process Steps */}
-        <div className="grid md:grid-cols-3 gap-6 mb-12">
-          <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
-            <div className="flex items-center space-x-3 mb-3">
-              <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center">
-                <span className="text-orange-500 font-semibold text-sm">1</span>
-              </div>
-              <h3 className="font-semibold text-zinc-100">Submit Request</h3>
-            </div>
-            <p className="text-zinc-400 text-sm">
-              Fill out the form below to request deletion of your data from our
-              systems.
-            </p>
-          </div>
-
-          <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
-            <div className="flex items-center space-x-3 mb-3">
-              <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center">
-                <Clock className="w-4 h-4 text-orange-500" />
-              </div>
-              <h3 className="font-semibold text-zinc-100">Processing</h3>
-            </div>
-            <p className="text-zinc-400 text-sm">
-              We&apos;ll process your request within 30 days and send you a
-              confirmation email.
-            </p>
-          </div>
-
-          <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-6">
-            <div className="flex items-center space-x-3 mb-3">
-              <div className="w-8 h-8 bg-orange-500/20 rounded-full flex items-center justify-center">
-                <CheckCircle className="w-4 h-4 text-orange-500" />
-              </div>
-              <h3 className="font-semibold text-zinc-100">Complete</h3>
-            </div>
-            <p className="text-zinc-400 text-sm">
-              Your data will be permanently deleted from all our systems and
-              backups.
-            </p>
-          </div>
-        </div>
-
-        {/* Data Deletion Form */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-8 mb-8">
-          <h2 className="text-xl font-semibold text-zinc-100 mb-6">
-            Request Data Deletion
-          </h2>
-
-          <form className="space-y-6">
-            <div className="grid md:grid-cols-2 gap-6">
-              <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-zinc-300 mb-2"
-                >
-                  Email Address *
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  required
-                  className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors"
-                  placeholder="your@email.com"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="facebook-id"
-                  className="block text-sm font-medium text-zinc-300 mb-2"
-                >
-                  Facebook User ID (Optional)
-                </label>
-                <input
-                  type="text"
-                  id="facebook-id"
-                  className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors"
-                  placeholder="Your Facebook User ID"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                htmlFor="reason"
-                className="block text-sm font-medium text-zinc-300 mb-2"
+      <HalftoneSection variant="ink" width="4xl" className="pb-14 pt-6">
+        <ol className="mb-14 grid gap-8 md:grid-cols-3">
+          {steps.map(({ Icon, title, text }, i) => (
+            <li key={title} className="relative border-[3px] border-zinc-700 p-5 pt-7">
+              <span
+                className={`${display.className} absolute -left-3 -top-4 flex h-10 w-10 items-center justify-center border-[3px] border-black bg-yellow-300 text-xl text-black`}
               >
-                Reason for Deletion (Optional)
-              </label>
-              <textarea
-                id="reason"
-                rows={4}
-                className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-colors resize-none"
-                placeholder="Please let us know why you'd like to delete your data..."
-              />
-            </div>
-
-            <button
-              type="submit"
-              className="w-full md:w-auto px-8 py-3 bg-orange-500 hover:bg-orange-600 text-zinc-900 font-semibold rounded-lg transition-colors focus:ring-2 focus:ring-orange-500 focus:ring-offset-2 focus:ring-offset-zinc-900 outline-none"
-            >
-              Submit Deletion Request
-            </button>
-          </form>
-        </div>
-
-        {/* Information Section */}
-        <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-8">
-          <div className="flex items-start space-x-3 mb-6">
-            <Shield className="w-6 h-6 text-orange-500 mt-1 flex-shrink-0" />
-            <div>
-              <h2 className="text-xl font-semibold text-zinc-100 mb-2">
-                What Data We Delete
-              </h2>
-              <p className="text-zinc-400 mb-4">
-                When you request data deletion, we will permanently remove the
-                following information from our systems:
-              </p>
-            </div>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div>
-              <h3 className="font-semibold text-zinc-200 mb-3">
-                Account Information
-              </h3>
-              <ul className="space-y-2 text-zinc-400 text-sm">
-                <li>• Profile information and preferences</li>
-                <li>• Login credentials and session data</li>
-                <li>• Account settings and configurations</li>
-                <li>• Facebook authentication tokens</li>
-              </ul>
-            </div>
-
-            <div>
-              <h3 className="font-semibold text-zinc-200 mb-3">Usage Data</h3>
-              <ul className="space-y-2 text-zinc-400 text-sm">
-                <li>• Reading history and bookmarks</li>
-                <li>• Comments and reviews</li>
-                <li>• Analytics and usage statistics</li>
-                <li>• Device and browser information</li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-8 p-4 bg-zinc-800 border border-zinc-700 rounded-lg">
-            <h3 className="font-semibold text-zinc-200 mb-2">
-              Important Notes
-            </h3>
-            <ul className="space-y-2 text-zinc-400 text-sm">
-              <li>• Data deletion is permanent and cannot be undone</li>
-              <li>• Processing may take up to 30 business days</li>
-              <li>
-                • Some data may be retained for legal or security purposes as
-                required by law
-              </li>
-              <li>
-                • You will receive an email confirmation when deletion is
-                complete
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        {/* Contact Information */}
-        <div className="mt-8 text-center">
-          <p className="text-zinc-400 mb-2">
-            Questions about data deletion or privacy?
-          </p>
-          <a
-            href="mailto:privacy@hat-comic.com"
-            className="text-orange-500 hover:text-orange-400 font-medium transition-colors"
-          >
-            Contact our Privacy Team
-          </a>
-        </div>
-      </main>
-
-      {/* Footer */}
-      <footer className="border-t border-zinc-800 bg-zinc-900/50 mt-16">
-        <div className="max-w-4xl mx-auto px-6 py-8">
-          <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <div className="flex items-center space-x-3">
-              <div className="w-6 h-6 bg-orange-500 rounded-md flex items-center justify-center font-bold text-zinc-900 text-sm">
-                H
-              </div>
-              <span className="text-zinc-400">
-                © 2024 HatComics. All rights reserved.
+                {i + 1}
               </span>
-            </div>
-            <div className="flex space-x-6 text-sm">
-              <a
-                href="/privacy"
-                className="text-zinc-400 hover:text-orange-500 transition-colors"
-              >
-                Privacy Policy
-              </a>
-              <a
-                href="/terms"
-                className="text-zinc-400 hover:text-orange-500 transition-colors"
-              >
-                Terms of Service
-              </a>
-            </div>
+              <h2 className="mb-2 flex items-center gap-2 text-lg font-bold text-zinc-100">
+                <Icon className="h-5 w-5 text-orange-500" aria-hidden="true" />
+                {title}
+              </h2>
+              <p className="text-base text-zinc-300">{text}</p>
+            </li>
+          ))}
+        </ol>
+
+        <ComicPanel fill="ink" shadow="orange" padding="lg" className="border-zinc-100">
+          <h2 className={`${display.className} mb-6 text-4xl tracking-wide text-zinc-100`}>
+            Request deletion
+          </h2>
+          <DataDeletionForm />
+        </ComicPanel>
+      </HalftoneSection>
+
+      <HalftoneSection variant="paper" width="4xl" className="py-14">
+        <div className="mx-auto max-w-3xl text-zinc-900">
+          <h2 className={`${display.className} mb-2 flex items-center gap-3 text-4xl tracking-wide`}>
+            <Shield className="h-8 w-8 text-orange-600" aria-hidden="true" />
+            What we delete
+          </h2>
+          <p className="mb-8 text-lg">
+            When you ask for deletion, we permanently remove:
+          </p>
+          <div className="mb-10 grid gap-8 md:grid-cols-2">
+            {deleted.map(({ title, items }) => (
+              <div key={title}>
+                <h3 className="mb-3 text-xl font-bold">{title}</h3>
+                <ul className="list-disc space-y-1 ps-6 text-lg">
+                  {items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
+
+          <CaptionBox tone="yellow" className="mb-10 w-full">
+            <strong className="mb-2 block">Before you ask</strong>
+            <ul className="list-disc space-y-1 ps-6 text-base font-medium normal-case">
+              <li>Deletion is permanent and can&apos;t be undone.</li>
+              <li>It can take up to 30 days.</li>
+              <li>Some data may be kept where the law requires it.</li>
+              <li>We&apos;ll email you when it&apos;s done.</li>
+            </ul>
+          </CaptionBox>
+
+          <p className="text-lg">
+            Questions? Email{" "}
+            <a
+              href={`mailto:${PRIVACY_EMAIL}`}
+              className="font-bold text-orange-700 underline decoration-2 underline-offset-2 hover:text-black"
+            >
+              {PRIVACY_EMAIL}
+            </a>{" "}
+            or read our{" "}
+            <Link
+              href="/about?view=privacy"
+              className="font-bold text-orange-700 underline decoration-2 underline-offset-2 hover:text-black"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </p>
         </div>
-      </footer>
+      </HalftoneSection>
     </div>
   );
 };

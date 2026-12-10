@@ -1,5 +1,8 @@
 import React, { useState } from "react";
-import { Edit3 } from "lucide-react";
+import { Map } from "lucide-react";
+import { Input } from "../ui/Input";
+import FormPageLayout, { FormActions } from "../ui/FormPageLayout";
+import { ComicBadge, ComicButton } from "@/components/ui/comic";
 import RichTextEditor from "../ui/RichTextEditor";
 import ComicsReorderComponent from "./ComicsReorderComponent";
 import { RoadmapEntry, RoadmapType } from "@/types/Roadmap";
@@ -61,11 +64,11 @@ const ManageRoadmapForm: React.FC<Props> = ({ roadmap }) => {
   const handlePost = async () => {
     try {
       await postRoadamap(roadmap.id);
-      toast.success("Roadmap Posted Successfully");
+      toast.success("Roadmap posted. You earned 10 points.");
       router.replace(`/roadmaps/${roadmap.id}`);
     } catch (error) {
       console.error(error);
-      toast.error("Error Posting Roadmap, Try Again");
+      toast.error("Couldn't post the roadmap. Try again.");
     }
   };
 
@@ -85,133 +88,107 @@ const ManageRoadmapForm: React.FC<Props> = ({ roadmap }) => {
         title: formFields.title,
         description: formFields.description,
       });
-      toast.success("Roadmap Updated Successfully");
+      toast.success("Roadmap saved");
     } catch (error) {
       console.error(error);
-      toast.error("Error Updating Roadmap, Try Again");
+      toast.error("Couldn't save the roadmap. Try again.");
     }
   };
 
   return (
-    <div className="min-h-screen bg-zinc-900 py-8 px-4">
-      <div className="max-w-4xl mx-auto">
-        <div className="bg-zinc-800 rounded-2xl shadow-2xl border border-zinc-700 overflow-hidden">
-          {/* Header */}
-          <header className="bg-gradient-to-r from-orange-600 to-orange-500 p-6">
-            <h1 className="text-3xl font-bold text-white flex items-center gap-3">
-              <Edit3 className="w-8 h-8" />
-              Manage Your Roadmap
-            </h1>
-            <p className="text-orange-100 mt-2">
-              Customize your comic reading journey
-            </p>
-          </header>
+    <FormPageLayout
+      Icon={Map}
+      title="Manage roadmap"
+      description="Edit the details, add and arrange comics, then post it."
+      headerAction={
+        roadmap.isPublic ? (
+          <ComicButton href={`/roadmaps/${roadmap.id}`} size="sm" variant="outline" shadow="orange">
+            View roadmap
+          </ComicButton>
+        ) : (
+          <ComicBadge tone="yellow">Draft</ComicBadge>
+        )
+      }
+    >
+      <form onSubmit={handleSubmit} className="space-y-10">
+        <Input
+          id="title"
+          name="title"
+          label="Title"
+          value={formFields.title}
+          onChange={handleInputChange}
+          placeholder="e.g., Starting with X-Men"
+          required
+          className="text-xl font-bold"
+        />
 
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="p-8 space-y-8">
-            {/* Title Field */}
-            <div className="space-y-3">
-              <label
-                htmlFor="title"
-                className="block text-lg font-semibold text-zinc-200"
+        <div>
+          <p className="mb-3 text-sm font-bold uppercase tracking-wider text-zinc-100">
+            Description
+          </p>
+          <RichTextEditor
+            value={formFields.description}
+            onChange={handleDescriptionChange}
+          />
+        </div>
+
+        <fieldset>
+          <legend className="sr-only">Comics</legend>
+          {isReordering ? (
+            <ComicsReorderComponent
+              comics={getOrdersFromEntries(roadmap.entries)}
+              onCancel={handleReorderCancel}
+              roadmapId={roadmap.id}
+            />
+          ) : (
+            <ComicsReorderGrid
+              comics={roadmap.entries}
+              onReorderClick={handleReorderClick}
+              roadmapId={roadmap.id}
+              onEditComic={setSelectedEntryForUpdate}
+              onDeleteComic={setSelectedEntryForDelete}
+            />
+          )}
+        </fieldset>
+
+        {!isReordering && (
+          <FormActions className="sm:justify-between">
+            <Button type="button" variant="danger" onClick={() => setIsDeleteOpen(true)}>
+              Delete roadmap
+            </Button>
+            <div className="flex flex-col-reverse gap-4 sm:flex-row">
+              <Button
+                disabled={isUpdating}
+                isLoading={isUpdating}
+                type="submit"
+                variant={roadmap.isPublic ? "primary" : "secondary"}
+                shadow={roadmap.isPublic ? "light" : undefined}
               >
-                Roadmap Name <span className="text-red-400">*</span>
-              </label>
-              <input
-                id="title"
-                name="title"
-                type="text"
-                value={formFields.title}
-                onChange={handleInputChange}
-                className="w-full px-4 py-3 border border-zinc-600 rounded-xl bg-zinc-700 text-white placeholder-zinc-400 focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all duration-200"
-                placeholder="Enter your roadmap title..."
-                required
-                aria-describedby="title-help"
-              />
-              <div id="title-help" className="sr-only">
-                Enter a descriptive name for your roadmap
-              </div>
-            </div>
-
-            {/* Description Field */}
-            <div className="space-y-3">
-              <label
-                htmlFor="description"
-                className="block text-lg font-semibold text-zinc-200"
-              >
-                Description
-              </label>
-              <div id="description">
-                <RichTextEditor
-                  value={formFields.description}
-                  onChange={handleDescriptionChange}
-                  aria-label="Roadmap description"
-                />
-              </div>
-            </div>
-
-            {/* Comics Section */}
-            <fieldset className="space-y-4">
-              <legend className="sr-only">Comics management</legend>
-
-              {isReordering ? (
-                <ComicsReorderComponent
-                  comics={getOrdersFromEntries(roadmap.entries)}
-                  onCancel={handleReorderCancel}
-                  roadmapId={roadmap.id}
-                />
-              ) : (
-                <ComicsReorderGrid
-                  comics={roadmap.entries}
-                  onReorderClick={handleReorderClick}
-                  roadmapId={roadmap.id}
-                  onEditComic={setSelectedEntryForUpdate}
-                  onDeleteComic={setSelectedEntryForDelete}
-                />
-              )}
-            </fieldset>
-
-            {/* Action Buttons */}
-            {!isReordering && (
-              <div className="flex items-center justify-between pt-6 border-t border-zinc-700">
+                Save changes
+              </Button>
+              {!roadmap.isPublic && (
                 <Button
                   type="button"
-                  onClick={() => setIsDeleteOpen(true)}
-                  className="px-6 py-3 bg-red-600 text-white rounded-lg hover:bg-red-500 transition-all duration-200 shadow-lg hover:shadow-xl"
+                  variant="outline"
+                  onClick={handlePost}
+                  disabled={roadmap.entries.length === 0}
+                  isLoading={isPosting}
+                  title={roadmap.entries.length === 0 ? "Add at least one comic first" : undefined}
                 >
-                  Delete Roadmap
+                  Post roadmap
                 </Button>
+              )}
+            </div>
+          </FormActions>
+        )}
+        {!isReordering && !roadmap.isPublic && roadmap.entries.length === 0 && (
+          <p className="-mt-6 text-right text-sm text-zinc-400">
+            Add at least one comic before posting.
+          </p>
+        )}
+      </form>
 
-                <div className="flex items-center justify-end gap-4">
-                  {!isReordering && !roadmap.isPublic && (
-                    <Button
-                      type="button"
-                      onClick={handlePost}
-                      disabled={roadmap.entries.length === 0}
-                      isLoading={isPosting}
-                      className="px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-500 text-white rounded-lg hover:from-orange-700 hover:to-orange-600 transition-all duration-200 shadow-lg hover:shadow-xl"
-                    >
-                      Post Roadmap
-                    </Button>
-                  )}
-
-                  <Button
-                    disabled={isUpdating}
-                    isLoading={isUpdating}
-                    type="submit"
-                    className="px-6 py-3 bg-gradient-to-r from-orange-600 to-orange-500 text-white rounded-lg hover:from-orange-700 hover:to-orange-600 transition-all duration-200 shadow-lg hover:shadow-xl"
-                  >
-                    Save Changes
-                  </Button>
-                </div>
-              </div>
-            )}
-          </form>
-        </div>
-      </div>
-
-      {/* modals */}
-      <Modal isOpen={!!selectedEntryForUpdate} onClose={closeUpdateModal}>
+      <Modal isOpen={!!selectedEntryForUpdate} onClose={closeUpdateModal} title="Edit comic">
         {selectedEntryForUpdate && (
           <UpdateComicToRoadmapForm
             entry={selectedEntryForUpdate}
@@ -232,7 +209,7 @@ const ManageRoadmapForm: React.FC<Props> = ({ roadmap }) => {
         roadmapId={roadmap.id}
         onClose={() => setSelectedEntryForDelete(null)}
       />
-    </div>
+    </FormPageLayout>
   );
 };
 

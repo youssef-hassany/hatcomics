@@ -11,234 +11,172 @@ import {
   termsOfService,
   yourRights,
 } from "@/constants/terms-policies";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { FileText } from "lucide-react";
+import PageHeader from "@/components/ui/PageHeader";
+import PageLoadingSpinner from "@/components/ui/PageLoadingSpinner";
+import { HalftoneSection, display } from "@/components/ui/comic";
 import { Suspense } from "react";
 
 function InfoPageContent() {
   const searchParams = useSearchParams();
-  const router = useRouter();
-  const currentView = searchParams.get("view") || "terms";
-
-  const handleViewChange = (view: string) => {
-    router.push(`/about?view=${view}`);
-  };
+  const currentView = searchParams.get("view") === "privacy" ? "privacy" : "terms";
 
   const renderPrivacyPolicy = () => (
-    <div className="space-y-8">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold text-white mb-4">Privacy Policy</h1>
-        <p className="text-zinc-300 text-lg">
-          Last updated: {new Date().toLocaleDateString()}
-        </p>
-      </div>
+    <>
+      <DocTitle title="Privacy Policy" date={`Last updated: ${new Date().toLocaleDateString()}`} />
 
-      {/* Privacy Policy Overview */}
-      <div className="bg-zinc-800 rounded-lg p-6 border border-zinc-700">
-        <h2 className="text-2xl font-semibold text-white mb-4">
-          Privacy Policy Overview
-        </h2>
-        <div className="space-y-3">
-          {privacyPolicy.map((policy, index) => (
-            <p key={index} className="text-zinc-300 leading-relaxed">
-              {policy}
-            </p>
-          ))}
-        </div>
-      </div>
+      <DocSection title="Privacy Policy Overview">
+        {privacyPolicy.map((policy, index) => (
+          <p key={index}>{policy}</p>
+        ))}
+      </DocSection>
 
-      {/* Information We Collect */}
-      <div className="bg-zinc-800 rounded-lg p-6 border border-zinc-700">
-        <h2 className="text-2xl font-semibold text-white mb-4">
-          {informationWeCollect.title}
-        </h2>
-        <div className="space-y-4">
-          {informationWeCollect.items.map((item, index) => (
-            <div key={index}>
-              <h3 className="text-xl font-medium text-orange-400 mb-2">
-                {item.subTitle}
-              </h3>
-              <ul className="list-disc list-inside space-y-1 ml-4">
-                {item.subItems.map((subItem, subIndex) => (
-                  <li key={subIndex} className="text-zinc-300">
-                    {subItem}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
+      <DocSection title={informationWeCollect.title}>
+        {informationWeCollect.items.map((item, index) => (
+          <div key={index}>
+            <h3>{item.subTitle}</h3>
+            <ul>
+              {item.subItems.map((subItem, subIndex) => (
+                <li key={subIndex}>{subItem}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </DocSection>
 
-      {/* How We Use Info */}
-      <div className="bg-zinc-800 rounded-lg p-6 border border-zinc-700">
-        <h2 className="text-2xl font-semibold text-white mb-4">
-          {howWeUseInfo.title}
-        </h2>
-        <ul className="list-disc list-inside space-y-2 ml-4">
+      <DocSection title={howWeUseInfo.title}>
+        <ul>
           {howWeUseInfo.items.map((item, index) => (
-            <li key={index} className="text-zinc-300">
-              {item}
-            </li>
+            <li key={index}>{item}</li>
           ))}
         </ul>
-      </div>
+      </DocSection>
 
-      {/* Sharing Info */}
-      <div className="bg-zinc-800 rounded-lg p-6 border border-zinc-700">
-        <h2 className="text-2xl font-semibold text-white mb-4">
-          {sharingInfo.title}
-        </h2>
-        <p className="text-zinc-300 mb-4">{sharingInfo.intro}</p>
-        <div className="space-y-3">
-          {sharingInfo.items.map((item, index) => (
-            <div key={index}>
-              <h3 className="text-lg font-medium text-orange-400">
-                {item.subTitle}
-              </h3>
-              <p className="text-zinc-300 ml-4">{item.description}</p>
-            </div>
-          ))}
-        </div>
-      </div>
+      <DocSection title={sharingInfo.title}>
+        <p>{sharingInfo.intro}</p>
+        {sharingInfo.items.map((item, index) => (
+          <div key={index}>
+            <h3>{item.subTitle}</h3>
+            <p>{item.description}</p>
+          </div>
+        ))}
+      </DocSection>
 
-      {/* Data Security */}
-      <div className="bg-zinc-800 rounded-lg p-6 border border-zinc-700">
-        <h2 className="text-2xl font-semibold text-white mb-4">
-          {dataSecurity.title}
-        </h2>
-        <ul className="list-disc list-inside space-y-2 ml-4">
+      <DocSection title={dataSecurity.title}>
+        <ul>
           {dataSecurity.items.map((item, index) => (
-            <li key={index} className="text-zinc-300">
-              {item}
-            </li>
+            <li key={index}>{item}</li>
           ))}
         </ul>
-      </div>
+      </DocSection>
 
-      {/* Your Rights */}
-      <div className="bg-zinc-800 rounded-lg p-6 border border-zinc-700">
-        <h2 className="text-2xl font-semibold text-white mb-4 capitalize">
-          {yourRights.title}
-        </h2>
-        <ul className="list-disc list-inside space-y-2 ml-4">
+      <DocSection title={yourRights.title}>
+        <ul>
           {yourRights.items.map((item, index) => (
-            <li key={index} className="text-zinc-300">
-              {item}
-            </li>
+            <li key={index}>{item}</li>
           ))}
         </ul>
-      </div>
+      </DocSection>
 
-      {/* Changes to Policy */}
-      <div className="bg-zinc-800 rounded-lg p-6 border border-zinc-700">
-        <h2 className="text-2xl font-semibold text-white mb-4">
-          {changesToPolicy.title}
-        </h2>
-        <p className="text-zinc-300">{changesToPolicy.description}</p>
-      </div>
+      <DocSection title={changesToPolicy.title}>
+        <p>{changesToPolicy.description}</p>
+      </DocSection>
 
-      {/* Contact Info */}
-      <div className="bg-zinc-800 rounded-lg p-6 border border-zinc-700">
-        <h2 className="text-2xl font-semibold text-white mb-4">
-          {contactInfo.title}
-        </h2>
-        <p className="text-zinc-300 mb-4">{contactInfo.description}</p>
-        <ul className="list-disc list-inside space-y-2 ml-4">
+      <DocSection title={contactInfo.title}>
+        <p>{contactInfo.description}</p>
+        <ul>
           {contactInfo.items.map((item, index) => (
-            <li key={index} className="text-zinc-300">
-              {item}
-            </li>
+            <li key={index}>{item}</li>
           ))}
         </ul>
-      </div>
-    </div>
+      </DocSection>
+    </>
   );
 
   const renderTermsOfService = () => (
-    <div className="space-y-8">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold text-white mb-4">
-          {termsOfService.title}
-        </h1>
-        <p className="text-zinc-300 text-lg">
-          Effective Date: {new Date().toLocaleDateString()}
-        </p>
-      </div>
-
+    <>
+      <DocTitle
+        title={termsOfService.title}
+        date={`Effective date: ${new Date().toLocaleDateString()}`}
+      />
       {termsOfService.sections.map((section, index) => (
-        <div
-          key={index}
-          className="bg-zinc-800 rounded-lg p-6 border border-zinc-700"
-        >
-          <h2 className="text-2xl font-semibold text-white mb-4 capitalize">
-            {section.title}
-          </h2>
-
-          {section.content && (
-            <p className="text-zinc-300 leading-relaxed">{section.content}</p>
-          )}
-
+        <DocSection key={index} title={section.title}>
+          {section.content && <p>{section.content}</p>}
           {section.items && (
-            <ul className="list-disc list-inside space-y-2 ml-4">
+            <ul>
               {section.items.map((item, itemIndex) => (
-                <li key={itemIndex} className="text-zinc-300">
-                  {item}
-                </li>
+                <li key={itemIndex}>{item}</li>
               ))}
             </ul>
           )}
-        </div>
+        </DocSection>
       ))}
-    </div>
+    </>
   );
 
-  return (
-    <div className="min-h-screen bg-zinc-900 py-8">
-      <div className="max-w-4xl mx-auto px-4">
-        {/* Navigation Buttons */}
-        <div className="flex justify-center mb-8 space-x-4">
-          <button
-            onClick={() => handleViewChange("terms")}
-            className={`px-6 py-3 rounded-lg font-medium transition-all duration-200 ${
-              currentView === "terms"
-                ? "bg-orange-500 text-white shadow-lg shadow-orange-500/25"
-                : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700 border border-zinc-700"
-            }`}
-          >
-            Terms of Service
-          </button>
-          <button
-            onClick={() => handleViewChange("privacy")}
-            className={`px-6 py-3 rounded-lg font-medium transition-all duration-200 ${
-              currentView === "privacy"
-                ? "bg-orange-500 text-white shadow-lg shadow-orange-500/25"
-                : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700 border border-zinc-700"
-            }`}
-          >
-            Privacy Policy
-          </button>
-        </div>
+  const tabs = [
+    { view: "terms", label: "Terms of Service" },
+    { view: "privacy", label: "Privacy Policy" },
+  ];
 
-        {/* Content */}
-        <div className="transition-all duration-300">
-          {currentView === "privacy"
-            ? renderPrivacyPolicy()
-            : renderTermsOfService()}
-        </div>
-      </div>
+  return (
+    <div className="min-h-screen bg-[#101014]">
+      <PageHeader
+        Icon={FileText}
+        title="The fine print"
+        description="How HatComics works, and what we do with your data."
+        width="4xl"
+        action={
+          <nav aria-label="Documents" className="flex flex-wrap gap-2">
+            {tabs.map(({ view, label }) => {
+              const active = currentView === view;
+              return (
+                <Link
+                  key={view}
+                  href={`/about?view=${view}`}
+                  aria-current={active ? "page" : undefined}
+                  className={`${display.className} border-2 px-3 py-0.5 text-lg tracking-wide transition-colors focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 motion-reduce:transition-none ${
+                    active
+                      ? "border-black bg-yellow-300 text-black shadow-[3px_3px_0_0_#ea580c]"
+                      : "border-zinc-600 text-zinc-200 hover:border-zinc-100 hover:text-white"
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+        }
+      />
+
+      <HalftoneSection variant="paper" width="4xl" className="py-14">
+        <article className="comic-prose comic-prose-paper mx-auto max-w-3xl text-lg text-zinc-900">
+          {currentView === "privacy" ? renderPrivacyPolicy() : renderTermsOfService()}
+        </article>
+      </HalftoneSection>
     </div>
   );
 }
 
+const DocTitle = ({ title, date }: { title: string; date: string }) => (
+  <header className="mb-10 border-b-4 border-black pb-6">
+    <h2 className={`${display.className} !mt-0 !text-5xl !font-normal tracking-wide`}>{title}</h2>
+    <p className="!mb-0 text-base font-semibold text-zinc-600">{date}</p>
+  </header>
+);
+
+const DocSection = ({ title, children }: { title: string; children: React.ReactNode }) => (
+  <section className="mb-10">
+    <h2 className="first-letter:uppercase">{title}</h2>
+    {children}
+  </section>
+);
+
 export default function InfoPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-zinc-900 flex items-center justify-center">
-          <div className="text-white text-xl">Loading...</div>
-        </div>
-      }
-    >
+    <Suspense fallback={<PageLoadingSpinner />}>
       <InfoPageContent />
     </Suspense>
   );

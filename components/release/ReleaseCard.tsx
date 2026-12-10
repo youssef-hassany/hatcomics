@@ -2,6 +2,7 @@ import React from "react";
 import { Star } from "lucide-react";
 import { releaseLabel } from "@/lib/release";
 import { Release } from "@/types/Release";
+import { cn, display } from "@/components/ui/comic";
 
 interface Props {
   release: Release;
@@ -24,56 +25,59 @@ const ReleaseCard = ({
       type="button"
       onClick={() => onSelect(release.id)}
       aria-pressed={isSelected}
-      className="group block w-full text-left cursor-pointer focus:outline-none"
+      className="group block w-full cursor-pointer text-left focus:outline-none"
     >
       <div
-        className={`aspect-[2/3] rounded-xl overflow-hidden bg-zinc-800 border-2 transition-colors group-focus-visible:border-orange-500 ${
+        className={cn(
+          "aspect-[2/3] overflow-hidden border-[3px] bg-zinc-900 transition-transform motion-reduce:transition-none",
+          "group-focus-visible:outline group-focus-visible:outline-4 group-focus-visible:outline-offset-4 group-focus-visible:outline-yellow-300",
           isSelected
-            ? "border-orange-500"
-            : "border-zinc-700 group-hover:border-orange-500"
-        }`}
+            ? "-translate-y-1 border-yellow-300 shadow-[5px_5px_0_0_#facc15]"
+            : "border-zinc-100 shadow-[4px_4px_0_0_#ea580c] group-hover:-translate-y-1 group-hover:-rotate-1"
+        )}
       >
         {image ? (
-          // eslint-disable-next-line @next/next/no-img-element
           <img
             src={image}
             alt={release.title}
             loading="lazy"
-            className="w-full h-full object-cover"
+            className="h-full w-full object-cover"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center p-2 text-center text-sm text-zinc-500">
+          <div
+            className={`${display.className} flex h-full w-full items-center justify-center p-2 text-center text-xl tracking-wide text-zinc-500`}
+          >
             {label}
           </div>
         )}
       </div>
 
-      <div className="mt-2 space-y-0.5">
+      <div className="mt-3">
         <p
-          className={`text-sm font-medium truncate transition-colors ${
-            isSelected
-              ? "text-orange-400"
-              : "text-zinc-100 group-hover:text-orange-400"
-          }`}
+          className={cn(
+            display.className,
+            "truncate text-xl leading-tight tracking-wide transition-colors motion-reduce:transition-none",
+            isSelected ? "text-yellow-300" : "text-zinc-100 group-hover:text-orange-500"
+          )}
         >
           {label}
         </p>
 
         {/* custom titles (e.g. "Batman #300") show under the label */}
         {release.title !== label && (
-          <p className="text-xs text-zinc-400 truncate">{release.title}</p>
+          <p dir="auto" className="truncate text-sm font-medium text-zinc-400">
+            {release.title}
+          </p>
         )}
 
         {release.averageRating ? (
-          <div className="flex items-center gap-1 text-xs text-zinc-400">
-            <Star className="w-3.5 h-3.5 text-orange-400 fill-current" />
-            <span className="text-zinc-200">
-              {release.averageRating.toFixed(1)}
-            </span>
-            <span>({release.totalReviews})</span>
-          </div>
+          <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-zinc-300">
+            <Star className="h-3.5 w-3.5 fill-yellow-400 stroke-black" strokeWidth={2.5} aria-hidden="true" />
+            {release.averageRating.toFixed(1)}
+            <span className="font-medium text-zinc-500">({release.totalReviews})</span>
+          </p>
         ) : (
-          <p className="text-xs text-zinc-500">Not rated yet</p>
+          <p className="mt-0.5 text-sm italic text-zinc-500">Not rated yet</p>
         )}
       </div>
     </button>

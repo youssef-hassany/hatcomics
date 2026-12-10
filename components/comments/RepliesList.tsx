@@ -47,10 +47,11 @@ const RepliesList = ({
 
       {remainingCount > 0 && (
         <button
+          type="button"
           onClick={handleShowMore}
-          className="flex items-center gap-2 text-zinc-400 hover:text-zinc-300 text-sm font-medium py-3 px-4 rounded-lg hover:bg-zinc-800/50 transition-colors w-full justify-center mt-4 ml-8"
+          className="ml-4 mt-2 flex items-center gap-2 px-2 py-1 text-base font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none sm:ml-8"
         >
-          <ChevronDown className="w-4 h-4" />
+          <ChevronDown className="h-4 w-4" aria-hidden="true" />
           Show more replies ({remainingCount})
         </button>
       )}

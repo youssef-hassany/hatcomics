@@ -1,5 +1,5 @@
 import React from "react";
-import { MessageCircle, Eye } from "lucide-react";
+import { MessageCircle } from "lucide-react";
 import { ThoughtPreview } from "@/types/Post";
 import Avatar from "../ui/avatar";
 import PostLikeHandler from "../posts/PostLikeHandler";
@@ -7,109 +7,82 @@ import AttachmentsDisplay from "../common/AttachmentsDisplay";
 import Link from "next/link";
 import { getTimeAgo } from "@/lib/date";
 import ComponentProtector from "../common/ComponentProtector";
+import { ComicBadge, display } from "@/components/ui/comic";
 
+/** One book-club thought in a comic's club feed. */
 const ThoughtCard: React.FC<{ thought: ThoughtPreview }> = ({ thought }) => {
-  const renderSpoilerContent = () => {
-    return (
-      <div className="relative min-h-[120px]">
-        {/* Blurred Content */}
-        <div className="filter blur-md select-none pointer-events-none">
-          <div className="text-white text-sm leading-relaxed mb-2">
-            <p>{thought.content}</p>
-          </div>
-          {/* Blurred Attachments */}
-          <AttachmentsDisplay attachments={thought.attachments} />
-        </div>
-
-        {/* Spoiler Overlay */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-zinc-900/40 backdrop-blur-sm rounded-lg min-h-[120px]">
-          <div className="text-center px-4 py-3 max-w-full">
-            <div className="flex items-center justify-center mb-2">
-              <div className="bg-orange-500/20 p-2 rounded-full">
-                <Eye size={20} className="text-orange-400" />
-              </div>
-            </div>
-            <h3 className="text-white font-semibold text-base mb-1">
-              Spoiler Content
-            </h3>
-            <p className="text-zinc-400 text-xs mb-3 leading-tight">
-              This post contains spoilers
-            </p>
-            <div className="bg-zinc-800/80 backdrop-blur-sm border border-zinc-700 rounded-md px-3 py-1.5 inline-block">
-              <p className="text-zinc-300 text-xs whitespace-nowrap">
-                Click to view
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  };
+  const href = `/book-club/${thought.id}`;
 
   return (
-    <Link
-      href={`/book-club/${thought.id}`}
-      className="bg-zinc-900 border-b border-zinc-800 hover:bg-zinc-900/80 transition-colors px-4 py-3 cursor-pointer"
-    >
-      <div className="flex space-x-3">
-        {/* Avatar Column */}
-        <div className="flex-shrink-0">
-          <Avatar
-            url={thought.user.photo || "/placeholder-avatar.png"}
-            username={thought.user.username}
-          />
-        </div>
+    <article className="border-[3px] border-zinc-700 bg-zinc-900 p-4 transition-colors hover:border-zinc-500 motion-reduce:transition-none sm:p-5">
+      <div className="flex gap-3 sm:gap-4">
+        <Avatar
+          url={thought.user.photo || "/placeholder-avatar.png"}
+          username={thought.user.username}
+          className="h-10 w-10"
+        />
 
-        {/* Main Content Column */}
-        <div className="flex-1 min-w-0">
+        <div className="min-w-0 flex-1">
           {/* Header */}
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center space-x-2">
-              <h3 className="text-white font-bold text-sm hover:underline">
-                {thought.user.fullname}
-              </h3>
-              <span className="text-zinc-500 text-sm">
-                @{thought.user.username}
-              </span>
-              <span className="text-zinc-500 text-sm">·</span>
-              <span className="text-zinc-500 text-sm hover:underline">
-                {getTimeAgo(thought?.createdAt)}
-              </span>
-            </div>
+          <div className="mb-2 flex flex-wrap items-baseline gap-x-2">
+            <span className="font-bold text-zinc-100">{thought.user.fullname}</span>
+            <span className="text-sm text-zinc-500">@{thought.user.username}</span>
+            <span className="text-sm text-zinc-500">· {getTimeAgo(thought?.createdAt)}</span>
           </div>
 
-          {/* Content */}
-          {thought.hasSpoiler ? (
-            renderSpoilerContent()
-          ) : (
-            <>
-              <div className="text-white text-sm leading-relaxed mb-2 prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none prose-zinc rich-text-editor whitespace-pre-wrap">
-                <p>{thought.content}</p>
+          {/* Content (links to the thought) */}
+          <Link
+            href={href}
+            className="block focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300"
+          >
+            {thought.hasSpoiler ? (
+              <div className="relative min-h-[120px] overflow-hidden">
+                <div className="pointer-events-none select-none blur-md" aria-hidden="true">
+                  <p className="text-lg leading-relaxed text-zinc-100">{thought.content}</p>
+                </div>
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 border-2 border-dashed border-yellow-300 bg-black/70 p-4 text-center">
+                  <ComicBadge tone="red" className="text-white">
+                    Spoiler!
+                  </ComicBadge>
+                  <p className="text-base font-semibold text-zinc-100">
+                    This thought gives away part of the story.
+                  </p>
+                  <span className={`${display.className} text-lg tracking-wide text-yellow-300`}>
+                    Tap to read it
+                  </span>
+                </div>
               </div>
-              {/* Attachments */}
-              <AttachmentsDisplay attachments={thought.attachments} />
-            </>
-          )}
+            ) : (
+              <p
+                dir="auto"
+                className="whitespace-pre-wrap text-lg leading-relaxed text-zinc-100"
+              >
+                {thought.content}
+              </p>
+            )}
+          </Link>
 
-          {/* Engagement Actions */}
-          <div className="flex items-center gap-6 max-w-md mt-3">
-            {/* Likes */}
+          {!thought.hasSpoiler && <AttachmentsDisplay attachments={thought.attachments} />}
+
+          {/* Engagement */}
+          <div className="-ml-2 mt-3 flex items-center gap-1 text-zinc-300">
             <ComponentProtector>
-              {/* @ts-expect-error: this error here won't affect anything because the type requires title which is not used in the component */}
+              {/* @ts-expect-error: PostLikeHandler's type wants a title, which it doesn't use */}
               <PostLikeHandler post={thought} />
             </ComponentProtector>
 
-            {/* Comments */}
-            <div className="flex items-center space-x-2 text-zinc-500 hover:text-blue-400 transition-colors group">
-              <button className="p-2 rounded-full group-hover:bg-blue-400/10 transition-colors">
-                <MessageCircle size={16} />
-              </button>
-              <span className="text-sm">{thought._count.comments}</span>
-            </div>
+            <Link
+              href={href}
+              className="inline-flex items-center gap-1.5 px-2 py-0.5 text-sm font-bold opacity-70 transition-colors hover:text-orange-500 hover:opacity-100 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
+              aria-label={`${thought._count.comments} comments`}
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {thought._count.comments}
+            </Link>
           </div>
         </div>
       </div>
-    </Link>
+    </article>
   );
 };
 

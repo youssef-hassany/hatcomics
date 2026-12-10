@@ -1,5 +1,6 @@
 import React from "react";
 import { Button } from "../ui/button";
+import { Check, X } from "lucide-react";
 import { useUnFollowUser } from "@/hooks/follow/useUnfollowUser";
 
 interface Props {
@@ -22,11 +23,17 @@ const UnFollowButton = ({ setIsFollowed, userId }: Props) => {
 
   return (
     <Button
-      className="flex items-center gap-1"
+      type="button"
       variant="secondary"
+      shadow="orange"
       onClick={handleUnFollow}
+      aria-label="Following. Unfollow"
+      className="group"
     >
-      Followed
+      <Check className="h-5 w-5 group-hover:hidden" aria-hidden="true" />
+      <X className="hidden h-5 w-5 group-hover:block" aria-hidden="true" />
+      <span className="group-hover:hidden">Following</span>
+      <span className="hidden group-hover:inline">Unfollow</span>
     </Button>
   );
 };

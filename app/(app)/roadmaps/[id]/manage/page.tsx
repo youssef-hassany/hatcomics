@@ -1,6 +1,7 @@
 "use client";
 
 import NotAuthorized from "@/components/common/NotAuthorized";
+import PageLoadingSpinner from "@/components/ui/PageLoadingSpinner";
 import ManageRoadmapForm from "@/components/roadmap/ManageRoadmapForm";
 import { useGetRoadmapDetails } from "@/hooks/roadmaps/useGetRoadmapDetails";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
@@ -14,6 +15,10 @@ const ManageRoadmapPage = () => {
   );
   const { data: loggedInUser, isLoading: userLoading } = useGetLoggedInUser();
 
+  if (roadmapLoading || userLoading) {
+    return <PageLoadingSpinner />;
+  }
+
   if (
     !userLoading &&
     !roadmapLoading &&
@@ -22,13 +27,7 @@ const ManageRoadmapPage = () => {
     return <NotAuthorized />;
   }
 
-  return (
-    <div>
-      {!roadmapLoading && roadmapData && (
-        <ManageRoadmapForm roadmap={roadmapData} />
-      )}
-    </div>
-  );
+  return roadmapData ? <ManageRoadmapForm roadmap={roadmapData} /> : null;
 };
 
 export default ManageRoadmapPage;

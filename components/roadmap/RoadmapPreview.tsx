@@ -1,105 +1,83 @@
 import Link from "next/link";
-import Image from "next/image";
-import { User, Calendar, MessageCircle, Heart, Map } from "lucide-react";
+import { MessageCircle, Heart, Map } from "lucide-react";
 import { RoadmapPreviewType } from "@/types/Roadmap";
 import { getTimeAgo } from "@/lib/date";
+import Avatar from "../ui/avatar";
+import { ComicBadge, display } from "@/components/ui/comic";
 
 interface RoadmapPreviewProps {
   roadmap: RoadmapPreviewType;
   isDraft?: boolean;
 }
 
-export function RoadmapPreviewCard({
-  roadmap,
-  isDraft = false,
-}: RoadmapPreviewProps) {
+/** Plain-text excerpt of the rich-text description. */
+const excerpt = (html: string) =>
+  html
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+
+export function RoadmapPreviewCard({ roadmap, isDraft = false }: RoadmapPreviewProps) {
+  const text = excerpt(roadmap.description || "");
+
   return (
     <Link
-      href={
-        isDraft ? `/roadmaps/${roadmap.id}/manage` : `/roadmaps/${roadmap.id}`
-      }
-      className="group block bg-zinc-900 rounded-xl overflow-hidden border border-zinc-800 hover:border-orange-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-orange-500/10 hover:-translate-y-1"
+      href={isDraft ? `/roadmaps/${roadmap.id}/manage` : `/roadmaps/${roadmap.id}`}
+      className="group flex h-full flex-col border-4 border-zinc-100 bg-zinc-900 shadow-[6px_6px_0_0_#ea580c] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
     >
-      {/* Cover Image */}
-      <div className="relative w-full h-48 bg-zinc-800 overflow-hidden">
+      {/* Banner */}
+      <div className="relative aspect-[21/9] overflow-hidden border-b-4 border-zinc-100 bg-zinc-800">
         {roadmap.image ? (
-          <img
-            src={roadmap.image}
-            alt={roadmap.title}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
+          <img src={roadmap.image} alt="" className="h-full w-full object-cover" />
         ) : (
-          <div className="w-full h-full bg-gradient-to-br from-zinc-800 to-zinc-900 flex items-center justify-center">
-            <Map className="w-16 h-16 text-zinc-600" />
+          <div className="flex h-full w-full items-center justify-center">
+            <Map className="h-14 w-14 text-zinc-600" aria-hidden="true" />
           </div>
         )}
-        {/* Gradient overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-zinc-900/20 to-transparent" />
+        {isDraft && (
+          <ComicBadge tone="yellow" className="absolute left-3 top-3">
+            Draft
+          </ComicBadge>
+        )}
       </div>
 
-      {/* Content */}
-      <div className="p-5">
-        {/* Title */}
-        <h3 className="text-xl font-semibold text-zinc-100 mb-2 line-clamp-2 group-hover:text-orange-400 transition-colors">
+      <div className="flex flex-1 flex-col p-5">
+        <h3
+          dir="auto"
+          className={`${display.className} mb-2 line-clamp-2 text-3xl leading-tight tracking-wide text-zinc-100 transition-colors group-hover:text-yellow-300 motion-reduce:transition-none`}
+        >
           {roadmap.title}
         </h3>
 
-        {/* Description */}
-        <div className="prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none prose-zinc rich-text-editor">
-          <p
-            className="text-zinc-400 text-sm mb-4 line-clamp-3 leading-relaxed"
-            dangerouslySetInnerHTML={{ __html: roadmap.description }}
-          />
-        </div>
+        {text && (
+          <p dir="auto" className="mb-4 line-clamp-3 text-base leading-relaxed text-zinc-300">
+            {text}
+          </p>
+        )}
 
-        {/* Stats */}
-        <div className="flex items-center gap-4 mb-4 text-xs text-zinc-500">
-          <div className="flex items-center gap-1">
-            <MessageCircle className="w-3 h-3" />
-            <span>{roadmap._count.comments}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Heart className="w-3 h-3" />
-            <span>{roadmap._count.likes}</span>
-          </div>
-        </div>
-
-        {/* Creator Info */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {/* Avatar */}
-            <div className="relative w-8 h-8 rounded-full overflow-hidden bg-zinc-800 border border-zinc-700">
-              {roadmap.creator.photo ? (
-                <Image
-                  src={roadmap.creator.photo}
-                  alt={roadmap.creator.fullname}
-                  fill
-                  className="object-cover"
-                  sizes="32px"
-                />
-              ) : (
-                <div className="w-full h-full bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center">
-                  <User className="w-4 h-4 text-white" />
-                </div>
-              )}
-            </div>
-
-            {/* Creator Details */}
-            <div>
-              <p className="text-sm font-medium text-zinc-300">
-                {roadmap.creator.fullname}
-              </p>
-              <p className="text-xs text-zinc-500">
-                @{roadmap.creator.username}
-              </p>
+        <div className="mt-auto flex items-center justify-between gap-3 border-t-2 border-dashed border-zinc-700 pt-3">
+          <div className="flex min-w-0 items-center gap-2">
+            <Avatar
+              url={roadmap.creator.photo || "/placeholder-avatar.png"}
+              username={roadmap.creator.username}
+              className="h-8 w-8"
+            />
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-zinc-100">{roadmap.creator.fullname}</p>
+              <p className="truncate text-xs text-zinc-400">{getTimeAgo(roadmap.createdAt)}</p>
             </div>
           </div>
-
-          {/* Date */}
-          <div className="flex items-center gap-1 text-xs text-zinc-500">
-            <Calendar className="w-3 h-3" />
-            <span>{getTimeAgo(roadmap.createdAt)}</span>
+          <div className="flex shrink-0 items-center gap-3 text-sm font-bold text-zinc-400">
+            <span className="inline-flex items-center gap-1" aria-label={`${roadmap._count.likes} likes`}>
+              <Heart className="h-4 w-4" aria-hidden="true" />
+              {roadmap._count.likes}
+            </span>
+            <span className="inline-flex items-center gap-1" aria-label={`${roadmap._count.comments} comments`}>
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              {roadmap._count.comments}
+            </span>
           </div>
         </div>
       </div>

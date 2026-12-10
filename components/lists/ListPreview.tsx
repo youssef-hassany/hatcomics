@@ -1,6 +1,7 @@
 import React from "react";
 import Avatar from "../ui/avatar";
 import Link from "next/link";
+import { display } from "@/components/ui/comic";
 
 interface Props {
   title: string;
@@ -13,38 +14,25 @@ interface Props {
   url: string;
 }
 
+/** A list on the /lists page: cover, title and creator. */
 const ListPreview = ({ image, title, user, url }: Props) => {
   return (
-    <Link href={url} className="group relative cursor-pointer">
-      {/* Card Container */}
-      <div className="relative aspect-[2/3] overflow-hidden rounded-xl bg-zinc-900 border border-zinc-800 shadow-lg group-hover:shadow-orange-500/20 transition-all duration-500 group-hover:border-orange-500/50 group-hover:-translate-y-2">
-        {/* Image */}
-        <img
-          src={image || "/hatcomics.png"}
-          alt={title}
-          className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-        />
-
-        {/* Hover Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent opacity-100 transition-all duration-500">
-          <div className="absolute bottom-0 left-0 right-0 p-4 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-500">
-            <h3 className="text-white font-bold text-sm md:text-base line-clamp-2 mb-2 drop-shadow-lg">
-              {title}
-            </h3>
-            <div className="flex items-center gap-2 text-orange-400 text-xs font-semibold">
-              <span className="w-1.5 h-1.5 bg-orange-400 rounded-full animate-pulse"></span>
-              <Avatar
-                url={user.photo}
-                username={user.username}
-                className="w-6 h-6"
-              />
-              <span>@{user.username}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Shimmer Effect on Hover */}
-        <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/10 to-transparent"></div>
+    <Link
+      href={url}
+      className="group block focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-yellow-300"
+    >
+      <div className="aspect-[2/3] overflow-hidden border-4 border-zinc-100 bg-zinc-800 shadow-[6px_6px_0_0_#ea580c] transition-transform group-hover:-rotate-1 group-hover:-translate-y-1 motion-reduce:transition-none">
+        <img src={image || "/hatcomics.png"} alt="" className="h-full w-full object-cover" />
+      </div>
+      <h3
+        dir="auto"
+        className={`${display.className} mt-4 line-clamp-2 text-2xl leading-tight tracking-wide text-zinc-100 transition-colors group-hover:text-yellow-300 motion-reduce:transition-none`}
+      >
+        {title}
+      </h3>
+      <div className="mt-1 flex items-center gap-2 text-sm font-medium text-zinc-400">
+        <Avatar url={user.photo} username={user.username} className="h-6 w-6" />
+        <span className="truncate">@{user.username}</span>
       </div>
     </Link>
   );

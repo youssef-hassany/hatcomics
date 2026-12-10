@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { ChevronRight, MessageCircle } from "lucide-react";
 import Avatar from "../ui/avatar";
 import PostLikeHandler from "./PostLikeHandler";
@@ -7,69 +8,71 @@ import { PostPreview } from "@/types/Post";
 import ComponentProtector from "../common/ComponentProtector";
 import UserInfo from "../ui/user-info";
 import { resolveActiveBadge } from "@/lib/active-badge-resolver";
+import { ComicButton, ComicPanel, display } from "@/components/ui/comic";
 
 const PostCard: React.FC<{ post: PostPreview }> = ({ post }) => {
   return (
-    <div className="group relative bg-zinc-800/60 backdrop-blur-sm rounded-lg p-4 border border-zinc-700/50 hover:border-zinc-600 hover:bg-zinc-800/80 transition-all duration-300 h-full">
-      <div className="flex flex-col h-full">
-        {/* User Info */}
-        <div className="flex items-center mb-3">
-          <Avatar
-            url={post.user.photo || "/placeholder-avatar.png"}
-            username={post.user.username}
-            className="w-8 h-8"
-          />
-
-          <span className="ml-2">
-            <UserInfo
-              fullname={post.user.fullname}
-              points={post.user.points}
-              username={post.user.username}
-              activeBadge={resolveActiveBadge(
-                post.user.points,
-                post.user.badges,
-              )}
-            />
-          </span>
-        </div>
-
-        {/* Post Title */}
-        <a href={`/posts/${post.id}`} className="block mb-auto">
-          <h2 className="text-base sm:text-lg font-bold text-white leading-snug line-clamp-3 group-hover:text-orange-400 transition-colors">
-            {post.title}
-          </h2>
-        </a>
-
-        {/* Divider */}
-        <div className="h-px bg-zinc-700/50 my-3" />
-
-        {/* Engagement Stats */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <ComponentProtector>
-              <PostLikeHandler post={post} />
-            </ComponentProtector>
-
-            <div className="flex items-center space-x-1 text-zinc-400">
-              <MessageCircle size={16} />
-              <span className="text-xs font-medium">
-                {post._count.comments}
-              </span>
-            </div>
-
-            <BookmarkHandler post={post} />
-          </div>
-
-          <a
-            href={`/posts/${post.id}`}
-            className="bg-linear-to-r from-orange-500 to-orange-600 text-white px-3 py-1.5 rounded-md text-xs font-semibold transition-all duration-300 flex items-center gap-1 hover:shadow-lg hover:shadow-orange-500/20 active:scale-95"
-          >
-            Read
-            <ChevronRight className="w-3 h-3" />
-          </a>
-        </div>
+    <ComicPanel
+      as="article"
+      fill="ink"
+      shadow="orange"
+      padding="sm"
+      className="group flex h-full flex-col transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
+    >
+      {/* Author */}
+      <div className="mb-3 flex items-center gap-2">
+        <Avatar
+          url={post.user.photo || "/placeholder-avatar.png"}
+          username={post.user.username}
+          className="h-9 w-9"
+        />
+        <UserInfo
+          fullname={post.user.fullname}
+          points={post.user.points}
+          username={post.user.username}
+          activeBadge={resolveActiveBadge(post.user.points, post.user.badges)}
+        />
       </div>
-    </div>
+
+      {/* Title */}
+      <Link href={`/posts/${post.id}`} className="mb-auto block focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300">
+        <h2
+          dir="auto"
+          className={`${display.className} line-clamp-3 text-2xl leading-tight tracking-wide text-zinc-100 transition-colors group-hover:text-yellow-300 motion-reduce:transition-none`}
+        >
+          {post.title}
+        </h2>
+      </Link>
+
+      {/* Engagement */}
+      <div className="mt-4 flex items-center justify-between gap-3 border-t-2 border-zinc-700 pt-3">
+        <div className="flex items-center gap-1">
+          <ComponentProtector>
+            <PostLikeHandler post={post} />
+          </ComponentProtector>
+
+          <span
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 text-sm font-bold opacity-70"
+            aria-label={`${post._count.comments} comments`}
+          >
+            <MessageCircle className="h-4 w-4" aria-hidden="true" />
+            {post._count.comments}
+          </span>
+
+          <BookmarkHandler post={post} />
+        </div>
+
+        <ComicButton
+          href={`/posts/${post.id}`}
+          size="sm"
+          shadow="light"
+          className="px-3 py-0.5 text-base"
+          icon={<ChevronRight className="h-4 w-4" />}
+        >
+          Read
+        </ComicButton>
+      </div>
+    </ComicPanel>
   );
 };
 

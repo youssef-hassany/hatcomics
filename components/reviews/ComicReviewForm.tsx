@@ -1,12 +1,14 @@
 "use client";
 
 import { useCreateReview } from "@/hooks/reviews/useCreateReview";
-import { Star, AlertTriangle } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import ComponentProtector from "../common/ComponentProtector";
+import { Textarea } from "../ui/Textarea";
+import { StarRating, display } from "@/components/ui/comic";
 import { useGetComic } from "@/hooks/comics/useGetComic";
 
 interface ComicReviewFormProps {
@@ -21,7 +23,6 @@ const ComicReviewForm = ({
   initialReviewed = false,
 }: ComicReviewFormProps) => {
   const [rating, setRating] = useState<number>(0);
-  const [hoveredRating, setHoveredRating] = useState<number>(0);
   const [review, setReview] = useState<string>("");
   const [hasSpoilers, setHasSpoilers] = useState<boolean>(false);
   const [submitted, setSubmitted] = useState<boolean>(false);
@@ -54,112 +55,13 @@ const ComicReviewForm = ({
 
       setSubmitted(true);
       router.refresh(); // re-render server components (e.g. the release header average)
-      toast.success("Review Added, You got 2 points!");
+      toast.success("Review posted. You earned 2 points!");
     } catch (error) {
       console.error(error);
       toast.error(
-        error instanceof Error ? error.message : "Failed To Add Review",
+        error instanceof Error ? error.message : "Couldn't post your review. Try again.",
       );
     }
-  };
-
-  const handleStarClick = (starValue: number, isHalf: boolean = false) => {
-    const newRating = isHalf ? starValue - 0.5 : starValue;
-    setRating(newRating);
-  };
-
-  const handleStarHover = (starValue: number, isHalf: boolean = false) => {
-    const newRating = isHalf ? starValue - 0.5 : starValue;
-    setHoveredRating(newRating);
-  };
-
-  const handleStarLeave = () => {
-    setHoveredRating(0);
-  };
-
-  const renderStar = (starValue: number) => {
-    const currentRating = hoveredRating || rating;
-    const isFullStar = starValue <= currentRating;
-    const isHalfStar =
-      starValue - 0.5 <= currentRating && starValue > currentRating;
-    const isHovered = hoveredRating > 0;
-
-    return (
-      <div
-        key={starValue}
-        className={`relative inline-block cursor-pointer transition-all duration-200 ease-out ${
-          isHovered ? "scale-110" : "hover:scale-105"
-        }`}
-      >
-        {/* Background star (empty state) */}
-        <div className="relative">
-          <Star
-            className={`w-8 h-8 transition-all duration-200 ease-out ${
-              isFullStar || isHalfStar
-                ? "text-zinc-700"
-                : isHovered
-                  ? "text-zinc-500"
-                  : "text-zinc-600 hover:text-zinc-500"
-            }`}
-          />
-
-          {/* Full star fill with glow effect */}
-          {isFullStar && (
-            <Star
-              className={`absolute inset-0 w-8 h-8 text-orange-400 fill-current transition-all duration-200 ease-out ${
-                isHovered ? "drop-shadow-[0_0_8px_rgba(251,146,60,0.4)]" : ""
-              }`}
-            />
-          )}
-
-          {/* Half star fill with glow effect */}
-          {isHalfStar && !isFullStar && (
-            <div
-              className="absolute inset-0 overflow-hidden transition-all duration-200 ease-out"
-              style={{ width: "50%" }}
-            >
-              <Star
-                className={`w-8 h-8 text-orange-400 fill-current transition-all duration-200 ease-out ${
-                  isHovered ? "drop-shadow-[0_0_8px_rgba(251,146,60,0.4)]" : ""
-                }`}
-              />
-            </div>
-          )}
-
-          {/* Subtle pulse animation on hover */}
-          {isHovered && (isFullStar || isHalfStar) && (
-            <div className="absolute inset-0 animate-pulse">
-              <Star className="w-8 h-8 text-orange-300 fill-current opacity-30" />
-            </div>
-          )}
-
-          {/* Invisible click areas */}
-          <div className="absolute inset-0 flex">
-            {/* Half star click area */}
-            <button
-              type="button"
-              onClick={() => handleStarClick(starValue, true)}
-              onMouseEnter={() => handleStarHover(starValue, true)}
-              onMouseLeave={handleStarLeave}
-              className="w-1/2 h-full focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-opacity-60 focus:ring-offset-1 focus:ring-offset-zinc-900 rounded-l transition-all duration-150 cursor-pointer"
-              disabled={isLoading}
-              aria-label={`${starValue - 0.5} stars`}
-            />
-
-            {/* Full star click area */}
-            <button
-              type="button"
-              onClick={() => handleStarClick(starValue, false)}
-              onMouseEnter={() => handleStarHover(starValue, false)}
-              onMouseLeave={handleStarLeave}
-              className="w-1/2 h-full focus:outline-none focus:ring-2 focus:ring-orange-400 focus:ring-opacity-60 focus:ring-offset-1 focus:ring-offset-zinc-900 rounded-r transition-all duration-150 cursor-pointer"
-              disabled={isLoading}
-              aria-label={`${starValue} stars`}
-            />
-          </div>
-        </div>
-      </div>
-    );
   };
 
   const formatRating = (rating: number) => {
@@ -176,93 +78,87 @@ const ComicReviewForm = ({
 
   return (
     <ComponentProtector>
-      <div className="bg-zinc-900 shadow-xl border border-zinc-800 p-6 lg:p-8">
-        <h3 className="text-2xl font-bold text-zinc-100 mb-6">
-          {releaseId ? "Rate this release" : "Rate & Review"}
+      <div className="border-4 border-zinc-100 bg-zinc-900 p-5 shadow-[8px_8px_0_0_#ea580c] sm:p-7">
+        <h3 className={`${display.className} mb-6 text-3xl tracking-wide text-yellow-300`}>
+          {releaseId ? "Rate this release" : "Rate & review"}
         </h3>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Star Rating */}
-          <div>
-            <label className="block text-sm font-medium text-zinc-300 mb-3">
-              Your Rating *
-            </label>
-            <div className="flex items-center gap-1">
-              {[1, 2, 3, 4, 5].map((starValue) => renderStar(starValue))}
+          {/* Star rating */}
+          <fieldset>
+            <legend className="mb-2 text-sm font-bold uppercase tracking-wider text-zinc-100">
+              Your rating <span className="text-orange-500" aria-hidden="true">*</span>
+            </legend>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <StarRating
+                value={rating}
+                onChange={setRating}
+                allowHalf
+                disabled={isLoading}
+                size={34}
+              />
               {rating > 0 && (
-                <span className="ml-3 text-sm text-zinc-400">
-                  {formatRating(rating)} out of 5 stars
+                <span className={`${display.className} text-3xl leading-none tracking-wide text-yellow-300`}>
+                  {formatRating(rating)}
+                  <span className="text-xl text-zinc-400"> / 5</span>
                 </span>
               )}
             </div>
-            <div className="mt-2 text-xs text-zinc-500">
-              Click on the left half of a star for half ratings (0.5, 1.5, 2.5,
-              etc.)
-            </div>
-          </div>
+            <p className="mt-2 text-sm text-zinc-400">
+              Tap the left half of a star for a half rating, like 3.5.
+            </p>
+          </fieldset>
 
-          {/* Review Textarea */}
-          <div>
-            <label
-              htmlFor="review"
-              className="block text-sm font-medium text-zinc-300 mb-3"
-            >
-              Write a Review (Optional)
-            </label>
-            <textarea
-              id="review"
-              rows={6}
-              value={review}
-              onChange={(e) => setReview(e.target.value)}
-              placeholder={`Share your thoughts about this ${
-                releaseId ? "release" : "comic"
-              }...`}
-              className="w-full px-4 py-3 bg-zinc-800 border border-zinc-700 rounded-lg text-zinc-100 placeholder-zinc-500 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent resize-vertical min-h-[120px]"
-              disabled={isLoading}
-            />
-            <div className="mt-2 text-xs text-zinc-500">
-              {review.length}/500 characters
-            </div>
-          </div>
+          {/* Review text */}
+          <Textarea
+            id="review"
+            label="Your review (optional)"
+            rows={6}
+            minRows={5}
+            value={review}
+            onChange={(e) => setReview(e.target.value)}
+            placeholder={`What did you think of this ${releaseId ? "release" : "comic"}?`}
+            disabled={isLoading}
+            helperText={`${review.length}/500 characters`}
+          />
 
-          {/* Spoiler Checkbox - Only show if user has written something */}
+          {/* Spoiler flag, only once something is written */}
           {review.trim() && (
-            <div className="flex items-start gap-3 p-4 bg-zinc-800/50 rounded-lg border border-zinc-700">
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  id="spoilers"
-                  checked={hasSpoilers}
-                  onChange={(e) => setHasSpoilers(e.target.checked)}
-                  className="w-4 h-4 text-orange-600 bg-zinc-700 border-zinc-600 rounded focus:ring-orange-500 focus:ring-2"
-                  disabled={isLoading}
-                />
-              </div>
-              <div className="flex-1">
-                <label
-                  htmlFor="spoilers"
-                  className="flex items-center gap-2 text-sm font-medium text-zinc-300 cursor-pointer"
-                >
-                  <AlertTriangle className="w-4 h-4 text-yellow-500" />
+            <label
+              htmlFor="spoilers"
+              className="flex cursor-pointer items-start gap-3 border-[3px] border-zinc-700 bg-black/40 p-4"
+            >
+              <input
+                type="checkbox"
+                id="spoilers"
+                checked={hasSpoilers}
+                onChange={(e) => setHasSpoilers(e.target.checked)}
+                className="mt-1 h-5 w-5 shrink-0 accent-orange-600"
+                disabled={isLoading}
+              />
+              <span>
+                <span className="flex items-center gap-2 font-bold text-zinc-100">
+                  <AlertTriangle className="h-4 w-4 text-yellow-300" aria-hidden="true" />
                   This review contains spoilers
-                </label>
-                <p className="text-xs text-zinc-500 mt-1">
-                  Check this box if your review reveals plot details or
-                  surprises
-                </p>
-              </div>
-            </div>
+                </span>
+                <span className="mt-1 block text-sm text-zinc-400">
+                  Readers will have to tap to reveal it.
+                </span>
+              </span>
+            </label>
           )}
 
-          {/* Submit Button */}
-          <div className="flex items-center justify-between pt-4 border-t border-zinc-800">
-            <div className="text-xs text-zinc-500">* Rating is required</div>
+          <div className="flex flex-col-reverse items-start gap-4 border-t-2 border-dashed border-zinc-700 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-zinc-400">
+              {rating === 0 ? "Pick a star rating to post your review." : "You'll earn 2 points."}
+            </p>
             <Button
               type="submit"
-              disabled={rating === 0 || isLoading}
+              disabled={rating === 0}
               isLoading={isLoading}
+              shadow="light"
             >
-              Submit Review
+              Post review
             </Button>
           </div>
         </form>

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Modal } from "../ui/modal";
 import { Button } from "../ui/button";
+import { Input } from "../ui/Input";
 import { toast } from "sonner";
 import { useReportStore } from "@/store/reportStore";
 import { useCreateReport } from "@/hooks/reports/reports";
@@ -24,53 +25,43 @@ export const CreateReportModal: React.FC = () => {
     try {
       await mutateAsync({ referenceUrl, description });
       setReferenceUrl(null);
-      toast.success("Report sent successfully");
+      setDescription("");
+      toast.success("Report sent. Thanks for flagging it.");
     } catch (error) {
       console.error("Failed to send report:", error);
-      toast.error("Failed to send report");
+      toast.error("Couldn't send the report. Try again.");
     }
   };
 
   return (
-    <Modal isOpen={!!referenceUrl} onClose={handleClose}>
-      <div className="space-y-6">
-        <div>
-          <h2 className="text-2xl font-bold text-white mb-2">Report Content</h2>
-        </div>
-
-        <div className="space-y-2">
-          <label className="block font-medium">
-            Report Description (optional)
-          </label>
-          <input
-            name="name"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            className="w-full px-3 py-2 border rounded-lg"
-            required
-            disabled={isLoading}
-            placeholder="what issue do you have with this content?"
-          />
-        </div>
-
-        <div className="flex gap-3 justify-end">
-          <Button
-            variant="secondary"
-            onClick={handleClose}
-            disabled={isLoading}
-          >
+    <Modal isOpen={!!referenceUrl} onClose={handleClose} title="Report this">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleCreateReport();
+        }}
+        className="space-y-6"
+      >
+        <p className="text-base text-zinc-300">
+          Tell the moderators what&apos;s wrong. They&apos;ll take a look.
+        </p>
+        <Input
+          id="report-description"
+          label="What's the problem? (optional)"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          disabled={isLoading}
+          placeholder="e.g., spoilers without a warning, spam, abuse"
+        />
+        <div className="flex flex-col-reverse gap-4 sm:flex-row sm:justify-end">
+          <Button type="button" variant="secondary" onClick={handleClose} disabled={isLoading}>
             Cancel
           </Button>
-
-          <Button
-            isLoading={isLoading}
-            onClick={handleCreateReport}
-            disabled={isLoading}
-          >
-            Report
+          <Button type="submit" variant="danger" isLoading={isLoading}>
+            Send report
           </Button>
         </div>
-      </div>
+      </form>
     </Modal>
   );
 };

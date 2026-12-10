@@ -2,6 +2,9 @@ import { prisma } from "@/lib/db";
 import { Metadata } from "next";
 import React from "react";
 import RoadmapPageClient from "@/components/roadmap/RoadmapPageClient";
+import StatusScreen from "@/components/ui/StatusScreen";
+import { ComicButton } from "@/components/ui/comic";
+import { ArrowLeft, SearchX } from "lucide-react";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -96,16 +99,19 @@ const page = async ({ params }: Props) => {
 
   if (!roadmap) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-zinc-950">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-zinc-100 mb-4">
-            roadmap Not Found
-          </h1>
-          <p className="text-zinc-400">
-            The roadmap you are looking for does not exist.
-          </p>
-        </div>
-      </div>
+      <StatusScreen
+        icon={<SearchX />}
+        sticker="404!"
+        stickerTone="yellow"
+        title="Roadmap not found"
+        description="This roadmap doesn't exist, or its creator deleted it."
+        showSupport={false}
+        actions={
+          <ComicButton size="sm" href="/roadmaps" icon={<ArrowLeft className="h-5 w-5" />}>
+            All roadmaps
+          </ComicButton>
+        }
+      />
     );
   }
 

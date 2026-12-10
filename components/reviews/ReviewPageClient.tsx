@@ -5,14 +5,30 @@ import ComicReviewSkeleton from "@/components/reviews/ComicReviewSkeleton";
 import { useGetReview } from "@/hooks/reviews/useGetReview";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { Review } from "@/types/Review";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, SearchX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CommentsSection } from "../comments";
+import StatusScreen from "../ui/StatusScreen";
+import {
+  ComicButton,
+  HalftoneSection,
+  SectionHeading,
+} from "@/components/ui/comic";
 
 interface ReviewPageClientProps {
   initialReview?: Review;
 }
+
+export const BackToReviews = () => (
+  <Link
+    href="/reviews"
+    className="mb-8 inline-flex items-center gap-1 text-base font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
+  >
+    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+    All reviews
+  </Link>
+);
 
 const ReviewPageClient = ({ initialReview }: ReviewPageClientProps) => {
   const router = useRouter();
@@ -23,93 +39,56 @@ const ReviewPageClient = ({ initialReview }: ReviewPageClientProps) => {
 
   if (!initialReview) {
     return (
-      <div className="min-h-screen bg-zinc-900 p-6">
-        <div className="max-w-2xl mx-auto">
-          {/* Back Button */}
-          <div className="mb-8">
-            <Link
-              href="/reviews"
-              className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors duration-200"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Reviews
-            </Link>
-          </div>
-
-          {/* Error State */}
-          <div className="text-center py-12">
-            <div className="bg-zinc-800 rounded-xl border border-zinc-700 p-8">
-              <h2 className="text-xl font-semibold text-white mb-2">
-                Review Not Found
-              </h2>
-              <p className="text-zinc-400 mb-6">
-                The review you are looking for does not exist or has been
-                removed.
-              </p>
-              <Link
-                href="/reviews"
-                className="inline-flex items-center gap-2 px-4 py-2 bg-orange-600 hover:bg-orange-700 text-white rounded-lg transition-colors duration-200"
-              >
-                <ArrowLeft className="w-4 h-4" />
-                Back to Reviews
-              </Link>
-            </div>
-          </div>
-        </div>
-      </div>
+      <StatusScreen
+        icon={<SearchX />}
+        sticker="404!"
+        stickerTone="yellow"
+        title="Review not found"
+        description="This review doesn't exist, or its author removed it."
+        showSupport={false}
+        actions={
+          <ComicButton size="sm" href="/reviews" icon={<ArrowLeft className="h-5 w-5" />}>
+            All reviews
+          </ComicButton>
+        }
+      />
     );
   }
 
-  if (userLoading || reviewLoading) {
-    return (
-      <div className="min-h-screen bg-zinc-900 p-6">
-        <div className="max-w-2xl mx-auto">
-          <div className="mb-8">
-            <Link
-              href="/reviews"
-              className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors duration-200"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to Reviews
-            </Link>
-          </div>
-          <ComicReviewSkeleton />
-        </div>
-      </div>
-    );
-  }
+  const isLoading = userLoading || reviewLoading;
 
   return (
-    <div className="min-h-screen bg-zinc-900 p-6">
-      <div className="max-w-2xl mx-auto">
-        {/* Header with Back Button */}
-        <div className="mb-8">
-          <Link
-            href="/reviews"
-            className="inline-flex items-center gap-2 text-zinc-400 hover:text-white transition-colors duration-200 mb-4"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            Back to Reviews
-          </Link>
+    <div className="min-h-screen bg-[#101014]">
+      <HalftoneSection variant="ink" width="4xl" className="pb-14 pt-16 md:pt-10">
+        <BackToReviews />
 
-          <h1 className="text-3xl font-bold text-white mb-2">
-            {initialReview.comic.name} Review
-          </h1>
-          <p className="text-zinc-400">
-            Full review by {initialReview.user.fullname}
-          </p>
-        </div>
+        <SectionHeading
+          as="h1"
+          size="md"
+          tilt
+          subtitle={`Full review by ${initialReview.user.fullname}`}
+          className="mb-10"
+        >
+          <span dir="auto">{initialReview.comic.name}</span> review
+        </SectionHeading>
 
-        {/* Review Component */}
-        <ComicReview
-          review={loadedReview ? loadedReview : initialReview}
-          isOwner={loggedInUser?.id === initialReview.user.id}
-          showFullContent={true}
-          onDeleteSuccess={() => router.push("/reviews")}
-        />
+        {isLoading ? (
+          <ComicReviewSkeleton />
+        ) : (
+          <>
+            <ComicReview
+              review={loadedReview ? loadedReview : initialReview}
+              isOwner={loggedInUser?.id === initialReview.user.id}
+              showFullContent={true}
+              onDeleteSuccess={() => router.push("/reviews")}
+            />
 
-        <CommentsSection referenceId={initialReview.id} type="review" />
-      </div>
+            <div className="mt-16">
+              <CommentsSection referenceId={initialReview.id} type="review" />
+            </div>
+          </>
+        )}
+      </HalftoneSection>
     </div>
   );
 };

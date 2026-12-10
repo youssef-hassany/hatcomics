@@ -1,43 +1,59 @@
 import { useGetReadlist } from "@/hooks/readlist/useGetReadList";
 import React from "react";
 import ComicCard from "../comics/ComicCard";
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import ComicCardSkeleton from "../comics/ComicCardSekelton";
+import { ArrowRight, Library } from "lucide-react";
+import { ComicButton, EmptyState } from "@/components/ui/comic";
 
 interface Props {
   userId: string;
 }
 
+const PREVIEW_COUNT = 5;
+
+/** First few comics of a user's readlist, with a link to the full list. */
 const UserReadList = ({ userId }: Props) => {
   const { data, isPending } = useGetReadlist(userId);
-  const comics = data?.slice(0, 5);
+  const comics = data?.slice(0, PREVIEW_COUNT);
+
+  if (!isPending && !data?.length) {
+    return (
+      <EmptyState
+        icon={<Library />}
+        title="Readlist is empty"
+        description="Comics added to the readlist will show up here."
+      />
+    );
+  }
+
   return (
-    <div className="flex items-center gap-4 overflow-x-auto pb-4 scrollbar-modern">
-      {comics?.map((comic) => (
-        <div key={comic.id} className="flex-shrink-0 w-56">
-          <ComicCard comic={comic.comic} />
-        </div>
-      ))}
+    <div>
+      <div className="-mx-6 flex gap-6 overflow-x-auto px-6 pb-5 pt-1 scrollbar-orange">
+        {isPending
+          ? [...Array(4)].map((_, i) => (
+              <div key={i} className="w-44 shrink-0 sm:w-52">
+                <ComicCardSkeleton />
+              </div>
+            ))
+          : comics?.map((comic) => (
+              <div key={comic.id} className="w-44 shrink-0 sm:w-52">
+                <ComicCard comic={comic.comic} />
+              </div>
+            ))}
+      </div>
 
-      {isPending && (
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {[...Array(4)].map((_, i) => (
-            <div
-              key={i}
-              className="w-44 bg-zinc-800 rounded-xl h-96 animate-pulse border border-zinc-700"
-            />
-          ))}
+      {data && data.length > PREVIEW_COUNT && (
+        <div className="mt-6">
+          <ComicButton
+            href={`/readlist/${userId}`}
+            size="sm"
+            variant="yellow"
+            shadow="orange"
+            icon={<ArrowRight className="h-5 w-5" />}
+          >
+            See all {data.length} comics
+          </ComicButton>
         </div>
-      )}
-
-      {data && data.length > 5 && (
-        <Link
-          href={`/readlist/${userId}`}
-          className="flex-shrink-0 group w-32 h-32 bg-gradient-to-br from-zinc-500 to-zinc-600 hover:from-orange-600 hover:to-orange-700 text-white rounded-full flex flex-col justify-center items-center gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg border border-zinc-400/20"
-        >
-          <span className="text-sm font-medium">See More</span>
-          <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-200" />
-        </Link>
       )}
     </div>
   );
