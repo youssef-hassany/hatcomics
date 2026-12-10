@@ -1,8 +1,12 @@
 import { prisma } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin, requireSignedIn } from "@/lib/api-auth";
 
-// GET - Get all reports
+// GET - Get all reports (admins only)
 export async function GET() {
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard.response;
+
   try {
     const reports = await prisma.report.findMany({
       orderBy: { createdAt: "desc" },
@@ -16,8 +20,11 @@ export async function GET() {
   }
 }
 
-// POST - Create a report
+// POST - Create a report (any signed-in user)
 export async function POST(req: NextRequest) {
+  const guard = await requireSignedIn();
+  if (!guard.ok) return guard.response;
+
   try {
     const body = await req.json();
     const { referenceUrl, description } = body;
@@ -45,8 +52,11 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// DELETE - Delete all reports
+// DELETE - Delete all reports (admins only)
 export async function DELETE() {
+  const guard = await requireAdmin();
+  if (!guard.ok) return guard.response;
+
   try {
     await prisma.report.deleteMany();
     return NextResponse.json({ message: "All reports deleted" });

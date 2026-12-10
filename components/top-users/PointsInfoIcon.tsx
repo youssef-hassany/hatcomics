@@ -1,13 +1,15 @@
 import React, { useState } from "react";
 import { Modal } from "../ui/modal";
 import { Button } from "../ui/button";
-import { HelpCircle, Map, NewspaperIcon, Star } from "lucide-react";
+import { Coffee, HelpCircle, Map, NewspaperIcon, Star } from "lucide-react";
 import { display } from "@/components/ui/comic";
 
 const ways = [
   { Icon: Star, label: "Write a review", points: 2 },
+  { Icon: Coffee, label: "Share a book club thought", points: 5 },
   { Icon: NewspaperIcon, label: "Publish a post", points: 5 },
-  { Icon: Map, label: "Create a roadmap", points: 10 },
+  // Awarded when the roadmap is posted, not when the draft is created.
+  { Icon: Map, label: "Post a roadmap", points: 10 },
 ];
 
 /** Floating help button that explains how points are earned. */
