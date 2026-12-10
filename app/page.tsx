@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { TIER_LISTS } from "@/lib/tier-lists";
-import HeroCovers from "@/components/landing/HeroCovers";
+import HeroCovers, { HeroCover } from "@/components/landing/HeroCovers";
 import {
   CaptionBox,
   ComicButton,
@@ -108,6 +108,51 @@ const pointRules = [
   { label: "Post a roadmap", points: 10 },
 ];
 
+/**
+ * Hero covers. Each links to its comic page when the comic is in the library;
+ * local images load fastest, so the DB cover is only used when src is null.
+ */
+const HERO_COVERS: { id: string; name: string; src: string | null }[] = [
+  { id: "cmbuoqygy0001vql4ajkzwnwt", name: "Ultimate Spider-Man", src: "/ultimate-spider-man.webp" },
+  { id: "cmbuplajr0007vql4kp2qbky3", name: "Batman: Year One", src: "/batman-year-one.jpg" },
+  { id: "cmcgxbk3o000bvqyoshj59b13", name: "Green Lantern: Earth One", src: null },
+];
+/** Used for a slot whose comic (and cover) can't be found. Not linked. */
+const FALLBACK_COVER: HeroCover = { name: "Spawn", src: "/spawn.jpg" };
+
+const getHeroComics = unstable_cache(
+  async () => {
+    try {
+      return await prisma.comic.findMany({
+        where: { id: { in: HERO_COVERS.map((c) => c.id) } },
+        select: { id: true, name: true, image: true, totalReviews: true, averageRating: true },
+      });
+    } catch (error) {
+      console.error("Landing hero query failed:", error);
+      return [];
+    }
+  },
+  ["landing-hero"],
+  { revalidate: 3600 }
+);
+
+async function getHeroCovers(): Promise<HeroCover[]> {
+  const found = await getHeroComics();
+  return HERO_COVERS.map((slot) => {
+    const comic = found.find((c) => c.id === slot.id);
+    const src = slot.src ?? comic?.image;
+    if (!src) return FALLBACK_COVER;
+    if (!comic) return { name: slot.name, src };
+    return {
+      name: comic.name,
+      src,
+      href: `/comics/${comic.id}`,
+      rating: comic.averageRating,
+      reviews: comic.totalReviews,
+    };
+  });
+}
+
 /** Most-reviewed comics with covers. Cached for an hour; empty if the DB is unreachable. */
 const getShelf = unstable_cache(
   async () => {
@@ -128,7 +173,7 @@ const getShelf = unstable_cache(
 );
 
 export default async function LandingPage() {
-  const shelf = await getShelf();
+  const [shelf, heroCovers] = await Promise.all([getShelf(), getHeroCovers()]);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#101014] text-zinc-100">
@@ -160,7 +205,7 @@ export default async function LandingPage() {
               </Link>
             </p>
           </div>
-          <HeroCovers />
+          <HeroCovers covers={heroCovers} />
         </div>
       </HalftoneSection>
 
