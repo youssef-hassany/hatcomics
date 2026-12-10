@@ -1,7 +1,7 @@
 "use client";
 
 import { useGetComicsList } from "@/hooks/comics/useGetComicsList";
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Book, SlidersHorizontal, Search, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ComicCardSkeleton from "@/components/comics/ComicCardSekelton";
@@ -20,6 +20,9 @@ import {
   display,
 } from "@/components/ui/comic";
 import { comicGrid } from "@/components/comics/ComicCard";
+import Pagination from "@/components/ui/Pagination";
+
+const PAGE_SIZE = 20;
 
 const StoredComicsPage = () => {
   const [comicNameFilter, setComicNameFilter] = useState("");
@@ -59,6 +62,22 @@ const StoredComicsPage = () => {
   };
 
   const { data: comicsList, isLoading, error } = useGetComicsList(filters);
+
+  // Pagination. The API returns every match (it filters and sorts some
+  // fields in memory), so pages are sliced here.
+  const [page, setPage] = useState(1);
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const filtersKey = JSON.stringify(filters);
+  useEffect(() => setPage(1), [filtersKey]);
+
+  const totalPages = Math.max(1, Math.ceil((comicsList?.length ?? 0) / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pageComics = comicsList?.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE) ?? [];
+
+  const goToPage = (next: number) => {
+    setPage(next);
+    resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const clearAllFilters = () => {
     setComicNameFilter("");
@@ -294,19 +313,36 @@ const StoredComicsPage = () => {
           )
         ) : (
           <>
-            <p className="mb-8 text-lg font-semibold text-zinc-700">
-              <span className={`${display.className} mr-1 text-3xl tracking-wide text-black`}>
-                {comicsList.length}
-              </span>
-              {comicsList.length === 1 ? "comic" : "comics"}
-              {hasActiveFilters && " match your filters"}
-            </p>
+            <div ref={resultsRef} className="mb-8 flex scroll-mt-24 flex-wrap items-baseline justify-between gap-2">
+              <p className="text-lg font-semibold text-zinc-700">
+                <span className={`${display.className} mr-1 text-3xl tracking-wide text-black`}>
+                  {comicsList.length}
+                </span>
+                {comicsList.length === 1 ? "comic" : "comics"}
+                {hasActiveFilters && " match your filters"}
+              </p>
+              {totalPages > 1 && (
+                <p className="text-base font-semibold text-zinc-600">
+                  Showing {(currentPage - 1) * PAGE_SIZE + 1}–
+                  {Math.min(currentPage * PAGE_SIZE, comicsList.length)} · page {currentPage} of {totalPages}
+                </p>
+              )}
+            </div>
 
             <div className={comicGrid}>
-              {comicsList.map((comic: ComicPreview) => (
+              {pageComics.map((comic: ComicPreview) => (
                 <ComicCard comic={comic} key={comic.id} onLight />
               ))}
             </div>
+
+            <Pagination
+              page={currentPage}
+              totalPages={totalPages}
+              onPageChange={goToPage}
+              onLight
+              label="Comic pages"
+              className="mt-14"
+            />
           </>
         )}
       </HalftoneSection>
