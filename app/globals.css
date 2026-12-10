@@ -10,6 +10,7 @@
   --comic-yellow: #fde047;
   --comic-paper: #f4f4f5;
   color-scheme: dark;
+  scroll-behavior: smooth;
 }
 
 @utility no-scrollbar {
