@@ -11,7 +11,7 @@ const ThoughtPreview = (thought: ThoughtPreviewType) => {
     thought;
 
   return (
-    <article className="flex h-full flex-col">
+    <article className="flex h-full min-w-0 flex-col">
       <Link
         href={`/book-club/${thoughtId}`}
         className="group block flex-1 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-yellow-300"

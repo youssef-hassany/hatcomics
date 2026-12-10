@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 import {
-  SignInButton,
-  SignUpButton,
   SignedIn,
   SignedOut,
   UserButton,
@@ -198,14 +196,10 @@ export default function Sidebar() {
           links={publicLinks}
           actions={
             <>
-              <SignInButton>
-                <ComicButton size="sm" variant="outline">
+              <ComicButton href="/sign-in" size="sm" variant="outline">
                   Sign in
                 </ComicButton>
-              </SignInButton>
-              <SignUpButton>
-                <ComicButton size="sm">Join free</ComicButton>
-              </SignUpButton>
+              <ComicButton href="/sign-up" size="sm">Join free</ComicButton>
             </>
           }
         />
