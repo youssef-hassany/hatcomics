@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
-import { SignInButton, SignUpButton } from "@clerk/nextjs";
 import {
   ArrowRight,
   Bell,
@@ -146,23 +145,19 @@ export default async function LandingPage() {
               take, in Arabic or English.
             </CaptionBox>
             <div className="flex flex-col gap-5 sm:flex-row">
-              <SignUpButton>
-                <ComicButton icon={<ArrowRight className="h-6 w-6" />}>Create free account</ComicButton>
-              </SignUpButton>
+              <ComicButton href="/sign-up" icon={<ArrowRight className="h-6 w-6" />}>Create free account</ComicButton>
               <ComicButton variant="outline" href="#features">
                 See what&apos;s inside
               </ComicButton>
             </div>
             <p className="mt-6 text-base text-zinc-400">
               Already a member?{" "}
-              <SignInButton>
-                <button
-                  type="button"
-                  className="font-bold text-orange-500 underline decoration-2 underline-offset-2 hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
-                >
-                  Sign in
-                </button>
-              </SignInButton>
+              <Link
+                href="/sign-in"
+                className="font-bold text-orange-500 underline decoration-2 underline-offset-2 hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
+              >
+                Sign in
+              </Link>
             </p>
           </div>
           <HeroCovers />
@@ -315,11 +310,9 @@ export default async function LandingPage() {
           </SpeechBubble>
         </div>
         <div className="flex flex-col items-center gap-6">
-          <SignUpButton>
-            <ComicButton variant="ink" icon={<ArrowRight className="h-6 w-6" />}>
+          <ComicButton href="/sign-up" variant="ink" icon={<ArrowRight className="h-6 w-6" />}>
               Join the community
             </ComicButton>
-          </SignUpButton>
           <Link
             href="/community"
             className="inline-flex items-center gap-2 text-lg font-bold text-black underline decoration-2 underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-black"
@@ -345,9 +338,7 @@ export default async function LandingPage() {
             Pull up a chair
           </SectionHeading>
           <div className="mt-10 flex justify-center">
-            <SignUpButton>
-              <ComicButton>Create free account</ComicButton>
-            </SignUpButton>
+            <ComicButton href="/sign-up">Create free account</ComicButton>
           </div>
         </div>
       </HalftoneSection>
