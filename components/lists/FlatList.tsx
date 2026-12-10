@@ -21,22 +21,29 @@ export const ListCover = ({ item, className = "" }: { item: ListItem; className?
     </div>
   );
 
-/** Unranked list: a grid of covers. */
+/** Unranked list: one row per item (the API returns them in the creator's order). */
 const FlatList = ({ items }: { items: ListItem[] }) => {
   return (
-    <ul className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-5">
+    <ul className="mx-auto max-w-3xl space-y-4">
       {items.map((item) => (
-        <li key={item.id}>
-          <ListCover
-            item={item}
-            className="aspect-[2/3] w-full border-4 border-zinc-100 shadow-[5px_5px_0_0_#ea580c]"
-          />
-          <h3
-            dir="auto"
-            className={`${display.className} mt-3 line-clamp-2 text-xl leading-tight tracking-wide text-zinc-100`}
-          >
-            {item.title}
-          </h3>
+        <li
+          key={item.id}
+          className="flex items-center gap-4 border-[3px] border-zinc-700 bg-zinc-900 p-3 shadow-[4px_4px_0_0_#3f3f46]"
+        >
+          <ListCover item={item} className="h-24 w-16 shrink-0 border-2 border-black sm:h-28 sm:w-[4.5rem]" />
+          <div className="min-w-0 flex-1">
+            <h3
+              dir="auto"
+              className={`${display.className} line-clamp-2 text-2xl leading-tight tracking-wide text-zinc-100`}
+            >
+              {item.title}
+            </h3>
+            {item.description && (
+              <p dir="auto" className="mt-1 line-clamp-2 text-base text-zinc-400">
+                {item.description}
+              </p>
+            )}
+          </div>
         </li>
       ))}
     </ul>
