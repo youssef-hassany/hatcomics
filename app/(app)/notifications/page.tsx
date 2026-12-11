@@ -7,6 +7,7 @@ import NotificationsSkeleton from "@/components/notifications/NotificationsSkele
 import NotificationHeader from "@/components/notifications/NotificationHeader";
 import NotificationFilters from "@/components/notifications/NotificationFilters";
 import NotificationList from "@/components/notifications/NotificationList";
+import PushNotificationToggle from "@/components/notifications/PushNotificationToggle";
 import { FormMessage, HalftoneSection } from "@/components/ui/comic";
 
 type FilterType = "all" | "activity" | "announcement";
@@ -64,6 +65,7 @@ export default function NotificationsPage() {
       <NotificationHeader />
 
       <HalftoneSection variant="ink" width="4xl" className="pb-16 pt-4">
+        <PushNotificationToggle />
         {error ? (
           <FormMessage tone="error">
             Couldn&apos;t load your notifications. Refresh the page to try again.

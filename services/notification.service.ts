@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { NotificationType, EntityType, BroadcastType } from "@prisma/client";
+import { sendPush } from "@/lib/push";
 
 export class NotificationService {
   // Individual notification methods
@@ -106,6 +107,8 @@ export class NotificationService {
         url,
       },
     });
+
+    this.pushToRecipient(recipientId, actorId, "replied to your comment", url);
   }
 
   // Batched notification logic
@@ -168,7 +171,62 @@ export class NotificationService {
           url: data.url,
         },
       });
+
+      // Push only when the notification is new; later likes/comments that
+      // fold into it would otherwise buzz the phone for every action.
+      this.pushToRecipient(
+        data.recipientId,
+        data.actorId,
+        data.message,
+        data.url,
+        data.batchKey,
+      );
     }
+  }
+
+  // Push helpers (fire-and-forget: they never delay or fail the request)
+  private pushToRecipient(
+    recipientId: string,
+    actorId: string,
+    message: string,
+    url?: string,
+    tag?: string,
+  ) {
+    prisma.user
+      .findUnique({ where: { id: actorId }, select: { username: true } })
+      .then((actor) =>
+        sendPush([recipientId], {
+          title: "HatComics",
+          body: `${actor?.username ?? "Someone"} ${message}`,
+          url,
+          tag,
+        }),
+      )
+      .catch((error) => console.error("Push notification failed:", error));
+  }
+
+  private pushToFollowers(authorId: string, what: string, url: string) {
+    Promise.all([
+      prisma.user.findUnique({
+        where: { id: authorId },
+        select: { username: true },
+      }),
+      prisma.follow.findMany({
+        where: { followingId: authorId },
+        select: { followerId: true },
+      }),
+    ])
+      .then(([author, follows]) =>
+        sendPush(
+          follows.map((f) => f.followerId),
+          {
+            title: "HatComics",
+            body: `${author?.username ?? "Someone you follow"} published a new ${what}`,
+            url,
+          },
+        ),
+      )
+      .catch((error) => console.error("Push notification failed:", error));
   }
 
   // Broadcast notification methods
@@ -190,6 +248,8 @@ export class NotificationService {
         url: url ? url : `/posts/${postId}`,
       },
     });
+
+    this.pushToFollowers(authorId, "post", url ? url : `/posts/${postId}`);
   }
 
   async notifyFollowersOfNewReview(
@@ -210,6 +270,8 @@ export class NotificationService {
         url: url ? url : `/reviews/${reviewId}`,
       },
     });
+
+    this.pushToFollowers(authorId, "review", url ? url : `/reviews/${reviewId}`);
   }
 
   async notifyFollowersOfNewRoadmap(
@@ -230,6 +292,8 @@ export class NotificationService {
         url: url ? url : `/roadmaps/${roadmapId}`,
       },
     });
+
+    this.pushToFollowers(authorId, "roadmap", url ? url : `/roadmaps/${roadmapId}`);
   }
 
   async notifyFollowersOfNewList(
@@ -250,6 +314,8 @@ export class NotificationService {
         url: url ? url : `/lists/${listId}`,
       },
     });
+
+    this.pushToFollowers(authorId, "list", url ? url : `/lists/${listId}`);
   }
 
   async createAdminAnnouncement(title: string, content: string, url: string) {
@@ -262,6 +328,8 @@ export class NotificationService {
         url,
       },
     });
+
+    sendPush("all", { title, body: content, url });
   }
 
   // Get user notifications with batching info
