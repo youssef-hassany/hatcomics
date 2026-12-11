@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 
 export type PushStatus =
   | "loading"
+  | "not-configured" // site was built without NEXT_PUBLIC_VAPID_PUBLIC_KEY
+  | "insecure" // page not served over HTTPS (e.g. dev server over LAN)
   | "unsupported" // browser has no Web Push
   | "ios-install" // iPhone/iPad: push only works from the home-screen app
   | "denied" // user blocked notifications for the site
@@ -45,8 +47,19 @@ export function usePushNotifications() {
     let cancelled = false;
 
     (async () => {
+      if (!VAPID_PUBLIC_KEY) {
+        console.error(
+          "Push is off: NEXT_PUBLIC_VAPID_PUBLIC_KEY was not set when the site was built.",
+        );
+        if (!cancelled) setStatus("not-configured");
+        return;
+      }
+      if (!window.isSecureContext) {
+        if (!cancelled) setStatus("insecure");
+        return;
+      }
+
       const supported =
-        VAPID_PUBLIC_KEY &&
         "serviceWorker" in navigator &&
         "PushManager" in window &&
         "Notification" in window;
