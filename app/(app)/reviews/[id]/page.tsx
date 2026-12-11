@@ -1,3 +1,4 @@
+import { getReviewShare, notFoundMetadata, shareMetadata } from "@/lib/share";
 import ReviewPageClient from "@/components/reviews/ReviewPageClient";
 import { prisma } from "@/lib/db";
 import { Review } from "@/types/Review";
@@ -59,68 +60,9 @@ export async function generateMetadata({
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const resolvedParams = await params;
-  const review = await getReviewData(resolvedParams.id);
-
-  if (!review) {
-    return {
-      title: "Review Not Found",
-      description: "The review you are looking for does not exist.",
-    };
-  }
-
-  // Release reviews are about a specific issue/volume, not the whole title
-  const targetName = review.release
-    ? `${review.comic.name} - ${review.release.title}`
-    : review.comic.name;
-  const targetImage = review.release?.coverImage ?? review.comic.image;
-
-  const title = `${review.user.username}'s Review of ${targetName}`;
-  const description = review.description
-    ? `${review.description.slice(0, 155)}${
-        review.description.length > 155 ? "..." : ""
-      }`
-    : `A ${review.rating}/5 star review of ${targetName} by ${review.user.username}`;
-
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://hat-comics.com";
-  const reviewUrl = `${baseUrl}/reviews/${review.id}`;
-
-  return {
-    title,
-    description,
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      url: reviewUrl,
-      siteName: "HatComics",
-      publishedTime: review.createdAt.toISOString(),
-      modifiedTime: review.updatedAt.toISOString(),
-      authors: [review.user.username],
-      images: [
-        {
-          url: targetImage || `${baseUrl}/default-og-image.jpg`,
-          width: 1200,
-          height: 630,
-          alt: `${targetName} cover`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      images: [targetImage || `${baseUrl}/default-og-image.jpg`],
-    },
-    alternates: {
-      canonical: reviewUrl,
-    },
-    other: {
-      "article:author": review.user.username,
-      "article:published_time": review.createdAt.toISOString(),
-      "article:modified_time": review.updatedAt.toISOString(),
-    },
-  };
+  const { id } = await params;
+  const share = await getReviewShare(id);
+  return share ? shareMetadata(share) : notFoundMetadata("Review");
 }
 
 // Generate structured data for SEO

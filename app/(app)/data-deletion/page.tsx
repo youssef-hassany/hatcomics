@@ -4,6 +4,14 @@ import { CheckCircle, Clock, Send, Shield, Trash2 } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import DataDeletionForm, { PRIVACY_EMAIL } from "@/components/common/DataDeletionForm";
 import { CaptionBox, ComicPanel, HalftoneSection, display } from "@/components/ui/comic";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Delete your data",
+  description:
+    "How to ask HatComics to permanently delete your account and data: send the request, we process it within 30 days and email you a confirmation.",
+  path: "/data-deletion",
+});
 
 const steps = [
   { Icon: Send, title: "Send the request", text: "Fill in the form below. It sends us an email from your account address." },

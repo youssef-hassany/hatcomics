@@ -1,3 +1,4 @@
+import { getComicShare, notFoundMetadata, shareMetadata } from "@/lib/share";
 import ComicContent from "@/components/comics/ComicContent";
 import { prisma } from "@/lib/db";
 import { Metadata } from "next";
@@ -21,84 +22,8 @@ type Props = {
 // Generate dynamic metadata for SEO
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-
-  const comic = await prisma.comic.findFirst({
-    where: { id },
-  });
-
-  if (!comic) {
-    return {
-      title: "Comic Not Found",
-      description: "The requested Comic could not be found.",
-    };
-  }
-
-  // Extract plain text from HTML content for description
-  const plainTextContent = comic.description
-    ? comic.description.replace(/<[^>]*>/g, "").slice(0, 160)
-    : `See ${comic.name} at HatComics!`;
-
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://hat-comics.com";
-  const comicUrl = `${baseUrl}/comics/${id}`;
-
-  return {
-    title: `${comic.name} | HatComics - Comic Reviews & Discussion`,
-    description: plainTextContent,
-
-    // Open Graph for social sharing
-    openGraph: {
-      title: comic.name,
-      description: plainTextContent,
-      url: comicUrl,
-      siteName: "HatComics",
-      type: "article",
-      publishedTime: comic.createdAt.toISOString(),
-      modifiedTime: comic.updatedAt?.toISOString(),
-      authors: comic.authors,
-      images: [
-        {
-          url: comic.image || `${baseUrl}/default-og-image.jpg`,
-          width: 1200,
-          height: 630,
-          alt: comic.name,
-        },
-      ],
-    },
-
-    // Twitter Card
-    twitter: {
-      card: "summary_large_image",
-      title: comic.name,
-      description: plainTextContent,
-      creator: comic.publisher,
-      images: [comic.image || `${baseUrl}/default-og-image.jpg`],
-    },
-
-    // Additional SEO
-    keywords: extractKeywords(comic.description || "", comic.name),
-    alternates: {
-      canonical: comicUrl,
-    },
-
-    // JSON-LD structured data
-    other: {
-      "article:publisher": comic.publisher,
-      "article:published_time": comic.createdAt.toISOString(),
-      "article:modified_time":
-        comic.updatedAt?.toISOString() || comic.createdAt.toISOString(),
-    },
-  };
-}
-
-// Helper function to extract keywords
-function extractKeywords(content: string, title: string): string {
-  const text = `${title} ${content.replace(/<[^>]*>/g, "")}`;
-  const words = text
-    .toLowerCase()
-    .split(/\W+/)
-    .filter((word) => word.length > 3)
-    .slice(0, 10);
-  return [...new Set(words)].join(", ");
+  const share = await getComicShare(id);
+  return share ? shareMetadata(share) : notFoundMetadata("Comic");
 }
 
 const page = async ({ params }: Props) => {

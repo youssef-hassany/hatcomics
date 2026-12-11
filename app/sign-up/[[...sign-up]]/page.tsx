@@ -1,5 +1,13 @@
 import { SignUp } from "@clerk/nextjs";
 import AuthScreen from "@/components/auth/AuthScreen";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: "Create a free account",
+  description:
+    "Join HatComics for free: rate and review comics, keep a readlist, post reading roadmaps and lists, and follow readers with your taste.",
+  path: "/sign-up",
+});
 
 export default function SignUpPage() {
   return (

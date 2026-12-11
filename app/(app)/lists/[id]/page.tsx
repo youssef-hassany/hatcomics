@@ -1,3 +1,4 @@
+import { getListShare, notFoundMetadata, shareMetadata } from "@/lib/share";
 import { CommentsSection } from "@/components/comments";
 import ComponentProtector from "@/components/common/ComponentProtector";
 import LikeHandler from "@/components/common/LikeHandler";
@@ -25,64 +26,8 @@ type Props = {
 // Generate dynamic metadata for SEO
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
-
-  const list = await listService.getList(id);
-
-  if (!list) {
-    return {
-      title: "List Not Found",
-      description: "The requested list could not be found.",
-    };
-  }
-
-  // Extract plain text from HTML content for description
-  const plainTextContent = list.title;
-
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://hat-comics.com";
-  const listUrl = `${baseUrl}/lists/${id}`;
-
-  return {
-    title: `${list.title} | HatComics - Comic Reviews & Discussion`,
-    description: plainTextContent,
-    authors: [{ name: list.creator.fullname }],
-
-    // Open Graph for social sharing
-    openGraph: {
-      title: list.title as string,
-      description: plainTextContent,
-      url: listUrl,
-      siteName: "HatComics",
-      type: "article",
-      publishedTime: list.createdAt.toISOString(),
-      modifiedTime: list.updatedAt?.toISOString(),
-      authors: [list.creator.fullname],
-      images: [
-        {
-          url: list.image || `${baseUrl}/hatcomics.png`,
-          width: 1080,
-          height: 1750,
-          alt: list.title as string,
-        },
-      ],
-    },
-
-    // Twitter Card
-    twitter: {
-      card: "summary_large_image",
-      title: list.title as string,
-      description: plainTextContent,
-      creator: `@${list.creator.username || list.creator.fullname}`,
-      images: [list.image || `${baseUrl}/hatcomics.png`],
-    },
-
-    // JSON-LD structured data
-    other: {
-      "article:author": list.creator.fullname,
-      "article:published_time": list.createdAt.toISOString(),
-      "article:modified_time":
-        list.updatedAt?.toISOString() || list.createdAt.toISOString(),
-    },
-  };
+  const share = await getListShare(id);
+  return share ? shareMetadata(share) : notFoundMetadata("List");
 }
 
 const ListPage = async ({ params }: Props) => {

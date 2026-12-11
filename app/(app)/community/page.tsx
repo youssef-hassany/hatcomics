@@ -10,6 +10,9 @@ import {
 import { communityAccounts } from "@/constants/community-accounts";
 import PageHeader from "@/components/ui/PageHeader";
 import { HalftoneSection, display } from "@/components/ui/comic";
+import { sectionMetadata } from "@/lib/seo";
+
+export const metadata = sectionMetadata("community");
 
 type AccountType = "content_creator" | "translator" | "social_media" | "store";
 type Account = (typeof communityAccounts)[number];

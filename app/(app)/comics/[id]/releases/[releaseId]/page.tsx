@@ -1,3 +1,4 @@
+import { getReleaseShare, notFoundMetadata, shareMetadata } from "@/lib/share";
 import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import { Metadata } from "next";
@@ -34,46 +35,9 @@ const getRelease = cache(async (comicId: string, releaseId: string) =>
 );
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id, releaseId } = await params;
-  const release = await getRelease(id, releaseId);
-
-  if (!release) {
-    return {
-      title: "Release Not Found",
-      description: "The requested release could not be found.",
-    };
-  }
-
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://hat-comics.com";
-  const url = `${baseUrl}/comics/${id}/releases/${releaseId}`;
-  const name = `${release.comic.name} - ${release.title}`;
-  const description = release.description
-    ? release.description.replace(/<[^>]*>/g, "").slice(0, 160)
-    : `Read and write reviews for ${name} at HatComics!`;
-  const image =
-    release.coverImage ||
-    release.comic.image ||
-    `${baseUrl}/default-og-image.jpg`;
-
-  return {
-    title: `${name} | HatComics - Reviews & Discussion`,
-    description,
-    openGraph: {
-      title: name,
-      description,
-      url,
-      siteName: "HatComics",
-      type: "article",
-      images: [{ url: image, alt: name }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: name,
-      description,
-      images: [image],
-    },
-    alternates: { canonical: url },
-  };
+  const { releaseId } = await params;
+  const share = await getReleaseShare(releaseId);
+  return share ? shareMetadata(share) : notFoundMetadata("Release");
 }
 
 const page = async ({ params }: Props) => {
