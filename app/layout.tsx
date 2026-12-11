@@ -6,6 +6,7 @@ import Providers from "@/components/common/Providers";
 import Adsense from "@/components/common/Adsense";
 import { body } from "@/components/ui/comic";
 import { clerkAppearance } from "@/lib/clerk-appearance";
+import PushPrompt from "@/components/notifications/PushPrompt";
 
 export const metadata: Metadata = {
   title: "HatComics - هات كوميكس | Ultimate Comic Book Community Platform",
@@ -92,6 +93,7 @@ export default function RootLayout({
                 <div className="ml-0 md:ml-64 min-h-screen">
                   <div>{children}</div>
                 </div>
+                <PushPrompt />
               </SignedIn>
             </main>
           </Providers>
