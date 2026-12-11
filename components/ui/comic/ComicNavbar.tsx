@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -21,6 +21,9 @@ type Props = {
 export function ComicNavbar({ logo, links, actions }: Props) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  // Close the mobile menu whenever the page changes (incl. back/forward).
+  useEffect(() => setOpen(false), [pathname]);
 
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname.startsWith(href);
@@ -74,7 +77,13 @@ export function ComicNavbar({ logo, links, actions }: Props) {
               {l.label}
             </Link>
           ))}
-          {actions && <div className="pt-3 flex items-center gap-3">{actions}</div>}
+          {actions && (
+            // Clicks on any action (Sign in, Join...) bubble up here and close
+            // the menu right away, so the tap visibly does something.
+            <div className="pt-3 flex items-center gap-3" onClick={() => setOpen(false)}>
+              {actions}
+            </div>
+          )}
         </div>
       )}
     </header>
