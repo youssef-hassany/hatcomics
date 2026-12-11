@@ -4,6 +4,9 @@ import { listService } from "@/services/list.service";
 import { userService } from "@/services/user.service";
 import { auth } from "@clerk/nextjs/server";
 import React from "react";
+import { privatePage } from "@/lib/seo";
+
+export const metadata = privatePage("Manage list");
 
 type Props = {
   params: Promise<{ id: string }>;

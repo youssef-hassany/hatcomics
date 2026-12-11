@@ -6,52 +6,45 @@ import Providers from "@/components/common/Providers";
 import Adsense from "@/components/common/Adsense";
 import { body } from "@/components/ui/comic";
 import { clerkAppearance } from "@/lib/clerk-appearance";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_NAME_AR, SITE_URL, pageMetadata } from "@/lib/seo";
 import PushPrompt from "@/components/notifications/PushPrompt";
 
+// Site-wide defaults. No canonical here: it would be inherited by every page
+// without its own and mark them all as copies of the homepage.
+const defaults = pageMetadata({
+  title: `${SITE_NAME} (${SITE_NAME_AR})`,
+  description: SITE_DESCRIPTION,
+  path: "/",
+});
+
 export const metadata: Metadata = {
-  title: "HatComics - هات كوميكس | Ultimate Comic Book Community Platform",
-  description:
-    "انضم إلى هات كوميكس (HatComics)، أفضل منصة كوميكس عربية لمحبي القصص المصورة. اكتب المراجعات، شارك المنشورات، واكتشف كوميكس رائعة جديدة. عالم الكوميكس المثالي ينتظرك!",
-  keywords:
-    "هات كوميكس, كوميكس, كوميكس عربي, قصص مصورة, مراجعات كوميكس, مجتمع كوميكس, HatComics, Hat Comics, comic book platform, comic reviews, comic community, Arabic comics, كتب مصورة, قصص مصورة عربية",
-  alternates: {
-    canonical: "https://hat-comics.com",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME} (${SITE_NAME_AR}) | Comic reviews, reading orders & book clubs`,
+    template: `%s | ${SITE_NAME}`,
   },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "HatComics",
+    "Hat Comics",
+    "هات كوميكس",
+    "كوميكس",
+    "كوميكس عربي",
+    "قصص مصورة",
+    "مراجعات كوميكس",
+    "comic reviews",
+    "comic reading order",
+    "comic book club",
+    "Arabic comics community",
+  ],
   icons: [
     { rel: "icon", url: "/hatcomics.png" },
     { rel: "shortcut icon", url: "/hatcomics.png" },
     { rel: "apple-touch-icon", url: "/hatcomics.png" },
   ],
-  openGraph: {
-    title: "HatComics - هات كوميكس | Ultimate Comic Book Community",
-    description:
-      "انضم إلى هات كوميكس (HatComics)، أفضل منصة كوميكس عربية لمحبي القصص المصورة. اكتب المراجعات، شارك المنشورات، واكتشف كوميكس رائعة جديدة. عالم الكوميكس المثالي ينتظرك!",
-    url: "https://hat-comics.com",
-    siteName: "HatComics",
-    locale: "ar_EG",
-    alternateLocale: "en_US",
-    type: "website",
-    images: [
-      {
-        url: `/hatcomics.png`,
-        width: 1024,
-        height: 1024,
-        alt: "HatComics - هات كوميكس",
-      },
-    ],
-  },
-};
-
-// Site-wide JSON-LD, rendered in <head>. (Not exported: layouts may only
-// export Next.js config like `metadata`.) No SearchAction: there is no /search page.
-const structuredData = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "HatComics - هات كوميكس",
-  alternateName: ["Hat Comics", "هات كوميكس", "كوميكس"],
-  url: "https://hat-comics.com",
-  description: "أفضل منصة كوميكس عربية لمحبي القصص المصورة",
-  inLanguage: ["ar", "en"],
+  openGraph: defaults.openGraph,
+  twitter: defaults.twitter,
 };
 
 export default function RootLayout({
@@ -73,10 +66,6 @@ export default function RootLayout({
             content="ca-pub-8123628805164111"
           ></meta>
           <Adsense />
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-          />
         </head>
         <body
           className={`${body.className} antialiased bg-[#101014] text-zinc-100 relative`}

@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { TIER_LISTS } from "@/lib/tier-lists";
+import type { Metadata } from "next";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_NAME_AR, SITE_URL, pageMetadata } from "@/lib/seo";
 import HeroCovers, { HeroCover } from "@/components/landing/HeroCovers";
 import {
   CaptionBox,
@@ -29,6 +31,46 @@ import {
 } from "@/components/ui/comic";
 
 type Fill = "yellow" | "white" | "sky" | "orange";
+
+const landingMeta = pageMetadata({
+  title: `${SITE_NAME} (${SITE_NAME_AR}): find your next comic, talk about the last one`,
+  description: SITE_DESCRIPTION,
+  path: "/",
+  imageAlt:
+    "HatComics: Find your next comic. Talk about the last one. Reviews, reading roadmaps, lists, book clubs, posts and threads.",
+});
+
+export const metadata: Metadata = {
+  ...landingMeta,
+  // Skip the " | HatComics" template: the brand already leads the title.
+  title: { absolute: `${SITE_NAME} (${SITE_NAME_AR}) | Comic reviews, reading orders & book clubs` },
+};
+
+/** Who we are, for search engines. No SearchAction: there is no /search page. */
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: SITE_NAME,
+      alternateName: ["Hat Comics", SITE_NAME_AR],
+      url: SITE_URL,
+      description: SITE_DESCRIPTION,
+      inLanguage: ["en", "ar"],
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: SITE_NAME,
+      alternateName: SITE_NAME_AR,
+      url: SITE_URL,
+      logo: `${SITE_URL}/hatcomics-logo.png`,
+      email: "hatcomicsorg@gmail.com",
+    },
+  ],
+};
 
 /** What a reader can actually do here. Every claim maps to a shipped feature. */
 const features: {
@@ -177,6 +219,10 @@ export default async function LandingPage() {
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#101014] text-zinc-100">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       {/* Hero */}
       <HalftoneSection variant="ink" width="7xl" spacing="hero">
         <div className="grid items-center gap-16 lg:grid-cols-2">
@@ -398,7 +444,11 @@ export default async function LandingPage() {
             <a href="mailto:hatcomicsorg@gmail.com" className="transition-colors hover:text-orange-500">Contact</a>
           </nav>
         </div>
-        <p className="mt-8 text-center text-zinc-500">© 2025 HatComics.</p>
+        <p lang="ar" dir="rtl" className="mx-auto mt-8 max-w-2xl text-center text-zinc-400">
+          هات كوميكس: مكتبة كوميكس ومجتمع للقراء العرب. مراجعات بالنجوم، ترتيب قراءة خطوة
+          بخطوة، قوائم، نوادي كتب لكل كوميك، ومقالات، بالعربي أو بالإنجليزي.
+        </p>
+        <p className="mt-4 text-center text-zinc-500">© 2025 HatComics.</p>
       </footer>
     </div>
   );
