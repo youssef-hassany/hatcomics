@@ -93,14 +93,15 @@ export function usePushNotifications() {
     };
   }, []);
 
-  const enable = useCallback(async () => {
+  /** Resolves true once this device is subscribed. */
+  const enable = useCallback(async (): Promise<boolean> => {
     setError(null);
     setIsPending(true);
     try {
       const permission = await Notification.requestPermission();
       if (permission !== "granted") {
         setStatus(permission === "denied" ? "denied" : "off");
-        return;
+        return false;
       }
 
       const registration = await navigator.serviceWorker.register("/sw.js");
@@ -114,9 +115,11 @@ export function usePushNotifications() {
 
       await saveSubscription(subscription);
       setStatus("on");
+      return true;
     } catch (err) {
       console.error(err);
       setError("Couldn't turn on push notifications. Try again.");
+      return false;
     } finally {
       setIsPending(false);
     }
