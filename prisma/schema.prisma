@@ -38,6 +38,7 @@ model User {
   broadcastReads        UserBroadcastRead[]
   lists                 List[]
   badges                Badge[]
+  pushSubscriptions     PushSubscription[]
 }
 
 model Badge {
@@ -452,4 +453,18 @@ enum ReleaseType {
   omnibus
   collection
   book
+}
+// Web Push subscriptions: one per browser/device a user turned push on for
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }
