@@ -3,6 +3,7 @@ import PageHeader from "@/components/ui/PageHeader";
 import { HalftoneSection, display } from "@/components/ui/comic";
 import StudioOpener from "@/components/studio/StudioOpener";
 import { MAX_RAR_MB } from "@/lib/studio/limits";
+import { ALL_TRACKS, MOODS } from "@/lib/studio/music";
 
 const FEATURES = [
   `This is a demo. CBZ files open at any size: pages are read from the file one at a time. CBR files are limited to ${MAX_RAR_MB} MB (about one issue), because they still have to be unpacked whole.`,
@@ -10,7 +11,9 @@ const FEATURES = [
   "Pages in JPG, PNG, WebP, GIF or AVIF, shown in file-name order.",
   "Panel-by-panel mode: panels are found automatically from the gutters, and the view glides from one to the next with the rest of the page dimmed.",
   "If a page's panels are found wrong, draw, move, resize or delete them yourself. Your fixes are saved on this device for that file.",
+  `Built-in reading music: pick a mood (${MOODS.map((m) => m.label).join(", ")}) and tracks fade into each other as you read. Volume and mood are remembered.`,
   "Fit the page to the screen or to its width, and switch to right-to-left for manga (panel order flips too).",
+  "Download the page you're reading as an image, named after the comic and page number.",
   "Jump to any page from the page grid (small thumbnails, made as you scroll) or the slider at the bottom.",
   "Reopening the same file on this device starts on the page you stopped at.",
 ];
@@ -21,6 +24,8 @@ const KEYS: [string, string][] = [
   ["Home / End", "First / last page"],
   ["P", "Panel-by-panel on / off"],
   ["G", "Page grid"],
+  ["M", "Music on / off"],
+  ["D", "Download the page you're on"],
   ["F", "Full screen"],
   ["Esc", "Close the reader"],
 ];
@@ -63,6 +68,20 @@ export default function StudioPage() {
               On a phone, swipe to turn the page, or tap the left and right edges. Tap the middle to hide the bars.
             </p>
           </div>
+        </div>
+
+        <div className="mt-14">
+          <h2 className={`${display.className} mb-3 text-3xl tracking-wide`}>Music credits</h2>
+          <ul className="space-y-2 text-base font-medium text-zinc-800">
+            {ALL_TRACKS.map((t) => (
+              <li key={t.id}>
+                &ldquo;{t.title}&rdquo; {t.artist}. Licensed under Creative Commons: By Attribution 4.0,{" "}
+                <a href={t.licenseUrl} className="underline" target="_blank" rel="noopener noreferrer">
+                  {t.licenseUrl}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </HalftoneSection>
     </>
