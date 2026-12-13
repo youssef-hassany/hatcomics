@@ -8,7 +8,17 @@ import { Menu, X } from "lucide-react";
 import { display } from "./fonts";
 import { cn } from "./utils";
 
-type NavLink = { href: string; label: string };
+/** `tag` is a small quiet label after the link text, e.g. "Demo". */
+type NavLink = { href: string; label: string; tag?: string };
+
+/** Small outlined label beside a nav link ("Demo", "Beta"). Kept quiet on purpose. */
+export function NavTag({ children }: { children: ReactNode }) {
+  return (
+    <span className="ml-2 inline-block border border-current px-1 align-middle font-sans text-[0.65rem] font-bold uppercase leading-4 tracking-wider opacity-70">
+      {children}
+    </span>
+  );
+}
 
 type Props = {
   logo: ReactNode;
@@ -48,6 +58,7 @@ export function ComicNavbar({ logo, links, actions }: Props) {
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkClass(l.href)}>
               {l.label}
+              {l.tag && <NavTag>{l.tag}</NavTag>}
             </Link>
           ))}
         </nav>
@@ -75,6 +86,7 @@ export function ComicNavbar({ logo, links, actions }: Props) {
               onClick={() => setOpen(false)}
             >
               {l.label}
+              {l.tag && <NavTag>{l.tag}</NavTag>}
             </Link>
           ))}
           {actions && (

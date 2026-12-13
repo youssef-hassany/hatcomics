@@ -22,17 +22,19 @@ import {
   Map,
   Bell,
   List,
+  Clapperboard,
 } from "lucide-react";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { useGetNotificationsCount } from "@/hooks/notifications/useGetNotificationsCount";
-import { ComicButton, ComicNavbar, cn, display } from "@/components/ui/comic";
+import { ComicButton, ComicNavbar, NavTag, cn, display } from "@/components/ui/comic";
 
 const publicLinks = [
   { href: "/#features", label: "Features" },
   { href: "/#community", label: "Community" },
+  { href: "/studio", label: "Studio", tag: "Demo" },
   { href: "/about", label: "About" },
 ];
 
@@ -118,6 +120,14 @@ export default function Sidebar() {
       url: "/roadmaps",
       icon: (
         <Map size={20} />
+      ),
+    },
+    {
+      title: "Studio",
+      tag: "Demo",
+      url: "/studio",
+      icon: (
+        <Clapperboard size={20} />
       ),
     },
     {
@@ -263,6 +273,7 @@ export default function Sidebar() {
                     <span className="flex items-center gap-3">
                       {link.icon}
                       {link.title}
+                      {"tag" in link && link.tag && <NavTag>{link.tag}</NavTag>}
                     </span>
 
                     {typeof link.count === "number" && link.count > 0 && (

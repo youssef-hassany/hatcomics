@@ -1,0 +1,449 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  LayoutGrid,
+  Maximize,
+  Minimize,
+  MoveHorizontal,
+  MoveVertical,
+  Scan,
+  SquarePen,
+  X,
+} from "lucide-react";
+import IconButton from "@/components/ui/IconButton";
+import { cn, display } from "@/components/ui/comic";
+import type { ComicPage } from "@/lib/studio/types";
+import { FULL_PAGE, sortPanels, type Box } from "@/lib/studio/panels";
+import { detectPanels } from "@/lib/studio/imageJobs";
+import { PageStore } from "@/lib/studio/pageStore";
+import PanelView from "./PanelView";
+import PanelEditor from "./PanelEditor";
+import PageGrid from "./PageGrid";
+
+type Fit = "screen" | "width";
+type Mode = "page" | "panels";
+type Prefs = { fit: Fit; rtl: boolean; mode: Mode };
+
+const PREFS_KEY = "studio:prefs";
+const DEFAULT_PREFS: Prefs = { fit: "screen", rtl: false, mode: "page" };
+
+function loadPrefs(): Prefs {
+  try {
+    return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") };
+  } catch {
+    return DEFAULT_PREFS;
+  }
+}
+
+function loadPage(key: string, count: number): number {
+  const saved = Number(localStorage.getItem(key));
+  return Number.isInteger(saved) && saved > 0 && saved < count ? saved : 0;
+}
+
+/** Hand-edited panels, stored per page as [x, y, w, h] to keep localStorage small. */
+type Overrides = Record<number, Box[]>;
+
+function loadOverrides(key: string): Overrides {
+  try {
+    const raw = JSON.parse(localStorage.getItem(key) ?? "{}") as Record<string, number[][]>;
+    const out: Overrides = {};
+    for (const [page, list] of Object.entries(raw)) {
+      if (!Array.isArray(list)) continue;
+      out[Number(page)] = list
+        .filter((b) => Array.isArray(b) && b.length === 4 && b.every((n) => typeof n === "number"))
+        .map(([x, y, w, h]) => ({ x, y, w, h }));
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+function saveOverrides(key: string, overrides: Overrides) {
+  const entries = Object.entries(overrides);
+  if (entries.length === 0) return localStorage.removeItem(key);
+  const round = (n: number) => Math.round(n * 10000) / 10000;
+  const raw = Object.fromEntries(
+    entries.map(([page, list]) => [page, list.map((b) => [round(b.x), round(b.y), round(b.w), round(b.h)])])
+  );
+  localStorage.setItem(key, JSON.stringify(raw));
+}
+
+type Props = {
+  title: string;
+  pages: ComicPage[];
+  /** Identifies the file on this device (name + size), for saved page and panels. */
+  fileKey: string;
+  onClose: () => void;
+};
+
+/** Full-screen reader for an opened comic archive: page by page, or panel by panel. */
+export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
+  const progressKey = `studio:page:${fileKey}`;
+  const panelsKey = `studio:panels:${fileKey}`;
+
+  const store = useMemo(() => new PageStore(pages), [pages]);
+  /** The page image on screen; `index` tells which page it belongs to. */
+  const [shown, setShown] = useState<{ index: number; url: string | null } | null>(null);
+  const [index, setIndex] = useState(() => loadPage(progressKey, pages.length));
+  /** Panel within the page; "last" when coming back from the next page. */
+  const [panel, setPanel] = useState<number | "last">(0);
+  const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
+  const [detected, setDetected] = useState<Record<number, Box[]>>({});
+  const [overrides, setOverrides] = useState<Overrides>(() => loadOverrides(panelsKey));
+  const [editing, setEditing] = useState(false);
+  const [chrome, setChrome] = useState(true);
+  const [grid, setGrid] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+
+  const last = pages.length - 1;
+  const { fit, rtl, mode } = prefs;
+  const panelMode = mode === "panels";
+
+  useEffect(() => () => store.dispose(), [store]);
+
+  // Read the current page from the file, then warm up its neighbours so
+  // turning the page is instant. Older pages are released by the store.
+  useEffect(() => {
+    let live = true;
+    localStorage.setItem(progressKey, String(index));
+    scrollRef.current?.scrollTo({ top: 0, left: 0 });
+    store.url(index).then(
+      (url) => live && setShown({ index, url }),
+      (e) => {
+        console.error(`Studio: page ${index + 1} could not be read`, e);
+        if (live) setShown({ index, url: null });
+      }
+    );
+    for (const i of [index + 1, index - 1]) {
+      if (i < 0 || i >= pages.length) continue;
+      store.url(i).then((url) => {
+        new Image().src = url;
+      }, () => {});
+    }
+    return () => {
+      live = false;
+    };
+  }, [index, progressKey, store, pages.length]);
+  const pageUrl = shown?.index === index ? shown.url : undefined;
+
+  // Find panels for this page and its neighbours, so the next page is ready.
+  useEffect(() => {
+    if (!panelMode) return;
+    for (const i of [index, index + 1, index - 1]) {
+      const page = pages[i];
+      if (!page) continue;
+      detectPanels(page).then((boxes) =>
+        setDetected((d) => (i in d ? d : { ...d, [i]: boxes }))
+      );
+    }
+  }, [panelMode, index, pages]);
+
+  useEffect(() => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+  }, [prefs]);
+
+  // The reader covers the page; stop the page behind it from scrolling.
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    rootRef.current?.focus();
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setFullscreen(document.fullscreenElement === rootRef.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+
+  // Panels for this page in reading order. Null while still being found;
+  // a page with no panels is one whole-page step.
+  const rawPanels: Box[] | undefined = overrides[index] ?? detected[index];
+  const steps = useMemo(
+    () => (rawPanels === undefined ? null : rawPanels.length ? sortPanels(rawPanels, rtl) : [FULL_PAGE]),
+    [rawPanels, rtl]
+  );
+  const step = steps ? (panel === "last" ? steps.length - 1 : Math.min(panel, steps.length - 1)) : 0;
+
+  const goTo = (i: number) => {
+    setIndex(Math.max(0, Math.min(last, i)));
+    setPanel(0);
+  };
+  const next = () => {
+    if (panelMode && steps && step < steps.length - 1) return setPanel(step + 1);
+    if (index < last) goTo(index + 1);
+  };
+  const prev = () => {
+    if (panelMode && steps && step > 0) return setPanel(step - 1);
+    if (index > 0) {
+      setIndex(index - 1);
+      setPanel("last");
+    }
+  };
+  // Screen-side helpers: in right-to-left (manga) mode the left side moves forward.
+  const left = rtl ? next : prev;
+  const right = rtl ? prev : next;
+  const atStart = index === 0 && (!panelMode || step === 0);
+  const atEnd = index === last && (!panelMode || !steps || step === steps.length - 1);
+
+  const toggleFullscreen = () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else rootRef.current?.requestFullscreen?.().catch(() => {});
+  };
+
+  const toggleMode = () => {
+    setPrefs((p) => ({ ...p, mode: p.mode === "page" ? "panels" : "page" }));
+    setPanel(0);
+  };
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (editing || e.altKey || e.ctrlKey || e.metaKey) return;
+    // The slider handles its own arrows, and Space/Enter press a focused button;
+    // turning the page as well would skip two steps.
+    const tag = (e.target as HTMLElement).tagName;
+    if (tag === "INPUT" || (tag === "BUTTON" && (e.key === " " || e.key === "Enter"))) return;
+    const handled = (fn: () => void) => {
+      e.preventDefault();
+      fn();
+    };
+    switch (e.key) {
+      case "ArrowLeft":
+        return handled(left);
+      case "ArrowRight":
+        return handled(right);
+      case "PageDown":
+        return handled(next);
+      case "PageUp":
+        return handled(prev);
+      case " ":
+        // In fit-width mode, space scrolls the page first, then turns it.
+        if (!panelMode && fit === "width") {
+          const el = scrollRef.current;
+          if (el && el.scrollTop + el.clientHeight < el.scrollHeight - 4) return;
+        }
+        return handled(e.shiftKey ? prev : next);
+      case "Home":
+        return handled(() => goTo(0));
+      case "End":
+        return handled(() => goTo(last));
+      case "p":
+        return handled(toggleMode);
+      case "f":
+        return handled(toggleFullscreen);
+      case "g":
+        return handled(() => setGrid((g) => !g));
+      case "Escape":
+        // Fullscreen handles its own Escape.
+        if (document.fullscreenElement) return;
+        return handled(grid ? () => setGrid(false) : onClose);
+    }
+  };
+
+  // Tap the outer thirds to turn pages, the middle to show/hide the bars.
+  const onPageClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const { left: x0, width } = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - x0) / width;
+    if (x < 1 / 3) left();
+    else if (x > 2 / 3) right();
+    else setChrome((c) => !c);
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touch.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      // Swiping left drags the next page in from the right, like paper.
+      if (dx < 0) right();
+      else left();
+    }
+  };
+
+  const finishEdit = (nextOverrides: Overrides) => {
+    setOverrides(nextOverrides);
+    saveOverrides(panelsKey, nextOverrides);
+    setPanel(0);
+    setEditing(false);
+    rootRef.current?.focus();
+  };
+  const saveEdit = (boxes: Box[]) => finishEdit({ ...overrides, [index]: boxes });
+  const resetEdit = () => {
+    const nextOverrides = { ...overrides };
+    delete nextOverrides[index];
+    finishEdit(nextOverrides);
+  };
+
+  const barClass = cn(
+    "flex items-center gap-2 bg-black/90 px-3 text-zinc-100 transition-opacity motion-reduce:transition-none",
+    !chrome && !grid && "pointer-events-none opacity-0"
+  );
+  const pageAlt = `Page ${index + 1} of ${pages.length}`;
+
+  return (
+    <div
+      ref={rootRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Reading ${title}`}
+      tabIndex={-1}
+      onKeyDown={onKeyDown}
+      className="fixed inset-0 z-[60] flex flex-col bg-[#0b0b0d] outline-none"
+    >
+      {/* Top bar */}
+      <div className={cn(barClass, "absolute inset-x-0 top-0 z-10 h-14 border-b-2 border-zinc-800")}>
+        <IconButton label="Close reader (Esc)" onClick={onClose}>
+          <X className="h-5 w-5" />
+        </IconButton>
+        <h2 className={`${display.className} min-w-0 flex-1 truncate text-xl tracking-wide`}>{title}</h2>
+        <span className="hidden text-sm font-semibold tabular-nums text-zinc-400 sm:inline">
+          {index + 1} / {pages.length}
+          {panelMode && steps && steps.length > 1 && ` · panel ${step + 1}/${steps.length}`}
+        </span>
+        <IconButton
+          label={panelMode ? "Panel by panel is on (P)" : "Read panel by panel (P)"}
+          aria-pressed={panelMode}
+          onClick={toggleMode}
+          className={cn(panelMode && "text-orange-500 opacity-100")}
+        >
+          <Scan className="h-5 w-5" />
+        </IconButton>
+        {panelMode ? (
+          <IconButton
+            label="Edit this page's panels"
+            onClick={() => setEditing(true)}
+            disabled={rawPanels === undefined}
+          >
+            <SquarePen className="h-5 w-5" />
+          </IconButton>
+        ) : (
+          <IconButton
+            label={fit === "screen" ? "Fit to width" : "Fit to screen"}
+            onClick={() => setPrefs((p) => ({ ...p, fit: p.fit === "screen" ? "width" : "screen" }))}
+          >
+            {fit === "screen" ? <MoveHorizontal className="h-5 w-5" /> : <MoveVertical className="h-5 w-5" />}
+          </IconButton>
+        )}
+        <IconButton
+          label={rtl ? "Reading right to left (manga). Switch to left to right" : "Reading left to right. Switch to right to left (manga)"}
+          aria-pressed={rtl}
+          onClick={() => setPrefs((p) => ({ ...p, rtl: !p.rtl }))}
+          className="text-xs"
+        >
+          {rtl ? "RTL" : "LTR"}
+        </IconButton>
+        <IconButton label="All pages (G)" aria-pressed={grid} onClick={() => setGrid((g) => !g)}>
+          <LayoutGrid className="h-5 w-5" />
+        </IconButton>
+        <IconButton label={fullscreen ? "Exit full screen (F)" : "Full screen (F)"} onClick={toggleFullscreen}>
+          {fullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+        </IconButton>
+      </div>
+
+      {/* Page */}
+      {panelMode ? (
+        <div className="flex-1 overflow-hidden" onClick={onPageClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+          {pageUrl && (
+            <PanelView
+              src={pageUrl}
+              box={steps ? steps[step] : FULL_PAGE}
+              insetY={chrome ? 56 : 0}
+              alt={pageAlt}
+            />
+          )}
+        </div>
+      ) : (
+        <div
+          ref={scrollRef}
+          className={cn("flex-1 overflow-auto", fit === "screen" && "overflow-hidden")}
+          onClick={onPageClick}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
+          {pageUrl && (
+            // Blob URLs from the user's own file: next/image can't optimise these.
+            <img
+              key={index}
+              src={pageUrl}
+              alt={pageAlt}
+              draggable={false}
+              className={cn(
+                "mx-auto select-none",
+                fit === "screen" ? "h-full w-full object-contain" : "w-full max-w-5xl"
+              )}
+            />
+          )}
+        </div>
+      )}
+
+      {/* Bottom bar */}
+      <div className={cn(barClass, "absolute inset-x-0 bottom-0 z-10 h-14 border-t-2 border-zinc-800")}>
+        <IconButton label={rtl ? "Next" : "Previous"} onClick={left} disabled={rtl ? atEnd : atStart}>
+          <ChevronLeft className="h-5 w-5" />
+        </IconButton>
+        <input
+          type="range"
+          min={0}
+          max={last}
+          value={index}
+          onChange={(e) => goTo(Number(e.target.value))}
+          aria-label="Page"
+          aria-valuetext={pageAlt}
+          dir={rtl ? "rtl" : "ltr"}
+          className="min-w-0 flex-1 accent-orange-600"
+        />
+        <span className="w-16 text-center text-sm font-semibold tabular-nums text-zinc-400 sm:hidden">
+          {index + 1}/{pages.length}
+        </span>
+        <IconButton label={rtl ? "Previous" : "Next"} onClick={right} disabled={rtl ? atStart : atEnd}>
+          <ChevronRight className="h-5 w-5" />
+        </IconButton>
+      </div>
+
+      {/* All pages */}
+      {grid && (
+        <PageGrid
+          store={store}
+          count={pages.length}
+          current={index}
+          rtl={rtl}
+          onPick={(i) => {
+            goTo(i);
+            setGrid(false);
+          }}
+        />
+      )}
+
+      {editing && pageUrl && (
+        <PanelEditor
+          src={pageUrl}
+          page={index + 1}
+          initial={rawPanels ?? []}
+          rtl={rtl}
+          edited={index in overrides}
+          onSave={saveEdit}
+          onReset={resetEdit}
+          onCancel={() => {
+            setEditing(false);
+            rootRef.current?.focus();
+          }}
+        />
+      )}
+    </div>
+  );
+}
