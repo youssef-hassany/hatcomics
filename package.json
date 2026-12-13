@@ -8,7 +8,7 @@
     "start": "next start -p 3300",
     "dev:prod": "dotenv -e .env.production -- next dev",
     "lint": "next lint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate && node scripts/copy-unrar-wasm.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.857.0",
@@ -24,10 +24,12 @@
     "axios": "^1.12.2",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "fflate": "^0.8.4",
     "formidable": "^3.5.4",
     "framer-motion": "^12.23.6",
     "lucide-react": "^0.513.0",
     "next": "^15.5.7",
+    "node-unrar-js": "^2.0.2",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "sharp": "^0.34.5",

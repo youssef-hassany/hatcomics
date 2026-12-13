@@ -190,6 +190,13 @@ export const SECTIONS = {
     description:
       "Comic stores, content creators, translators and pages from the Arab comics scene, collected by HatComics.",
   },
+  studio: {
+    path: "/studio",
+    title: "Studio: read CBZ & CBR comics",
+    label: "Studio",
+    description:
+      "Demo: read your own CBZ (any size) and CBR (up to 100 MB) comic files in the browser, page by page or panel by panel with automatic panel detection. Manga right-to-left mode, page grid, and it remembers your page. Files are never uploaded.",
+  },
   about: {
     path: "/about",
     title: "About",

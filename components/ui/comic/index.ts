@@ -15,4 +15,4 @@ export { StarRating } from "./StarRating";
 export { ComicCoverCard } from "./ComicCoverCard";
 export { EmptyState } from "./EmptyState";
 export { Skeleton } from "./Skeleton";
-export { ComicNavbar } from "./ComicNavbar";
+export { ComicNavbar, NavTag } from "./ComicNavbar";
