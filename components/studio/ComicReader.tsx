@@ -12,6 +12,7 @@ import {
   MoveHorizontal,
   MoveVertical,
   Scan,
+  Sparkles,
   SquarePen,
   X,
 } from "lucide-react";
@@ -25,18 +26,21 @@ import PanelView from "./PanelView";
 import PanelEditor from "./PanelEditor";
 import PageGrid from "./PageGrid";
 import MusicPanel from "./MusicPanel";
+import MotionPanel from "./MotionPanel";
+import { DEFAULT_MOTION, type Motion } from "@/lib/studio/motion";
 import { MusicPlayer, type MusicState } from "@/lib/studio/musicPlayer";
 
 type Fit = "screen" | "width";
 type Mode = "page" | "panels";
-type Prefs = { fit: Fit; rtl: boolean; mode: Mode; volume: number; musicMood: string | null };
+type Prefs = { fit: Fit; rtl: boolean; mode: Mode; volume: number; musicMood: string | null; motion: Motion };
 
 const PREFS_KEY = "studio:prefs";
-const DEFAULT_PREFS: Prefs = { fit: "screen", rtl: false, mode: "page", volume: 0.6, musicMood: null };
+const DEFAULT_PREFS: Prefs = { fit: "screen", rtl: false, mode: "page", volume: 0.6, musicMood: null, motion: DEFAULT_MOTION };
 
 function loadPrefs(): Prefs {
   try {
-    return { ...DEFAULT_PREFS, ...JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}") };
+    const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? "{}");
+    return { ...DEFAULT_PREFS, ...saved, motion: { ...DEFAULT_MOTION, ...saved.motion } };
   } catch {
     return DEFAULT_PREFS;
   }
@@ -103,6 +107,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
   const [grid, setGrid] = useState(false);
   const [music, setMusic] = useState<MusicState | null>(null);
   const [musicOpen, setMusicOpen] = useState(false);
+  const [motionOpen, setMotionOpen] = useState(false);
   const playerRef = useRef<MusicPlayer | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -209,6 +214,12 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
   );
   const step = steps ? (panel === "last" ? steps.length - 1 : Math.min(panel, steps.length - 1)) : 0;
 
+  // Panel mode keeps the previous page (and its framing) on screen while the
+  // next one is read, so PanelView stays mounted and can transition between them.
+  const lastPanelShown = useRef<{ src: string; box: Box } | null>(null);
+  if (pageUrl) lastPanelShown.current = { src: pageUrl, box: steps ? steps[step] : FULL_PAGE };
+  const panelShown = lastPanelShown.current;
+
   const goTo = (i: number) => {
     setIndex(Math.max(0, Math.min(last, i)));
     setPanel(0);
@@ -284,6 +295,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
         // Fullscreen handles its own Escape.
         if (document.fullscreenElement) return;
         if (musicOpen) return handled(() => setMusicOpen(false));
+        if (motionOpen) return handled(() => setMotionOpen(false));
         return handled(grid ? () => setGrid(false) : onClose);
     }
   };
@@ -331,7 +343,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
 
   const barClass = cn(
     "flex items-center gap-2 bg-black/90 px-3 text-zinc-100 transition-opacity motion-reduce:transition-none",
-    !chrome && !grid && !musicOpen && "pointer-events-none opacity-0"
+    !chrome && !grid && !musicOpen && !motionOpen && "pointer-events-none opacity-0"
   );
   const pageAlt = `Page ${index + 1} of ${pages.length}`;
 
@@ -363,6 +375,19 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
         >
           <Scan className="h-5 w-5" />
         </IconButton>
+        {panelMode && (
+          <IconButton
+            label="Panel transitions"
+            aria-pressed={motionOpen}
+            aria-expanded={motionOpen}
+            onClick={() => {
+              setMotionOpen((o) => !o);
+              setMusicOpen(false);
+            }}
+          >
+            <Sparkles className="h-5 w-5" />
+          </IconButton>
+        )}
         {panelMode ? (
           <IconButton
             label="Edit this page's panels"
@@ -394,7 +419,10 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
           label={music?.playing ? "Music is playing (M to pause)" : "Music"}
           aria-pressed={musicOpen}
           aria-expanded={musicOpen}
-          onClick={() => setMusicOpen((o) => !o)}
+          onClick={() => {
+            setMusicOpen((o) => !o);
+            setMotionOpen(false);
+          }}
           className={cn(music?.playing && "text-orange-500 opacity-100")}
         >
           <Music className="h-5 w-5" />
@@ -410,12 +438,13 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
       {/* Page */}
       {panelMode ? (
         <div className="flex-1 overflow-hidden" onClick={onPageClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-          {pageUrl && (
+          {panelShown && (
             <PanelView
-              src={pageUrl}
-              box={steps ? steps[step] : FULL_PAGE}
+              src={panelShown.src}
+              box={panelShown.box}
               insetY={chrome ? 56 : 0}
               alt={pageAlt}
+              motion={prefs.motion}
             />
           )}
         </div>
@@ -466,6 +495,10 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
           <ChevronRight className="h-5 w-5" />
         </IconButton>
       </div>
+
+      {motionOpen && panelMode && (
+        <MotionPanel motion={prefs.motion} onChange={(motion) => setPrefs((p) => ({ ...p, motion }))} />
+      )}
 
       {musicOpen && (
         <MusicPanel
