@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FileArchive, Loader2 } from "lucide-react";
 import { ComicButton, ComicPanel, FormMessage, cn, display } from "@/components/ui/comic";
 import ComicReader from "./ComicReader";
@@ -10,6 +10,15 @@ import { MAX_RAR_MB } from "@/lib/studio/limits";
 import type { ComicPage } from "@/lib/studio/types";
 
 const ACCEPT = ".cbz,.cbr,.zip,.rar,application/vnd.comicbook+zip,application/vnd.comicbook-rar";
+
+/**
+ * iOS doesn't know .cbz/.cbr, so with an `accept` filter its file picker greys
+ * those files out. iPhone and iPad get no filter; the file's bytes are checked
+ * after picking anyway. (iPadOS reports itself as a Mac, hence the touch check.)
+ */
+const isAppleMobile = () =>
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 type State =
   | { kind: "idle"; error?: string }
@@ -22,6 +31,11 @@ const titleOf = (name: string) => name.replace(/\.(cbz|cbr|zip|rar)$/i, "");
 export default function StudioOpener() {
   const [state, setState] = useState<State>({ kind: "idle" });
   const [dragging, setDragging] = useState(false);
+  // Decided after mount: the server render can't know the device.
+  const [accept, setAccept] = useState<string | undefined>(ACCEPT);
+  useEffect(() => {
+    if (isAppleMobile()) setAccept(undefined);
+  }, []);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const open = async (file: File | undefined) => {
@@ -86,7 +100,7 @@ export default function StudioOpener() {
         <input
           ref={inputRef}
           type="file"
-          accept={ACCEPT}
+          accept={accept}
           className="sr-only"
           tabIndex={-1}
           aria-hidden="true"
