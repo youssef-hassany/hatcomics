@@ -1,6 +1,13 @@
 import type { NextConfig } from "next";
 
+// Studio's reading music lives in R2 under studio-music/ (scripts/upload-studio-music.mjs).
+// Derived from the existing R2_PUBLIC_URL at build time, so no extra variable is needed.
+const studioMusicUrl =
+  process.env.NEXT_PUBLIC_STUDIO_MUSIC_URL ||
+  (process.env.R2_PUBLIC_URL ? `${process.env.R2_PUBLIC_URL.replace(/\/$/, "")}/studio-music` : "");
+
 const nextConfig: NextConfig = {
+  env: { STUDIO_MUSIC_URL: studioMusicUrl },
   images: {
     remotePatterns: [
       {

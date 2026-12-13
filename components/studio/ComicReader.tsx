@@ -4,7 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
+  Download,
   LayoutGrid,
+  Music,
   Maximize,
   Minimize,
   MoveHorizontal,
@@ -22,13 +24,15 @@ import { PageStore } from "@/lib/studio/pageStore";
 import PanelView from "./PanelView";
 import PanelEditor from "./PanelEditor";
 import PageGrid from "./PageGrid";
+import MusicPanel from "./MusicPanel";
+import { MusicPlayer, type MusicState } from "@/lib/studio/musicPlayer";
 
 type Fit = "screen" | "width";
 type Mode = "page" | "panels";
-type Prefs = { fit: Fit; rtl: boolean; mode: Mode };
+type Prefs = { fit: Fit; rtl: boolean; mode: Mode; volume: number; musicMood: string | null };
 
 const PREFS_KEY = "studio:prefs";
-const DEFAULT_PREFS: Prefs = { fit: "screen", rtl: false, mode: "page" };
+const DEFAULT_PREFS: Prefs = { fit: "screen", rtl: false, mode: "page", volume: 0.6, musicMood: null };
 
 function loadPrefs(): Prefs {
   try {
@@ -97,6 +101,9 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
   const [editing, setEditing] = useState(false);
   const [chrome, setChrome] = useState(true);
   const [grid, setGrid] = useState(false);
+  const [music, setMusic] = useState<MusicState | null>(null);
+  const [musicOpen, setMusicOpen] = useState(false);
+  const playerRef = useRef<MusicPlayer | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -107,6 +114,34 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
   const panelMode = mode === "panels";
 
   useEffect(() => () => store.dispose(), [store]);
+
+  // Music stops when the reader closes.
+  useEffect(
+    () => () => {
+      playerRef.current?.dispose();
+      playerRef.current = null;
+    },
+    []
+  );
+
+  const player = () => (playerRef.current ??= new MusicPlayer(prefs.volume, setMusic));
+  const playMusic = (moodId?: string) => {
+    const mood = moodId ?? playerRef.current?.current.mood?.id ?? prefs.musicMood ?? undefined;
+    void player().play(mood);
+    if (mood) setPrefs((p) => ({ ...p, musicMood: mood }));
+  };
+  /** Save the page on screen, e.g. "Spider-Man 001 - page 7.jpg". */
+  const downloadPage = () => {
+    if (!pageUrl) return;
+    const ext = pages[index].name.split(".").pop()?.toLowerCase() || "jpg";
+    const safeTitle = title.replace(/[\\/:*?"<>|]+/g, " ").trim() || "page";
+    const a = document.createElement("a");
+    a.href = pageUrl;
+    a.download = `${safeTitle} - page ${index + 1}.${ext}`;
+    a.click();
+  };
+
+  const toggleMusic = () => (music?.playing ? player().pause() : playMusic());
 
   // Read the current page from the file, then warm up its neighbours so
   // turning the page is instant. Older pages are released by the store.
@@ -239,11 +274,16 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
         return handled(toggleMode);
       case "f":
         return handled(toggleFullscreen);
+      case "m":
+        return handled(toggleMusic);
+      case "d":
+        return handled(downloadPage);
       case "g":
         return handled(() => setGrid((g) => !g));
       case "Escape":
         // Fullscreen handles its own Escape.
         if (document.fullscreenElement) return;
+        if (musicOpen) return handled(() => setMusicOpen(false));
         return handled(grid ? () => setGrid(false) : onClose);
     }
   };
@@ -291,7 +331,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
 
   const barClass = cn(
     "flex items-center gap-2 bg-black/90 px-3 text-zinc-100 transition-opacity motion-reduce:transition-none",
-    !chrome && !grid && "pointer-events-none opacity-0"
+    !chrome && !grid && !musicOpen && "pointer-events-none opacity-0"
   );
   const pageAlt = `Page ${index + 1} of ${pages.length}`;
 
@@ -346,6 +386,18 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
           className="text-xs"
         >
           {rtl ? "RTL" : "LTR"}
+        </IconButton>
+        <IconButton label="Download this page (D)" onClick={downloadPage} disabled={!pageUrl}>
+          <Download className="h-5 w-5" />
+        </IconButton>
+        <IconButton
+          label={music?.playing ? "Music is playing (M to pause)" : "Music"}
+          aria-pressed={musicOpen}
+          aria-expanded={musicOpen}
+          onClick={() => setMusicOpen((o) => !o)}
+          className={cn(music?.playing && "text-orange-500 opacity-100")}
+        >
+          <Music className="h-5 w-5" />
         </IconButton>
         <IconButton label="All pages (G)" aria-pressed={grid} onClick={() => setGrid((g) => !g)}>
           <LayoutGrid className="h-5 w-5" />
@@ -414,6 +466,19 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
           <ChevronRight className="h-5 w-5" />
         </IconButton>
       </div>
+
+      {musicOpen && (
+        <MusicPanel
+          state={music ?? { playing: false, mood: null, track: null, volume: prefs.volume, error: null }}
+          onPlay={playMusic}
+          onPause={() => player().pause()}
+          onSkip={() => player().skip()}
+          onVolume={(v) => {
+            player().setVolume(v);
+            setPrefs((p) => ({ ...p, volume: v }));
+          }}
+        />
+      )}
 
       {/* All pages */}
       {grid && (
