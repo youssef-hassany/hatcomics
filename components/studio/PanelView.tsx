@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FULL_PAGE, type Box } from "@/lib/studio/panels";
 import type { Motion } from "@/lib/studio/motion";
+import PageFlip from "./PageFlip";
 
 /** Space kept around a panel, in screen pixels. */
 const PAD = 16;
@@ -29,7 +30,15 @@ const INK_SHADOW = "#ea580c";
 type View = { tx: number; ty: number; s: number; r: number };
 type Size = { w: number; h: number };
 type Rect = { left: string; top: string; width: string; height: string };
-type Ghost = { src: string; w: number; h: number; transform: string; spot: Rect };
+type Ghost = {
+  src: string;
+  w: number;
+  h: number;
+  transform: string;
+  spot: Rect;
+  /** Turn over like paper (around this edge) instead of dissolving into dots. */
+  flip: "left" | "right" | null;
+};
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 const sameBox = (a: Box, b: Box) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
@@ -73,6 +82,9 @@ type Props = {
   insetY: number;
   alt: string;
   motion: Motion;
+  /** 1 when the last page change went forward, -1 when it went back. */
+  turn: 1 | -1;
+  rtl: boolean;
 };
 
 /**
@@ -81,7 +93,7 @@ type Props = {
  * into its first panel. Animations are driven imperatively (Web Animations API)
  * so a move can have several stages and be interrupted mid-way.
  */
-export default function PanelView({ src, box, insetY, alt, motion }: Props) {
+export default function PanelView({ src, box, insetY, alt, motion, turn, rtl }: Props) {
   const frameRef = useRef<HTMLDivElement>(null);
   const camRef = useRef<HTMLDivElement>(null);
   const driftRef = useRef<HTMLDivElement>(null);
@@ -102,6 +114,10 @@ export default function PanelView({ src, box, insetY, alt, motion }: Props) {
   const lastImage = useRef<Size | null>(null);
 
   const cinematic = motion.style === "cinematic" && !reducedMotion;
+  const flipOn = motion.flip && !reducedMotion;
+  // Read when the page changes, without re-running that effect.
+  const direction = useRef({ turn, rtl });
+  direction.current = { turn, rtl };
   const ready = image?.src === src && view.w > 0;
 
   useEffect(() => {
@@ -129,18 +145,22 @@ export default function PanelView({ src, box, insetY, alt, motion }: Props) {
     prevSrc.current = src;
     if (!old || old === src) return;
     const last = placed.current;
-    if (!cinematic || !motion.halftone || !last || !lastImage.current || !camRef.current) {
+    if (!(flipOn || (cinematic && motion.halftone)) || !last || !lastImage.current || !camRef.current) {
       setGhost(null);
       return;
     }
-    setGhost({ src: old, ...lastImage.current, transform: getComputedStyle(camRef.current).transform, spot: last.spot });
-  }, [src, cinematic, motion.halftone]);
+    // The spine is on the left when reading forward left to right.
+    const { turn: t, rtl: r } = direction.current;
+    const flip = flipOn ? ((t > 0) !== r ? "left" : "right") : null;
+    setGhost({ src: old, ...lastImage.current, transform: getComputedStyle(camRef.current).transform, spot: last.spot, flip });
+  }, [src, cinematic, flipOn, motion.halftone]);
 
   // New page: show it whole (after the old page dissolves), then dive in.
   useEffect(() => {
     setEntered(false);
     if (!ready) return;
     let raf = 0;
+    if (ghost?.flip) return; // PageFlip clears the ghost when it has turned.
     if (ghost) {
       const t0 = performance.now();
       const step = (t: number) => {
@@ -315,7 +335,18 @@ export default function PanelView({ src, box, insetY, alt, motion }: Props) {
         </div>
       </div>
 
-      {ghost && (
+      {ghost?.flip && (
+        <PageFlip rect={{ left: 0, top: 0, width: view.w, height: view.h }} origin={ghost.flip} play={ready} onDone={() => setGhost(null)}>
+          <div className="absolute inset-0 overflow-hidden bg-[#0b0b0d]">
+            <div className="absolute left-0 top-0 origin-top-left" style={{ transform: ghost.transform }}>
+              <img src={ghost.src} alt="" decoding="sync" className="block max-w-none" style={{ width: ghost.w, height: ghost.h }} />
+              <div className="absolute" style={{ ...ghost.spot, boxShadow: DIM }} />
+            </div>
+          </div>
+        </PageFlip>
+      )}
+
+      {ghost && !ghost.flip && (
         <div
           ref={ghostRef}
           aria-hidden="true"

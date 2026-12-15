@@ -10,7 +10,9 @@ export type Motion = {
   drift: boolean;
   /** The panel's border draws itself in when the camera lands. */
   ink: boolean;
-  /** The old page dissolves into halftone dots when the page changes. */
+  /** The old page turns over its spine like paper when the page changes. */
+  flip: boolean;
+  /** The old page dissolves into halftone dots when the page changes (panel mode, when flip is off). */
   halftone: boolean;
 };
 
@@ -19,6 +21,7 @@ export const DEFAULT_MOTION: Motion = {
   camera: true,
   drift: true,
   ink: true,
+  flip: true,
   halftone: true,
 };
 
@@ -26,5 +29,5 @@ export const MOTION_EFFECTS: { key: Exclude<keyof Motion, "style">; label: strin
   { key: "camera", label: "Camera moves" },
   { key: "drift", label: "Slow drift" },
   { key: "ink", label: "Panel ink-in" },
-  { key: "halftone", label: "Halftone page change" },
+  { key: "halftone", label: "Halftone page change (with flip off)" },
 ];
