@@ -21,6 +21,13 @@ export const Modal: React.FC<ModalProps> = ({
 }) => {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
+  // Latest onClose, read through a ref: callers usually pass a new function
+  // each render, and re-running the effect below would move focus off
+  // whatever input the user is typing in.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  });
 
   // Close on Escape, lock page scroll, and restore focus when closed
   useEffect(() => {
@@ -32,7 +39,7 @@ export const Modal: React.FC<ModalProps> = ({
     panelRef.current?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
     };
     document.addEventListener("keydown", onKeyDown);
 
@@ -41,7 +48,7 @@ export const Modal: React.FC<ModalProps> = ({
       document.body.style.overflow = previousOverflow;
       previouslyFocused?.focus?.();
     };
-  }, [isOpen, onClose]);
+  }, [isOpen]);
 
   if (typeof window === "undefined") return null;
 
