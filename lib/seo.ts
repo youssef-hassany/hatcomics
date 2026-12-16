@@ -51,6 +51,17 @@ export function excerpt(text: string, max = 160): string {
   return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,.;:،-]+$/, "")}…`;
 }
 
+/**
+ * "ar" when most letters in the text are Arabic, else "en". Members write in
+ * either; this tells search engines which language a page is in.
+ */
+export function languageOf(text: string | null | undefined): "ar" | "en" {
+  if (!text) return "en";
+  const arabic = text.match(/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g)?.length ?? 0;
+  const latin = text.match(/[A-Za-z]/g)?.length ?? 0;
+  return arabic > latin ? "ar" : "en";
+}
+
 /** First <img src> in rich-text HTML, if any. */
 export function firstImage(html: string | null | undefined): string | null {
   const match = html?.match(/<img[^>]+src=["']([^"']+)["']/i);
@@ -76,6 +87,8 @@ type PageMetaInput = {
   authors?: string[];
   /** Keep the page out of search results (private, drafts, forms). */
   noIndex?: boolean;
+  /** Language of the page's main content. */
+  lang?: "ar" | "en";
 };
 
 /**
@@ -93,6 +106,7 @@ export function pageMetadata({
   modifiedTime,
   authors,
   noIndex,
+  lang = "en",
 }: PageMetaInput): Metadata {
   const images = [{ url: image, ...OG_SIZE, alt: imageAlt ?? title }];
   return {
@@ -105,8 +119,8 @@ export function pageMetadata({
       description,
       url: path,
       siteName: SITE_NAME,
-      locale: "en_US",
-      alternateLocale: ["ar_EG"],
+      locale: lang === "ar" ? "ar_EG" : "en_US",
+      alternateLocale: [lang === "ar" ? "en_US" : "ar_EG"],
       images,
       ...(type === "article"
         ? {
@@ -196,6 +210,13 @@ export const SECTIONS = {
     label: "Studio",
     description:
       "Demo: read your own CBZ (any size) and CBR (up to 100 MB) comic files in the browser, page by page or panel by panel with automatic panel detection. Manga right-to-left mode, page grid, and it remembers your page. Files are never uploaded.",
+  },
+  browse: {
+    path: "/browse",
+    title: "Browse comics by publisher and character",
+    label: "Browse",
+    description:
+      "Every comic in the HatComics library, by publisher and by character, with readers' ratings and review counts. Open any comic for its releases, reviews and book club.",
   },
   about: {
     path: "/about",

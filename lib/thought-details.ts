@@ -1,0 +1,38 @@
+import "server-only";
+import { prisma } from "@/lib/db";
+
+/**
+ * One book-club thought as its page shows it. Shared by the API and the page,
+ * which renders it on the server. Pass null for anonymous viewers.
+ */
+export async function getThoughtDetails(thoughtId: string, userId: string | null) {
+  const data = await prisma.post.findFirst({
+    where: { id: thoughtId },
+    select: {
+      id: true,
+      content: true,
+      attachments: true,
+      hasSpoiler: true,
+      createdAt: true,
+      updatedAt: true,
+      user: {
+        select: {
+          id: true,
+          fullname: true,
+          username: true,
+          photo: true,
+          points: true,
+          role: true,
+        },
+      },
+      comic: { select: { id: true, name: true } },
+      // The viewer's own like only (empty id matches none)
+      likes: { where: { userId: userId ?? "" }, select: { userId: true } },
+      _count: { select: { bookmarks: true, likes: true, comments: true } },
+    },
+  });
+  if (!data) return null;
+
+  const { likes, ...thought } = data;
+  return { ...thought, isLikedByCurrentUser: likes.length > 0 };
+}

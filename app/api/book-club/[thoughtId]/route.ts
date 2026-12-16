@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { getThoughtDetails } from "@/lib/thought-details";
 
 export async function GET(
   request: NextRequest,
@@ -17,50 +17,7 @@ export async function GET(
       );
     }
 
-    const data = await prisma.post.findFirst({
-      where: {
-        id: thoughtId,
-      },
-      select: {
-        id: true,
-        content: true,
-        attachments: true,
-        hasSpoiler: true,
-        createdAt: true,
-        user: {
-          select: {
-            id: true,
-            fullname: true,
-            username: true,
-            photo: true,
-            points: true,
-            role: true,
-          },
-        },
-        ...(userId && {
-          likes: {
-            where: { userId: userId }, // Only get current user's like
-            select: { userId: true },
-          },
-        }),
-
-        _count: {
-          select: {
-            bookmarks: true,
-            likes: true,
-            comments: true,
-          },
-        },
-      },
-    });
-
-    const thought = data
-      ? {
-          ...data,
-          // Only check if logged in user has liked/bookmarked
-          isLikedByCurrentUser: userId ? (data.likes?.length || 0) > 0 : false,
-        }
-      : data;
+    const thought = await getThoughtDetails(thoughtId, userId);
 
     return NextResponse.json(
       { status: "success", data: thought },

@@ -12,8 +12,9 @@ const getThought = async (thoughtId: string) => {
   }
 };
 
-export const useGetThought = (thoughtId: string) => {
+export const useGetThought = (thoughtId: string, initialData?: ThoughtPreview) => {
   return useQuery({
+    initialData,
     queryKey: ["thought", thoughtId],
     queryFn: () => getThought(thoughtId),
   });

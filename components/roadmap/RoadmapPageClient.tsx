@@ -19,11 +19,18 @@ import {
   SectionHeading,
   display,
 } from "@/components/ui/comic";
+import { RoadmapType } from "@/types/Roadmap";
 
-const RoadmapPageClient: React.FC = () => {
+interface Props {
+  /** Rendered on the server, so the reading order is in the HTML. */
+  initialRoadmap?: RoadmapType;
+}
+
+const RoadmapPageClient = ({ initialRoadmap }: Props) => {
   const { id: roadmapId } = useParams();
   const { data: roadmap, isLoading } = useGetRoadmapDetails(
     roadmapId as string,
+    initialRoadmap,
   );
   const { data: loggedInUser } = useGetLoggedInUser();
 

@@ -16,6 +16,10 @@ import {
   StarRating,
   display,
 } from "@/components/ui/comic";
+import { reviewService } from "@/services/review.service";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbs, graph, releaseNode, reviewNode } from "@/lib/jsonld";
+import type { Review } from "@/types/Review";
 
 type Props = {
   params: Promise<{ id: string; releaseId: string }>;
@@ -50,7 +54,7 @@ const page = async ({ params }: Props) => {
 
   // Prev/next stay within the same type (issues with issues, volumes with volumes),
   // in the same natural order the comic page uses (1, 2, ... 10, Annual).
-  const [siblings, existingReview] = await Promise.all([
+  const [siblings, existingReview, reviews] = await Promise.all([
     prisma.release.findMany({
       where: { comicId: id, releaseType: release.releaseType },
       select: {
@@ -67,7 +71,25 @@ const page = async ({ params }: Props) => {
           select: { id: true },
         })
       : null,
+    // Server-rendered so crawlers see the reviews too.
+    reviewService.listByComic(userId, id, releaseId),
   ]);
+  const initialReviews = JSON.parse(JSON.stringify(reviews)) as Review[];
+
+  const comicPath = `/comics/${id}`;
+  const structuredData = graph(
+    {
+      ...releaseNode(release.comic, release),
+      description: release.description ?? undefined,
+      review: reviews.slice(0, 10).map((r) => reviewNode(r)),
+    },
+    breadcrumbs([
+      { name: "HatComics", path: "/" },
+      { name: "Browse", path: "/browse" },
+      { name: release.comic.name, path: comicPath },
+      { name: release.title, path: `${comicPath}/releases/${release.id}` },
+    ]),
+  );
 
   const ordered = sortReleases(siblings);
   const index = ordered.findIndex((r) => r.id === release.id);
@@ -86,6 +108,7 @@ const page = async ({ params }: Props) => {
 
   return (
     <>
+      <JsonLd data={structuredData} />
       {/* Header */}
       <HalftoneSection variant="ink" width="6xl" className="pb-14 pt-16 md:pt-10">
         <Link
@@ -196,7 +219,11 @@ const page = async ({ params }: Props) => {
           initialReviewed={!!existingReview}
         />
         <div className="mt-10">
-          <ComicReviewsList comicId={id} releaseId={release.id} />
+          <ComicReviewsList
+            comicId={id}
+            releaseId={release.id}
+            initialReviews={initialReviews}
+          />
         </div>
       </HalftoneSection>
     </>

@@ -37,6 +37,7 @@ interface Props {
   comicImage?: string | null; // fallback cover for releases without one
   canManage?: boolean; // shows the "Add release" button
   defaultOpen?: boolean; // whether the section starts expanded
+  initialReleases?: Release[]; // rendered on the server, before the API answers
 }
 
 const ComicReleases = ({
@@ -44,8 +45,12 @@ const ComicReleases = ({
   comicImage,
   canManage = false,
   defaultOpen = true,
+  initialReleases,
 }: Props) => {
-  const { data: releases, isPending } = useGetComicReleases(comicId);
+  const { data: releases, isPending } = useGetComicReleases(
+    comicId,
+    initialReleases,
+  );
 
   const [isOpen, setIsOpen] = useState(defaultOpen);
   const [activeType, setActiveType] = useState<string | null>(null);

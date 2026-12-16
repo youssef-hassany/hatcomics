@@ -1,11 +1,16 @@
 import { getPostShare, notFoundMetadata, shareMetadata } from "@/lib/share";
 import PostContent from "@/components/posts/PostContent";
-import { prisma } from "@/lib/db";
 import { Metadata } from "next";
 import React from "react";
 import { ArrowLeft, SearchX } from "lucide-react";
+import { auth } from "@clerk/nextjs/server";
 import StatusScreen from "@/components/ui/StatusScreen";
 import { ComicButton } from "@/components/ui/comic";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbs, forumPost, graph } from "@/lib/jsonld";
+import { getPostDetails } from "@/lib/post-details";
+import { firstImage } from "@/lib/seo";
+import type { PostWithUser } from "@/types/Post";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -20,17 +25,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const page = async ({ params }: Props) => {
   const { id } = await params;
+  const { userId } = await auth();
 
-  const post = await prisma.post.findFirst({
-    where: { id },
-    select: {
-      id: true,
-      content: true,
-      user: true,
-      title: true,
-      createdAt: true,
-    },
-  });
+  // The whole post is rendered on the server so its text is in the HTML.
+  const post = await getPostDetails(id, userId);
 
   if (!post) {
     return (
@@ -50,9 +48,31 @@ const page = async ({ params }: Props) => {
     );
   }
 
+  const path = `/posts/${post.id}`;
+  const structuredData = graph(
+    forumPost({
+      path,
+      headline: post.title,
+      html: post.content,
+      author: post.user,
+      datePublished: post.createdAt,
+      dateModified: post.updatedAt,
+      image: firstImage(post.content),
+      comments: post._count.comments,
+      likes: post._count.likes,
+    }),
+    breadcrumbs([
+      { name: "HatComics", path: "/" },
+      { name: "Posts", path: "/posts" },
+      { name: post.title || "Post", path },
+    ]),
+  );
+
   return (
-    // @ts-expect-error: bla bla bla bla bla
-    <PostContent initialPost={post} />
+    <>
+      {!post.isDraft && <JsonLd data={structuredData} />}
+      <PostContent initialPost={JSON.parse(JSON.stringify(post)) as PostWithUser} />
+    </>
   );
 };
 

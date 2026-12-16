@@ -11,8 +11,9 @@ const getPost = async (postId: string) => {
   }
 };
 
-export const useGetPostById = (postId: string) => {
+export const useGetPostById = (postId: string, initialData?: PostWithUser) => {
   return useQuery({
+    initialData,
     queryKey: [postId],
     queryFn: () => getPost(postId),
   });

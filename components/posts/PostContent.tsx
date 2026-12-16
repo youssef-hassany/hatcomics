@@ -2,7 +2,7 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { Post, PostPreview } from "@/types/Post";
+import { PostPreview, PostWithUser } from "@/types/Post";
 import { useGetPostById } from "@/hooks/posts/useGetPostById";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import PostContentSkeleton from "./PostContentSkeleton";
@@ -22,7 +22,7 @@ import { HalftoneSection, SectionHeading } from "@/components/ui/comic";
 import { resolveActiveBadge } from "@/lib/active-badge-resolver";
 
 interface PostContentProps {
-  initialPost: Post;
+  initialPost: PostWithUser;
 }
 
 export const BackToPosts = () => (
@@ -38,7 +38,9 @@ export const BackToPosts = () => (
 const PostContent = ({ initialPost }: PostContentProps) => {
   const [isEditing, setIsEditing] = useState(false);
 
-  const { data: post, isPending } = useGetPostById(initialPost.id);
+  // initialPost is the full post rendered on the server, so readers and
+  // crawlers get the text without waiting for the API.
+  const { data: post, isPending } = useGetPostById(initialPost.id, initialPost);
   const { data: loggedInUser } = useGetLoggedInUser();
 
   const isOwner = loggedInUser?.id === post?.userId;

@@ -18,6 +18,8 @@ import { ArrowLeft, Pencil, SearchX } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
 import React from "react";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbs, collectionPage, graph } from "@/lib/jsonld";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -57,8 +59,35 @@ const ListPage = async ({ params }: Props) => {
 
   const isOwner = !!visitor && list.createdBy === visitor.id;
 
+  const path = `/lists/${list.id}`;
+  const structuredData = graph(
+    collectionPage({
+      path,
+      name: list.title,
+      description: list.description,
+      image: list.image,
+      author: list.creator,
+      datePublished: list.createdAt,
+      dateModified: list.updatedAt,
+      ordered: list.type === "numbered",
+      itemType: "CreativeWork",
+      entries: list.entries.map((e) => ({
+        title: e.title,
+        comicName: e.title,
+        description: e.description,
+        image: e.image,
+      })),
+    }),
+    breadcrumbs([
+      { name: "HatComics", path: "/" },
+      { name: "Lists", path: "/lists" },
+      { name: list.title, path },
+    ]),
+  );
+
   return (
     <div className="min-h-screen bg-[#101014]">
+      <JsonLd data={structuredData} />
       <HalftoneSection variant="ink" width="6xl" className="pb-12 pt-16 md:pt-10">
         <Link
           href="/lists"
