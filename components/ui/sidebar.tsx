@@ -38,6 +38,18 @@ const publicLinks = [
   { href: "/about", label: "About" },
 ];
 
+// Shown on the Arabic landing page (/ar)
+const publicLinksAr = [
+  { href: "/ar#features", label: "المميزات" },
+  { href: "/ar#community", label: "المجتمع" },
+  { href: "/studio", label: "Studio", tag: "تجريبي" },
+  { href: "/about", label: "عن الموقع" },
+];
+
+/** Switches between the English and Arabic landing pages. */
+const languageLinkClass =
+  "border-2 border-zinc-600 px-2 py-0.5 text-base font-bold text-zinc-200 transition-colors hover:border-orange-500 hover:text-orange-500 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none";
+
 const logo = (
   <span className="flex items-center gap-2">
     <Image src="/hatcomics-logo.png" width={40} height={40} className="h-10 w-10" alt="" />
@@ -67,6 +79,7 @@ export default function Sidebar() {
   const { data: notificationsCount } = useGetNotificationsCount();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
+  const arabic = pathname === "/ar" || pathname.startsWith("/ar/");
 
   if (user?.isBanned) {
     return null;
@@ -201,18 +214,43 @@ export default function Sidebar() {
     <>
       {/* Top bar for signed out visitors */}
       <SignedOut>
-        <ComicNavbar
-          logo={logo}
-          links={publicLinks}
-          actions={
-            <>
-              <ComicButton href="/sign-in" size="sm" variant="outline">
+        {arabic ? (
+          <ComicNavbar
+            lang="ar"
+            homeHref="/ar"
+            logo={logo}
+            links={publicLinksAr}
+            actions={
+              <>
+                <Link href="/" lang="en" hrefLang="en" dir="ltr" className={languageLinkClass}>
+                  English
+                </Link>
+                <ComicButton href="/sign-in" size="sm" variant="outline" className="ar-display">
+                  تسجيل الدخول
+                </ComicButton>
+                <ComicButton href="/sign-up" size="sm" className="ar-display">
+                  انضم مجانًا
+                </ComicButton>
+              </>
+            }
+          />
+        ) : (
+          <ComicNavbar
+            logo={logo}
+            links={publicLinks}
+            actions={
+              <>
+                <Link href="/ar" lang="ar" hrefLang="ar" className={cn(languageLinkClass, "ar-display")}>
+                  العربية
+                </Link>
+                <ComicButton href="/sign-in" size="sm" variant="outline">
                   Sign in
                 </ComicButton>
-              <ComicButton href="/sign-up" size="sm">Join free</ComicButton>
-            </>
-          }
-        />
+                <ComicButton href="/sign-up" size="sm">Join free</ComicButton>
+              </>
+            }
+          />
+        )}
       </SignedOut>
 
       {/* Sidebar for signed in users */}
