@@ -24,6 +24,7 @@ import { ReadlistToggleButton } from "./ReadlistToggleButton";
 // import { sendLinkToReadingLinkTable } from "@/app/actions/actions";
 // import { toast } from "sonner";
 import Link from "next/link";
+import { characterPath } from "@/lib/slug";
 import {
   ComicBadge,
   HalftoneSection,
@@ -253,9 +254,14 @@ const ComicContent = ({ initialComic }: ComicContentProps) => {
                   </h3>
                   <div className="flex flex-wrap gap-2">
                     {currentComic.characters.map((char, idx) => (
-                      <ComicBadge key={`char-${idx}`} tone="white">
-                        {char}
-                      </ComicBadge>
+                      <Link
+                        key={`char-${idx}`}
+                        href={characterPath(char)}
+                        title={`More ${char} comics`}
+                        className="transition-transform hover:-rotate-2 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
+                      >
+                        <ComicBadge tone="white">{char}</ComicBadge>
+                      </Link>
                     ))}
                   </div>
                 </div>

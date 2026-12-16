@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
 import { SITE_URL } from "@/lib/seo";
+import { characterList, getAllComics } from "@/lib/browse";
 
 // Rebuilt at most once an hour.
 export const revalidate = 3600;
@@ -14,8 +15,12 @@ const LIMIT = 10000;
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = (path: string) => `${SITE_URL}${path}`;
+  // The English and Arabic landing pages are translations of each other.
+  const languages = { en: url("/"), ar: url("/ar") };
   const fixed: MetadataRoute.Sitemap = [
-    { url: url("/"), changeFrequency: "daily", priority: 1 },
+    { url: url("/"), changeFrequency: "daily", priority: 1, alternates: { languages } },
+    { url: url("/ar"), changeFrequency: "weekly", priority: 0.9, alternates: { languages } },
+    { url: url("/browse"), changeFrequency: "daily", priority: 0.8 },
     { url: url("/lists"), changeFrequency: "daily", priority: 0.7 },
     { url: url("/top-users"), changeFrequency: "daily", priority: 0.5 },
     { url: url("/studio"), changeFrequency: "monthly", priority: 0.5 },
@@ -61,8 +66,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ): MetadataRoute.Sitemap =>
       items.map((item) => ({ url: url(path(item)), lastModified: item.updatedAt, priority }));
 
+    const characters = characterList(await getAllComics()).map((c) => ({
+      url: url(`/characters/${c.slug}`),
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    }));
+
     return [
       ...fixed,
+      ...characters,
       ...entries(comics, (c) => `/comics/${c.id}`, 0.9),
       ...comics.map((c) => ({ url: url(`/comics/${c.id}/book-club`), priority: 0.4 })),
       ...releases.map((r) => ({
