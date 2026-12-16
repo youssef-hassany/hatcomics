@@ -1,6 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { unstable_cache } from "next/cache";
+import { getShelf } from "@/lib/landing";
+import { FAQ_EN, faqJsonLd } from "@/lib/faq";
+import FaqSection from "@/components/landing/FaqSection";
 import {
   ArrowRight,
   Bell,
@@ -19,6 +22,8 @@ import { prisma } from "@/lib/db";
 import { TIER_LISTS } from "@/lib/tier-lists";
 import type { Metadata } from "next";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_NAME_AR, SITE_URL, pageMetadata } from "@/lib/seo";
+import JsonLd from "@/components/seo/JsonLd";
+import { ORGANIZATION_ID, WEBSITE_ID } from "@/lib/jsonld";
 import HeroCovers, { HeroCover } from "@/components/landing/HeroCovers";
 import {
   CaptionBox,
@@ -42,6 +47,7 @@ const landingMeta = pageMetadata({
 
 export const metadata: Metadata = {
   ...landingMeta,
+  alternates: { canonical: "/", languages: { en: "/", ar: "/ar", "x-default": "/" } },
   // Skip the " | HatComics" template: the brand already leads the title.
   title: { absolute: `${SITE_NAME} (${SITE_NAME_AR}) | Comic reviews, reading orders & book clubs` },
 };
@@ -52,23 +58,24 @@ const structuredData = {
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": `${SITE_URL}/#website`,
+      "@id": WEBSITE_ID,
       name: SITE_NAME,
       alternateName: ["Hat Comics", SITE_NAME_AR],
       url: SITE_URL,
       description: SITE_DESCRIPTION,
       inLanguage: ["en", "ar"],
-      publisher: { "@id": `${SITE_URL}/#organization` },
+      publisher: { "@id": ORGANIZATION_ID },
     },
     {
       "@type": "Organization",
-      "@id": `${SITE_URL}/#organization`,
+      "@id": ORGANIZATION_ID,
       name: SITE_NAME,
       alternateName: SITE_NAME_AR,
       url: SITE_URL,
       logo: `${SITE_URL}/hatcomics-logo.png`,
       email: "hatcomicsorg@gmail.com",
     },
+    faqJsonLd(FAQ_EN, "en"),
   ],
 };
 
@@ -195,34 +202,12 @@ async function getHeroCovers(): Promise<HeroCover[]> {
   });
 }
 
-/** Most-reviewed comics with covers. Cached for an hour; empty if the DB is unreachable. */
-const getShelf = unstable_cache(
-  async () => {
-    try {
-      return await prisma.comic.findMany({
-        where: { image: { not: null } },
-        orderBy: [{ totalReviews: "desc" }, { averageRating: "desc" }],
-        take: 6,
-        select: { id: true, name: true, image: true, publisher: true, totalReviews: true, averageRating: true },
-      });
-    } catch (error) {
-      console.error("Landing shelf query failed:", error);
-      return [];
-    }
-  },
-  ["landing-shelf"],
-  { revalidate: 3600 }
-);
-
 export default async function LandingPage() {
   const [shelf, heroCovers] = await Promise.all([getShelf(), getHeroCovers()]);
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#101014] text-zinc-100">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-      />
+      <JsonLd data={structuredData} />
       {/* Hero */}
       <HalftoneSection variant="ink" width="7xl" spacing="hero">
         <div className="grid items-center gap-16 lg:grid-cols-2">
@@ -248,6 +233,15 @@ export default async function LandingPage() {
                 className="font-bold text-orange-500 underline decoration-2 underline-offset-2 hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
               >
                 Sign in
+              </Link>
+              <span aria-hidden="true"> · </span>
+              <Link
+                href="/ar"
+                lang="ar"
+                hrefLang="ar"
+                className="font-bold text-orange-500 underline decoration-2 underline-offset-2 hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
+              >
+                بالعربي
               </Link>
             </p>
           </div>
@@ -291,6 +285,13 @@ export default async function LandingPage() {
           <SectionHeading subtitle="Some of the most-reviewed comics on HatComics. Open any of them, no account needed.">
             Already on the shelf
           </SectionHeading>
+          <Link
+            href="/browse"
+            className="mt-6 inline-flex items-center gap-2 text-lg font-bold text-orange-500 underline decoration-2 underline-offset-4 hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
+          >
+            Browse the whole library, by publisher and character
+            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+          </Link>
           <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-6">
             {shelf.map((comic) => (
               <li key={comic.id}>
@@ -414,6 +415,12 @@ export default async function LandingPage() {
         </div>
       </HalftoneSection>
 
+      <FaqSection
+        title="Questions, answered"
+        subtitle="What people ask before they join."
+        faqs={FAQ_EN}
+      />
+
       {/* Final call */}
       <HalftoneSection variant="ink" width="4xl" spacing="hero">
         <div className="text-center">
@@ -438,6 +445,8 @@ export default async function LandingPage() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 md:flex-row">
           <Image src="/hatcomics-logo.png" width={80} height={80} className="h-20 w-20" alt="HatComics" />
           <nav aria-label="Footer" className="flex flex-wrap justify-center gap-6 text-lg text-zinc-400">
+            <Link href="/ar" lang="ar" hrefLang="ar" className="transition-colors hover:text-orange-500">العربية</Link>
+            <Link href="/browse" className="transition-colors hover:text-orange-500">Browse comics</Link>
             <Link href="/community" className="transition-colors hover:text-orange-500">Community</Link>
             <Link href="/about?view=privacy" className="transition-colors hover:text-orange-500">Privacy</Link>
             <Link href="/about?view=terms" className="transition-colors hover:text-orange-500">Terms</Link>
