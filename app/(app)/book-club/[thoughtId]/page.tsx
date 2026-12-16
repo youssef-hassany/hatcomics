@@ -1,128 +1,58 @@
-"use client";
+import { auth } from "@clerk/nextjs/server";
+import ThoughtPageClient from "@/components/book-club/ThoughtPageClient";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbs, forumPost, graph } from "@/lib/jsonld";
+import { getThoughtDetails } from "@/lib/thought-details";
+import type { ThoughtPreview } from "@/types/Post";
 
-import ThoughtPageSkeleton from "@/components/book-club/ThoughtPageSkeleton";
-import { CommentsSection } from "@/components/comments";
-import AttachmentsDisplay from "@/components/common/AttachmentsDisplay";
-import ComponentProtector from "@/components/common/ComponentProtector";
-import PostActions from "@/components/posts/PostActions";
-import PostLikeHandler from "@/components/posts/PostLikeHandler";
-import Avatar from "@/components/ui/avatar";
-import UserInfo from "@/components/ui/user-info";
-import StatusScreen from "@/components/ui/StatusScreen";
-import { useGetThought } from "@/hooks/book-club/useGetThought";
-import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
-import { getTimeAgo } from "@/lib/date";
-import { resolveActiveBadge } from "@/lib/active-badge-resolver";
-import { ArrowLeft, MessageCircle, SearchX } from "lucide-react";
-import Link from "next/link";
-import { useParams } from "next/navigation";
-import { ComicBadge, ComicButton, HalftoneSection } from "@/components/ui/comic";
+type Props = { params: Promise<{ thoughtId: string }> };
 
-const BackToBookClub = () => (
-  <Link
-    href="/book-club"
-    className="mb-8 inline-flex items-center gap-1 text-base font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
-  >
-    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-    Book club
-  </Link>
-);
+export default async function ThoughtPage({ params }: Props) {
+  const { thoughtId } = await params;
+  const { userId } = await auth();
 
-export default function ThoughtPage() {
-  const { thoughtId } = useParams();
+  // Rendered on the server so the thought is in the HTML. When it's missing,
+  // the client shows its "not found" screen.
+  const thought = await getThoughtDetails(thoughtId, userId);
 
-  const { data: thought, isPending } = useGetThought(thoughtId as string);
-  const { data: loggedInUser } = useGetLoggedInUser();
-
-  const isOwner = loggedInUser?.id === thought?.user.id;
-
-  if (isPending) return <ThoughtPageSkeleton />;
-
-  if (!thought) {
-    return (
-      <StatusScreen
-        icon={<SearchX />}
-        sticker="404!"
-        stickerTone="yellow"
-        title="Thought not found"
-        description="This thought doesn't exist, or its author deleted it."
-        showSupport={false}
-        actions={
-          <ComicButton size="sm" href="/book-club" icon={<ArrowLeft className="h-5 w-5" />}>
-            Book club
-          </ComicButton>
-        }
-      />
+  const structuredData =
+    thought &&
+    graph(
+      forumPost({
+        path: `/book-club/${thought.id}`,
+        html: thought.content,
+        spoiler: thought.hasSpoiler,
+        author: thought.user,
+        datePublished: thought.createdAt,
+        dateModified: thought.updatedAt,
+        image: thought.hasSpoiler ? null : thought.attachments[0],
+        comments: thought._count.comments,
+        likes: thought._count.likes,
+        about: thought.comic
+          ? { name: thought.comic.name, path: `/comics/${thought.comic.id}` }
+          : undefined,
+      }),
+      breadcrumbs([
+        { name: "HatComics", path: "/" },
+        ...(thought.comic
+          ? [
+              { name: thought.comic.name, path: `/comics/${thought.comic.id}` },
+              { name: "Book club", path: `/comics/${thought.comic.id}/book-club` },
+            ]
+          : [{ name: "Book club", path: "/book-club" }]),
+        { name: `Thought by ${thought.user.username}`, path: `/book-club/${thought.id}` },
+      ]),
     );
-  }
 
   return (
-    <div className="min-h-screen bg-[#101014]">
-      <HalftoneSection variant="ink" width="4xl" className="pb-16 pt-16 md:pt-10">
-        <BackToBookClub />
-
-        <article className="border-4 border-zinc-100 bg-zinc-900 p-5 shadow-[8px_8px_0_0_#ea580c] sm:p-7">
-          <div className="mb-5 flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-center gap-3">
-              <Avatar
-                url={thought.user?.photo || "/placeholder-avatar.png"}
-                username={thought.user?.username as string}
-                className="h-12 w-12"
-              />
-              <div className="min-w-0">
-                <UserInfo
-                  fullname={thought.user.fullname}
-                  username={thought.user.username}
-                  points={thought.user.points}
-                  activeBadge={resolveActiveBadge(thought.user.points, thought.user.badges ?? [])}
-                />
-                <p className="text-sm font-medium text-zinc-400">
-                  {getTimeAgo(thought.createdAt as unknown as string)}
-                </p>
-              </div>
-            </div>
-
-            <div className="text-zinc-200">
-              <PostActions
-                isOwner={isOwner}
-                onEdit={() => {}}
-                postId={thought.id}
-                showEdit={false}
-                postOwnerId={thought.user.id}
-              />
-            </div>
-          </div>
-
-          {thought.hasSpoiler && (
-            <ComicBadge tone="red" className="mb-3 text-white">
-              Spoiler!
-            </ComicBadge>
-          )}
-
-          <p dir="auto" className="whitespace-pre-wrap text-xl leading-relaxed text-zinc-100">
-            {thought.content}
-          </p>
-          <AttachmentsDisplay attachments={thought.attachments || []} />
-
-          <div className="-ml-2 mt-5 flex items-center gap-1 border-t-2 border-dashed border-zinc-700 pt-3 text-zinc-300">
-            <ComponentProtector>
-              {/* @ts-expect-error: PostLikeHandler's type wants a title, which it doesn't use */}
-              <PostLikeHandler post={thought} />
-            </ComponentProtector>
-            <span
-              className="inline-flex items-center gap-1.5 px-2 py-0.5 text-sm font-bold opacity-70"
-              aria-label={`${thought._count?.comments ?? 0} comments`}
-            >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
-              {thought._count?.comments}
-            </span>
-          </div>
-        </article>
-
-        <div className="mt-16">
-          <CommentsSection referenceId={thought.id} type="thought" />
-        </div>
-      </HalftoneSection>
-    </div>
+    <>
+      {structuredData && <JsonLd data={structuredData} />}
+      <ThoughtPageClient
+        thoughtId={thoughtId}
+        initialThought={
+          thought ? (JSON.parse(JSON.stringify(thought)) as ThoughtPreview) : undefined
+        }
+      />
+    </>
   );
 }

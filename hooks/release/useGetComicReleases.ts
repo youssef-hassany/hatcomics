@@ -17,8 +17,9 @@ const getComicReleases = async (comicId: string): Promise<Release[]> => {
   }
 };
 
-export const useGetComicReleases = (comicId: string) => {
+export const useGetComicReleases = (comicId: string, initialData?: Release[]) => {
   return useQuery({
+    initialData,
     queryKey: ["release", comicId],
     queryFn: () => getComicReleases(comicId),
     enabled: !!comicId,

@@ -14,6 +14,12 @@ import {
   SectionHeading,
 } from "@/components/ui/comic";
 import { BookX } from "lucide-react";
+import { reviewService } from "@/services/review.service";
+import { releaseService } from "@/services/release.service";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbs, comicNode, graph } from "@/lib/jsonld";
+import type { Review } from "@/types/Review";
+import type { Release } from "@/types/Release";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -60,8 +66,28 @@ const page = async ({ params }: Props) => {
     : null;
   const canManageReleases = viewer?.role == "admin" || viewer?.role == "owner";
 
+  // Rendered on the server so readers see them at once and crawlers see them
+  // at all (they don't wait for the API calls the client makes).
+  const [reviews, releases] = await Promise.all([
+    reviewService.listByComic(userId, comic.id, null),
+    releaseService.listByComic(comic.id),
+  ]);
+  // Same shape the API returns (dates as strings).
+  const initialReviews = JSON.parse(JSON.stringify(reviews)) as Review[];
+  const initialReleases = JSON.parse(JSON.stringify(releases)) as Release[];
+
+  const structuredData = graph(
+    comicNode(comic, releases, reviews),
+    breadcrumbs([
+      { name: "HatComics", path: "/" },
+      { name: "Browse", path: "/browse" },
+      { name: comic.name, path: `/comics/${comic.id}` },
+    ]),
+  );
+
   return (
     <>
+      <JsonLd data={structuredData} />
       {/* @ts-expect-error: bla bla bla bla bla */}
       <ComicContent initialComic={comic} />
 
@@ -69,6 +95,7 @@ const page = async ({ params }: Props) => {
         comicId={comic.id}
         canManage={canManageReleases}
         comicImage={comic.image}
+        initialReleases={initialReleases}
       />
 
       <HalftoneSection variant="ink" width="5xl" className="py-14">
@@ -77,7 +104,7 @@ const page = async ({ params }: Props) => {
         </SectionHeading>
         <ComicReviewForm comicId={comic.id} />
         <div className="mt-10">
-          <ComicReviewsList comicId={comic.id} />
+          <ComicReviewsList comicId={comic.id} initialReviews={initialReviews} />
         </div>
       </HalftoneSection>
     </>

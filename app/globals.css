@@ -470,3 +470,15 @@ h3.heading-3 {
   width: 16px;
   height: 16px;
 }
+
+/* Arabic pages (/ar). Arabic letters join, so no letter-spacing on them. */
+.ar-page {
+  font-family: var(--font-body-ar), sans-serif;
+}
+.ar-page :is(h1, h2, h3),
+.ar-page .ar-display,
+.ar-display.ar-display {
+  font-family: var(--font-display-ar), var(--font-body-ar), sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { NoUserError } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { getRoadmapDetails } from "@/lib/roadmap-details";
 
 export async function GET(
   request: NextRequest,
@@ -18,47 +19,7 @@ export async function GET(
       );
     }
 
-    const data = await prisma.roadmap.findFirst({
-      where: {
-        id: roadmapId,
-      },
-      select: {
-        _count: {
-          select: {
-            comments: true,
-            likes: true,
-          },
-        },
-        creator: {
-          select: {
-            id: true,
-            fullname: true,
-            username: true,
-            photo: true,
-          },
-        },
-        image: true,
-        title: true,
-        description: true,
-        createdAt: true,
-        isPublic: true,
-        entries: {
-          orderBy: {
-            order: "asc",
-          },
-          include: {
-            comic: {
-              select: {
-                image: true,
-                name: true,
-              },
-            },
-          },
-        },
-        id: true,
-        likes: true,
-      },
-    });
+    const data = await getRoadmapDetails(roadmapId, userId);
 
     if (!data) {
       return NextResponse.json(
@@ -67,26 +28,8 @@ export async function GET(
       );
     }
 
-    // if (data.isPublic === false && data.creator.id !== userId) {
-    //   return NextResponse.json(
-    //     {
-    //       status: "error",
-    //       message: "You are not authorized to get those data",
-    //     },
-    //     { status: 401 }
-    //   );
-    // }
-
-    const roadmap = data
-      ? {
-          ...data,
-          // Only check if logged in user has liked/bookmarked
-          isLikedByCurrentUser: userId ? (data.likes?.length || 0) > 0 : false,
-        }
-      : data;
-
     return NextResponse.json(
-      { status: "success", data: roadmap },
+      { status: "success", data },
       { status: 200 }
     );
   } catch (error) {

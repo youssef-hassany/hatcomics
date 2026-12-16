@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { NoUserError } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { getPostDetails } from "@/lib/post-details";
 
 export async function GET(
   request: NextRequest,
@@ -12,54 +13,7 @@ export async function GET(
 
     const { userId } = await auth();
 
-    const data = await prisma.post.findFirst({
-      where: { id },
-      select: {
-        id: true,
-        userId: true,
-        content: true,
-        user: {
-          select: {
-            id: true,
-            fullname: true,
-            username: true,
-            photo: true,
-            points: true,
-            role: true,
-          },
-        },
-        title: true,
-        createdAt: true,
-        isDraft: true,
-        // Only include likes/bookmarks filter if user is logged in
-        ...(userId && {
-          likes: {
-            where: { userId },
-            select: { userId: true },
-          },
-          bookmarks: {
-            where: { userId },
-            select: { userId: true },
-          },
-        }),
-        _count: {
-          select: {
-            bookmarks: true,
-            likes: true,
-            comments: true,
-          },
-        },
-      },
-    });
-
-    const post = data
-      ? {
-          ...data,
-          // Only check if logged in user has liked/bookmarked
-          isLikedByCurrentUser: userId ? (data.likes?.length || 0) > 0 : false,
-          isBookmarked: userId ? (data.bookmarks?.length || 0) > 0 : false,
-        }
-      : data;
+    const post = await getPostDetails(id, userId);
 
     return NextResponse.json(
       { status: "success", data: post },

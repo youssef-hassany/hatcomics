@@ -3,6 +3,7 @@ import paginate from "@/lib/pagination";
 import { notificationService } from "@/services/notification.service";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { announce } from "@/lib/indexnow";
 
 export async function GET(request: NextRequest) {
   const page = request.nextUrl.searchParams.get("page");
@@ -159,6 +160,8 @@ export async function POST(req: NextRequest) {
         `/posts/${post.id}`,
       );
     }
+
+    if (!post.isDraft) announce(`/posts/${post.id}`);
 
     return NextResponse.json(
       { status: "success", data: post },

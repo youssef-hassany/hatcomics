@@ -16,8 +16,12 @@ const getRoadmap = async (roadmapId: string) => {
   }
 };
 
-export const useGetRoadmapDetails = (roadmapId: string | undefined) => {
+export const useGetRoadmapDetails = (
+  roadmapId: string | undefined,
+  initialData?: RoadmapType,
+) => {
   return useQuery({
+    initialData,
     queryKey: ["roadmap-details", roadmapId],
     queryFn: () => getRoadmap(roadmapId as string),
     enabled: !!roadmapId,

@@ -11,6 +11,7 @@ import {
   firstImage,
   fullTitle,
   pageMetadata,
+  languageOf,
   plainText,
 } from "@/lib/seo";
 
@@ -395,6 +396,7 @@ export function shareMetadata(s: Share): Metadata {
     modifiedTime: s.modifiedTime,
     authors: s.authors,
     noIndex: s.noIndex,
+    lang: languageOf(`${s.title} ${s.description}`),
   });
 }
 

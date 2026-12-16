@@ -3,6 +3,7 @@ import { NoUserError } from "@/lib/utils";
 import { notificationService } from "@/services/notification.service";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { announce } from "@/lib/indexnow";
 
 export async function PATCH(
   request: NextRequest,
@@ -49,6 +50,8 @@ export async function PATCH(
         points: user?.points + 10,
       },
     });
+
+    announce(`/roadmaps/${roadmapId}`);
 
     await notificationService.notifyFollowersOfNewRoadmap(
       userId,

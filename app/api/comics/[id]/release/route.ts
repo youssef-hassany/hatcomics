@@ -2,6 +2,7 @@ import { handleError } from "@/lib/errors";
 import { releaseService } from "@/services/release.service";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { announce } from "@/lib/indexnow";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -19,6 +20,7 @@ export async function POST(request: NextRequest, { params }: Ctx) {
     const body = await request.json().catch(() => null); // bad JSON -> 400, not 500
 
     const release = await releaseService.create(userId, comicId, body);
+    announce(`/comics/${comicId}/releases/${release.id}`, `/comics/${comicId}`);
 
     return NextResponse.json(
       { status: "success", message: "Release added", data: release },

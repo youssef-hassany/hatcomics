@@ -5,6 +5,7 @@ import Sidebar from "@/components/ui/sidebar";
 import Providers from "@/components/common/Providers";
 import Adsense from "@/components/common/Adsense";
 import { body } from "@/components/ui/comic";
+import { bodyAr, displayAr } from "@/components/ui/comic/fonts-ar";
 import { clerkAppearance } from "@/lib/clerk-appearance";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_NAME_AR, SITE_URL, pageMetadata } from "@/lib/seo";
 import PushPrompt from "@/components/notifications/PushPrompt";
@@ -45,6 +46,13 @@ export const metadata: Metadata = {
   ],
   openGraph: defaults.openGraph,
   twitter: defaults.twitter,
+  // Search Console and Bing Webmaster Tools ownership tags; set at build time.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+      : undefined,
+  },
 };
 
 export default function RootLayout({
@@ -59,7 +67,7 @@ export default function RootLayout({
       signUpFallbackRedirectUrl="/home"
       appearance={clerkAppearance}
     >
-      <html lang="en">
+      <html lang="en" className={`${displayAr.variable} ${bodyAr.variable}`}>
         <head>
           <meta
             name="google-adsense-account"

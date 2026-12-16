@@ -3,6 +3,7 @@ import { uploadImageToR2FromServer } from "@/lib/upload-media";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import paginate from "@/lib/pagination";
+import { announce } from "@/lib/indexnow";
 
 export async function GET(
   request: NextRequest,
@@ -181,6 +182,8 @@ export async function POST(
 
       return newPost;
     });
+
+    announce(`/book-club/${result.id}`);
 
     return NextResponse.json(
       { status: "success", data: result },

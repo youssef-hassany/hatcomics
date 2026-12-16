@@ -1,11 +1,15 @@
 import { getRoadmapShare, notFoundMetadata, shareMetadata } from "@/lib/share";
-import { prisma } from "@/lib/db";
 import { Metadata } from "next";
 import React from "react";
 import RoadmapPageClient from "@/components/roadmap/RoadmapPageClient";
 import StatusScreen from "@/components/ui/StatusScreen";
 import { ComicButton } from "@/components/ui/comic";
 import { ArrowLeft, SearchX } from "lucide-react";
+import { auth } from "@clerk/nextjs/server";
+import { getRoadmapDetails } from "@/lib/roadmap-details";
+import JsonLd from "@/components/seo/JsonLd";
+import { breadcrumbs, collectionPage, graph } from "@/lib/jsonld";
+import type { RoadmapType } from "@/types/Roadmap";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -21,9 +25,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 const page = async ({ params }: Props) => {
   const { id } = await params;
 
-  const roadmap = await prisma.roadmap.findFirst({
-    where: { id },
-  });
+  const { userId } = await auth();
+  const roadmap = await getRoadmapDetails(id, userId);
 
   if (!roadmap) {
     return (
@@ -43,9 +46,33 @@ const page = async ({ params }: Props) => {
     );
   }
 
+  const path = `/roadmaps/${roadmap.id}`;
+  const structuredData = graph(
+    collectionPage({
+      path,
+      name: roadmap.title,
+      description: roadmap.description,
+      image: roadmap.image,
+      author: roadmap.creator,
+      datePublished: roadmap.createdAt,
+      dateModified: roadmap.updatedAt,
+      ordered: true,
+      entries: roadmap.entries.map((e) => ({ ...e, image: e.image ?? e.comic?.image })),
+    }),
+    breadcrumbs([
+      { name: "HatComics", path: "/" },
+      { name: "Roadmaps", path: "/roadmaps" },
+      { name: roadmap.title, path },
+    ]),
+  );
+
   return (
     <>
-      <RoadmapPageClient />
+      {/* Drafts stay out of search (shareMetadata marks them noindex) */}
+      {roadmap.isPublic && <JsonLd data={structuredData} />}
+      <RoadmapPageClient
+        initialRoadmap={JSON.parse(JSON.stringify(roadmap)) as RoadmapType}
+      />
     </>
   );
 };

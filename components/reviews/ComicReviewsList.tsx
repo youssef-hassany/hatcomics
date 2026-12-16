@@ -6,15 +6,22 @@ import React from "react";
 import ComicReviewSkeleton from "./ComicReviewSkeleton";
 import ComicReview from "./ComicReview";
 import { CaptionBox } from "@/components/ui/comic";
+import { Review } from "@/types/Review";
 
 interface Props {
   comicId: string;
   // When set, lists that release's reviews. When omitted, lists title-level reviews only.
   releaseId?: string;
+  /** Reviews rendered on the server, shown before the API answers. */
+  initialReviews?: Review[];
 }
 
-const ComicReviewsList = ({ comicId, releaseId }: Props) => {
-  const { data: reviews, isPending } = useGetComicReviews(comicId, releaseId);
+const ComicReviewsList = ({ comicId, releaseId, initialReviews }: Props) => {
+  const { data: reviews, isPending } = useGetComicReviews(
+    comicId,
+    releaseId,
+    initialReviews,
+  );
   const { data: loggedInUser } = useGetLoggedInUser();
 
   if (isPending) {

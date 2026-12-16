@@ -24,8 +24,15 @@ const getComicReviews = async (
 };
 
 // No releaseId -> title-level reviews. With releaseId -> that release's reviews.
-export const useGetComicReviews = (comicId: string, releaseId?: string) => {
+// initialData: reviews the server already rendered, so the page (and crawlers)
+// get them without waiting for the API.
+export const useGetComicReviews = (
+  comicId: string,
+  releaseId?: string,
+  initialData?: Review[],
+) => {
   return useQuery({
+    initialData,
     // the old key ["comic-reviews"] was shared by every comic
     queryKey: ["comic-reviews", comicId, releaseId ?? "title"],
     queryFn: () => getComicReviews(comicId, releaseId),
