@@ -5,6 +5,7 @@ import { reviewInclude, serializeReview } from "@/lib/review-serializer";
 import { notificationService } from "@/services/notification.service";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
+import { announce } from "@/lib/indexnow";
 
 const POINTS_PER_REVIEW = 2;
 
@@ -166,6 +167,9 @@ class ReviewService {
         reviewId,
         `/reviews/${reviewId}`,
       );
+
+      // Tell search engines about the new review and the comic page it updates
+      announce(`/reviews/${reviewId}`, `/comics/${comicId}`);
 
       return { review: serializeReview(full), stats };
     } catch (error) {

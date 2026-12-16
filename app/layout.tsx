@@ -46,6 +46,13 @@ export const metadata: Metadata = {
   ],
   openGraph: defaults.openGraph,
   twitter: defaults.twitter,
+  // Search Console and Bing Webmaster Tools ownership tags; set at build time.
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION }
+      : undefined,
+  },
 };
 
 export default function RootLayout({

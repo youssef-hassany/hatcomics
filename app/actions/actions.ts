@@ -5,6 +5,7 @@ import { NoUserError } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { announce } from "@/lib/indexnow";
 
 export interface CreateComicData {
   name: string;
@@ -80,6 +81,7 @@ export async function createComic(data: CreateComicData) {
     // Revalidate relevant pages
     revalidatePath("/comics");
     revalidatePath("/dashboard");
+    announce(`/comics/${comic.id}`);
 
     return {
       success: true,
