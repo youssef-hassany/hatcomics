@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
-import { Plus, X } from "lucide-react";
+import React, { useEffect, useId, useMemo, useState } from "react";
+import { Plus, Upload, X } from "lucide-react";
+import { uploadComicCover } from "@/hooks/comics/uploadComicCover";
 import { CreateComicData } from "@/app/actions/actions";
 import RichTextEditor from "../ui/RichTextEditor";
 import { Input } from "../ui/Input";
@@ -62,6 +63,17 @@ const flags: { key: "isOnGoing" | "isBeginnerFriendly" | "isIndie" | "isGraphicN
 const ComicForm = ({ initialValues, onSave, submitLabel, pendingLabel, onCancel }: Props) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formFields, setFormFields] = useState<ComicFormValues>(initialValues);
+  // A picked cover photo, uploaded on save; it wins over the URL field.
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputId = useId();
+
+  // Preview the picked photo without uploading it yet
+  const coverFileUrl = useMemo(() => (coverFile ? URL.createObjectURL(coverFile) : null), [coverFile]);
+  useEffect(() => () => {
+    if (coverFileUrl) URL.revokeObjectURL(coverFileUrl);
+  }, [coverFileUrl]);
+  const coverPreview = coverFileUrl ?? (formFields.image.trim() || null);
 
   const set = <K extends keyof ComicFormValues>(key: K, value: ComicFormValues[K]) =>
     setFormFields((prev) => ({ ...prev, [key]: value }));
@@ -97,11 +109,22 @@ const ComicForm = ({ initialValues, onSave, submitLabel, pendingLabel, onCancel 
 
     setIsSubmitting(true);
     try {
+      if (coverFile) {
+        setIsUploading(true);
+        try {
+          cleanedData.image = await uploadComicCover(coverFile);
+        } finally {
+          setIsUploading(false);
+        }
+        // Keep the uploaded URL so a retry after a failed save doesn't upload again
+        set("image", cleanedData.image);
+        setCoverFile(null);
+      }
       const error = await onSave(cleanedData);
       if (error) toast.error(error);
     } catch (err) {
       console.error("Error submitting comic:", err);
-      toast.error("Something went wrong. Try again.");
+      toast.error((err as Error)?.message || "Something went wrong. Try again.");
     } finally {
       setIsSubmitting(false);
     }
@@ -165,29 +188,82 @@ const ComicForm = ({ initialValues, onSave, submitLabel, pendingLabel, onCancel 
         <RichTextEditor value={formFields.description} onChange={(value) => set("description", value)} />
       </div>
 
-      <div className="flex gap-4">
-        {formFields.image && (
-          <img
-            src={formFields.image}
-            alt=""
-            className="h-28 w-20 shrink-0 border-[3px] border-black object-cover"
-            onError={(e) => {
-              e.currentTarget.style.display = "none";
-            }}
-          />
-        )}
-        <div className="flex-1">
-          <Input
-            id="comic-image"
-            label="Cover image URL"
-            type="url"
-            value={formFields.image}
-            onChange={(e) => set("image", e.target.value)}
-            placeholder="https://…"
-            disabled={isSubmitting}
-          />
+      <fieldset disabled={isSubmitting}>
+        <legend className="mb-2 text-sm font-bold uppercase tracking-wider text-zinc-100">Cover</legend>
+        <div className="flex flex-col gap-4 sm:flex-row">
+          {coverPreview ? (
+            <img
+              key={coverPreview}
+              src={coverPreview}
+              alt="Cover preview"
+              className="aspect-[2/3] w-24 shrink-0 border-[3px] border-black bg-zinc-800 object-cover shadow-[4px_4px_0_0_#ea580c]"
+              onError={(e) => {
+                e.currentTarget.style.visibility = "hidden";
+              }}
+            />
+          ) : (
+            <label
+              htmlFor={fileInputId}
+              className="flex aspect-[2/3] w-24 shrink-0 cursor-pointer flex-col items-center justify-center border-4 border-dashed border-zinc-600 p-2 text-center text-xs font-bold text-zinc-300 transition-colors hover:border-yellow-300 motion-reduce:transition-none"
+            >
+              <Upload className="mb-1 h-6 w-6 text-zinc-400" aria-hidden="true" />
+              No cover
+            </label>
+          )}
+
+          <div className="min-w-0 flex-1 space-y-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <label
+                htmlFor={fileInputId}
+                className="inline-flex cursor-pointer items-center gap-2 border-[3px] border-black bg-white px-3 py-1 text-base font-bold text-black shadow-[3px_3px_0_0_#ea580c] hover:bg-yellow-300 focus-within:outline focus-within:outline-4 focus-within:outline-yellow-300"
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                {coverFile ? "Choose another photo" : "Upload a photo"}
+              </label>
+              <input
+                id={fileInputId}
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) setCoverFile(file);
+                  e.target.value = ""; // picking the same file again still fires
+                }}
+              />
+              {coverFile && (
+                <button
+                  type="button"
+                  onClick={() => setCoverFile(null)}
+                  className="inline-flex items-center gap-1 text-base font-bold text-red-400 hover:text-red-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                  Remove photo
+                </button>
+              )}
+            </div>
+
+            {coverFile && (
+              <p className="text-sm text-zinc-400">
+                <span className="font-bold text-zinc-200">{coverFile.name}</span> will be uploaded when
+                you save and used instead of the URL below.
+              </p>
+            )}
+
+            <Input
+              id="comic-image"
+              label="Cover image URL"
+              type="url"
+              value={formFields.image}
+              onChange={(e) => {
+                set("image", e.target.value);
+                setCoverFile(null); // the latest choice wins
+              }}
+              placeholder="https://…"
+            />
+          </div>
         </div>
-      </div>
+      </fieldset>
 
       <div className="grid gap-6 sm:grid-cols-2">
         <Input
@@ -236,7 +312,7 @@ const ComicForm = ({ initialValues, onSave, submitLabel, pendingLabel, onCancel 
           </Button>
         )}
         <Button type="submit" isLoading={isSubmitting} shadow="light">
-          {isSubmitting ? pendingLabel : submitLabel}
+          {isUploading ? "Uploading cover…" : isSubmitting ? pendingLabel : submitLabel}
         </Button>
       </FormActions>
     </form>
