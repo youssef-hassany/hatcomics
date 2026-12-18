@@ -12,10 +12,12 @@ interface Props {
   action?: React.ReactNode;
   /** Match the page body's width (default 7xl). */
   width?: "4xl" | "5xl" | "6xl" | "7xl";
+  /** Shown under the title row, e.g. page tabs. */
+  children?: React.ReactNode;
 }
 
 /** Splash-panel page title: halftone ink band, comic lettering, icon sticker. */
-const PageHeader = ({ Icon, description, title, action, width = "7xl" }: Props) => {
+const PageHeader = ({ Icon, description, title, action, width = "7xl", children }: Props) => {
   return (
     <HalftoneSection variant="ink" width={width} className="py-10 pt-16 md:pt-10 lg:py-14">
       <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
@@ -29,6 +31,7 @@ const PageHeader = ({ Icon, description, title, action, width = "7xl" }: Props) 
         </div>
         {action && <div className="shrink-0">{action}</div>}
       </div>
+      {children}
     </HalftoneSection>
   );
 };
