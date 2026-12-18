@@ -1,6 +1,7 @@
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import paginate from "@/lib/pagination";
+import { THOUGHT_RELEASE_SELECT } from "@/lib/release";
 
 export async function GET(request: NextRequest) {
   const page = request.nextUrl.searchParams.get("page");
@@ -40,6 +41,7 @@ export async function GET(request: NextRequest) {
         },
         createdAt: true,
         hasSpoiler: true,
+        release: { select: THOUGHT_RELEASE_SELECT },
       },
       orderBy: {
         createdAt: "desc",

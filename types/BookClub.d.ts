@@ -1,3 +1,5 @@
+import type { ThoughtRelease } from "./Post";
+
 export interface ThoughtPreviewType {
   comic: {
     image: string;
@@ -13,6 +15,7 @@ export interface ThoughtPreviewType {
   };
   createdAt: string;
   hasSpoiler: boolean;
+  release?: ThoughtRelease | null;
 }
 
 export interface ThoughtPreviewResponse {
@@ -30,4 +33,5 @@ export interface ThoughtPreviewResponse {
   };
   createdAt: string;
   hasSpoiler: boolean;
+  release?: ThoughtRelease | null;
 }

@@ -8,6 +8,7 @@ import Link from "next/link";
 import { getTimeAgo } from "@/lib/date";
 import ComponentProtector from "../common/ComponentProtector";
 import { ComicBadge, display } from "@/components/ui/comic";
+import ThoughtReleaseTag from "./ThoughtReleaseTag";
 
 /** One book-club thought in a comic's club feed. */
 const ThoughtCard: React.FC<{ thought: ThoughtPreview }> = ({ thought }) => {
@@ -29,6 +30,12 @@ const ThoughtCard: React.FC<{ thought: ThoughtPreview }> = ({ thought }) => {
             <span className="text-sm text-zinc-500">@{thought.user.username}</span>
             <span className="text-sm text-zinc-500">· {getTimeAgo(thought?.createdAt)}</span>
           </div>
+
+          {thought.release && (
+            <div className="mb-2">
+              <ThoughtReleaseTag release={thought.release} />
+            </div>
+          )}
 
           {/* Content (links to the thought) */}
           <Link

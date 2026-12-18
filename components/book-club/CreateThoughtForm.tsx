@@ -8,15 +8,27 @@ import { Button } from "../ui/button";
 import { Textarea } from "../ui/Textarea";
 import Toggle from "../ui/toggle";
 import { display } from "@/components/ui/comic";
+import { useGetComicReleases } from "@/hooks/release/useGetComicReleases";
+import ReleasePicker from "./ReleasePicker";
 
 interface CreateThoughtFormProps {
   comicId: string;
+  /** Cover for releases that have none of their own. */
+  comicImage?: string | null;
+  /** Release to start with, e.g. from a release's "Talk about it" button. */
+  initialReleaseId?: string;
 }
 
-const CreateThoughtForm: React.FC<CreateThoughtFormProps> = ({ comicId }) => {
+const CreateThoughtForm: React.FC<CreateThoughtFormProps> = ({
+  comicId,
+  comicImage,
+  initialReleaseId,
+}) => {
   const [content, setContent] = useState("");
   const [images, setImages] = useState<File[]>([]);
   const [hasSpoiler, setHasSpoiler] = useState(false);
+  // Optional: the issue/volume this thought is about ("" = the comic in general)
+  const [releaseId, setReleaseId] = useState(initialReleaseId ?? "");
   const [uploadProgress, setUploadProgress] = useState(0);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -32,6 +44,7 @@ const CreateThoughtForm: React.FC<CreateThoughtFormProps> = ({ comicId }) => {
   };
 
   const { mutateAsync: createThought, isPending } = useCreateThought(comicId);
+  const { data: releases } = useGetComicReleases(comicId);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,6 +54,9 @@ const CreateThoughtForm: React.FC<CreateThoughtFormProps> = ({ comicId }) => {
       const formData = new FormData();
       formData.append("content", content);
       formData.append("hasSpoiler", hasSpoiler.toString());
+      if (releaseId && releases?.some((r) => r.id === releaseId)) {
+        formData.append("releaseId", releaseId);
+      }
 
       images.forEach((file) => {
         formData.append("images", file);
@@ -58,6 +74,7 @@ const CreateThoughtForm: React.FC<CreateThoughtFormProps> = ({ comicId }) => {
       setContent("");
       setImages([]);
       setHasSpoiler(false);
+      setReleaseId("");
       setUploadProgress(0);
 
       toast.success("Thought posted");
@@ -72,8 +89,9 @@ const CreateThoughtForm: React.FC<CreateThoughtFormProps> = ({ comicId }) => {
 
   return (
     <form
+      id="share-thought"
       onSubmit={handleSubmit}
-      className="space-y-5 border-4 border-zinc-100 bg-zinc-900 p-4 shadow-[6px_6px_0_0_#ea580c] sm:p-5"
+      className="scroll-mt-24 space-y-5 border-4 border-zinc-100 bg-zinc-900 p-4 shadow-[6px_6px_0_0_#ea580c] sm:p-5"
     >
       <h2 className={`${display.className} text-3xl tracking-wide text-yellow-300`}>
         Share a thought
@@ -92,6 +110,17 @@ const CreateThoughtForm: React.FC<CreateThoughtFormProps> = ({ comicId }) => {
             : `${content.length} characters`
         }
       />
+
+      {/* Which release (optional); only when the comic has releases */}
+      {releases && releases.length > 0 && (
+        <ReleasePicker
+          releases={releases}
+          value={releases.some((r) => r.id === releaseId) ? releaseId : ""}
+          onChange={setReleaseId}
+          fallbackCover={comicImage}
+          disabled={isPending}
+        />
+      )}
 
       {/* Images */}
       <div>

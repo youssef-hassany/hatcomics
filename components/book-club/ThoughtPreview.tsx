@@ -3,11 +3,12 @@ import React from "react";
 import Avatar from "../ui/avatar";
 import { ThoughtPreviewType } from "@/types/BookClub";
 import { getTimeAgo } from "@/lib/date";
+import ThoughtReleaseTag from "./ThoughtReleaseTag";
 import { ComicBadge, SpeechBubble } from "@/components/ui/comic";
 
 /** A book-club thought as a speech bubble, with its reader and comic underneath. */
 const ThoughtPreview = (thought: ThoughtPreviewType) => {
-  const { comic, createdAt, thoughtContent, thoughtId, user, hasSpoiler } =
+  const { comic, createdAt, thoughtContent, thoughtId, user, hasSpoiler, release } =
     thought;
 
   return (
@@ -20,6 +21,8 @@ const ThoughtPreview = (thought: ThoughtPreviewType) => {
           tail="right"
           className="h-full px-5 py-4 transition-transform group-hover:-translate-y-0.5 motion-reduce:transition-none"
         >
+          {/* Which issue/volume it's about, first thing in the bubble */}
+          {release && <ThoughtReleaseTag release={release} asLink={false} className="mb-2" />}
           {hasSpoiler ? (
             <div className="flex flex-col items-start gap-2">
               <ComicBadge tone="red" className="text-white">
