@@ -63,7 +63,8 @@ const flags: { key: "isOnGoing" | "isBeginnerFriendly" | "isIndie" | "isGraphicN
 const ComicForm = ({ initialValues, onSave, submitLabel, pendingLabel, onCancel }: Props) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formFields, setFormFields] = useState<ComicFormValues>(initialValues);
-  // A picked cover photo, uploaded on save; it wins over the URL field.
+  // A picked cover photo, uploaded on save. While one is picked the URL field
+  // is hidden; removing the photo brings the URL (unchanged) back.
   const [coverFile, setCoverFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputId = useId();
@@ -243,24 +244,21 @@ const ComicForm = ({ initialValues, onSave, submitLabel, pendingLabel, onCancel 
               )}
             </div>
 
-            {coverFile && (
+            {coverFile ? (
               <p className="text-sm text-zinc-400">
-                <span className="font-bold text-zinc-200">{coverFile.name}</span> will be uploaded when
-                you save and used instead of the URL below.
+                <span className="font-bold text-zinc-200">{coverFile.name}</span> will be uploaded
+                when you save. Remove the photo to use an image URL instead.
               </p>
+            ) : (
+              <Input
+                id="comic-image"
+                label="Cover image URL"
+                type="url"
+                value={formFields.image}
+                onChange={(e) => set("image", e.target.value)}
+                placeholder="https://…"
+              />
             )}
-
-            <Input
-              id="comic-image"
-              label="Cover image URL"
-              type="url"
-              value={formFields.image}
-              onChange={(e) => {
-                set("image", e.target.value);
-                setCoverFile(null); // the latest choice wins
-              }}
-              placeholder="https://…"
-            />
           </div>
         </div>
       </fieldset>
