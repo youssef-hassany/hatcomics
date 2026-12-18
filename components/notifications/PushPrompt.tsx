@@ -69,7 +69,7 @@ export default function PushPrompt() {
       {visible && (
         <motion.section
           aria-labelledby="push-prompt-title"
-          className="fixed inset-x-4 bottom-4 z-40 sm:left-auto sm:right-6 sm:bottom-6 sm:w-96"
+          className="fixed inset-x-4 bottom-28 z-40 sm:left-auto sm:right-6 sm:w-96 md:bottom-6"
           initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 24 }}
