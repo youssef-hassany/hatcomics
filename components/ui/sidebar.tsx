@@ -10,14 +10,11 @@ import {
   Menu,
   X,
   Home,
-  Users,
   Info,
   BookOpen,
   Star,
   Newspaper,
   User,
-  Trophy,
-  Library,
   Bell,
   List,
   Clapperboard,
@@ -128,13 +125,6 @@ export default function Sidebar() {
       ),
     },
     {
-      title: "Readlist",
-      url: `/readlist/${user?.id}`,
-      icon: (
-        <Library size={20} />
-      ),
-    },
-    {
       title: "Notifications",
       url: `/notifications`,
       icon: (
@@ -147,20 +137,6 @@ export default function Sidebar() {
       url: `/profile/${user?.username}`,
       icon: (
         <User size={20} />
-      ),
-    },
-    {
-      title: "Community",
-      url: "/community",
-      icon: (
-        <Users size={20} />
-      ),
-    },
-    {
-      title: "Top Users",
-      url: `/top-users`,
-      icon: (
-        <Trophy size={20} />
       ),
     },
     // {
