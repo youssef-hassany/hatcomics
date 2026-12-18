@@ -18,7 +18,6 @@ import {
   User,
   Trophy,
   Library,
-  Map,
   Bell,
   List,
   Clapperboard,
@@ -118,13 +117,6 @@ export default function Sidebar() {
       url: "/lists",
       icon: (
         <List size={20} />
-      ),
-    },
-    {
-      title: "Roadmaps",
-      url: "/roadmaps",
-      icon: (
-        <Map size={20} />
       ),
     },
     {

@@ -48,7 +48,7 @@ const RoadmapPageClient = ({ initialRoadmap }: Props) => {
         actions={
           <ComicButton
             size="sm"
-            href="/roadmaps"
+            href="/lists?tab=roadmaps"
             icon={<ArrowLeft className="h-5 w-5" />}
           >
             All roadmaps
@@ -69,7 +69,7 @@ const RoadmapPageClient = ({ initialRoadmap }: Props) => {
         className="pb-12 pt-16 md:pt-10"
       >
         <Link
-          href="/roadmaps"
+          href="/lists?tab=roadmaps"
           className="mb-8 inline-flex items-center gap-1 text-base font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
