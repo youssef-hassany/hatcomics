@@ -19,7 +19,7 @@ const DeleteRoadmapModal = ({ isOpen, onClose, roadmapId }: Props) => {
     try {
       await deleteRoadmap(roadmapId);
       toast.success("Roadmap deleted");
-      router.replace("/roadmaps");
+      router.replace("/lists?tab=roadmaps");
     } catch (error) {
       console.error(error);
       toast.error("Couldn't delete the roadmap. Try again.");

@@ -112,7 +112,7 @@ export default function FeaturedTab() {
         <FeedRow
           icon={<Map />}
           title="Latest roadmaps"
-          href="/roadmaps"
+          href="/lists?tab=roadmaps"
           isEmpty={!roadmapsLoading && latestRoadmaps.length === 0}
           emptyText="No roadmaps yet. Make one to guide new readers through a series."
           rowClassName={roadmapGrid}

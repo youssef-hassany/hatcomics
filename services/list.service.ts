@@ -112,7 +112,12 @@ class ListService {
   /**
    * Gets all lists (paginated)
    */
-  async getAllLists(page: number, filter: string | undefined) {
+  // type: "flat" lists or "numbered" lists (rankings, the Tier lists tab); both when omitted
+  async getAllLists(page: number, filter: string | undefined, type?: ListType) {
+    const where = {
+      ...(filter && { title: { contains: filter, mode: "insensitive" as const } }),
+      ...(type && { type }),
+    };
     return await paginate({
       model: "list",
       page,
@@ -131,14 +136,7 @@ class ListService {
           },
         },
       },
-      ...(filter && {
-        where: {
-          title: {
-            contains: filter,
-            mode: "insensitive",
-          },
-        },
-      }),
+      ...(Object.keys(where).length > 0 && { where }),
     });
   }
 

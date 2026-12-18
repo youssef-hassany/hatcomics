@@ -12,14 +12,17 @@ interface ListsResponse {
 const getLists = async ({
   pageParam = 1,
   filter,
+  type,
 }: {
   pageParam?: number;
   filter: string;
+  type?: "flat" | "numbered";
 }): Promise<ListsResponse> => {
   try {
     const params = new URLSearchParams({
       page: pageParam.toString(),
       ...(filter && { filter }),
+      ...(type && { type }),
     });
 
     const response = await fetch(`/api/list?${params}`, {
@@ -39,10 +42,12 @@ const getLists = async ({
   }
 };
 
-export const useGetAllLists = (filter: string) => {
+/** type: only "flat" or only "numbered" lists; both when omitted. */
+export const useGetAllLists = (filter: string, type?: "flat" | "numbered") => {
   return useInfiniteQuery({
-    queryKey: ["lists", filter],
-    queryFn: ({ pageParam = 1 }) => getLists({ pageParam, filter }),
+    // ["lists", ...] so existing invalidations of ["lists"] still cover it
+    queryKey: ["lists", filter, type ?? "all"],
+    queryFn: ({ pageParam = 1 }) => getLists({ pageParam, filter, type }),
     getNextPageParam: (lastPage) =>
       lastPage.hasNextPage ? lastPage.currentPage + 1 : undefined,
     initialPageParam: 1,

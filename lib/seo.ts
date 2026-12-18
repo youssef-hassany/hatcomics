@@ -174,7 +174,7 @@ export const SECTIONS = {
     title: "Comic lists",
     label: "Lists",
     description:
-      "Comic lists from HatComics readers: favourites, rankings with a top-3 podium, and recommendations around any idea.",
+      "Comic lists from HatComics readers: favourites, tier lists (rankings with a top-3 podium) and step-by-step reading roadmaps.",
   },
   posts: {
     path: "/posts",

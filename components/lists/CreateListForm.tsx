@@ -11,11 +11,12 @@ import { useRouter } from "next/navigation";
 import { useCreateList } from "@/hooks/lists/useCreateList";
 import Toggle from "../ui/toggle";
 
-const CreateListForm = () => {
+/** initialType: "numbered" when opened from "Create a tier list". */
+const CreateListForm = ({ initialType = "flat" }: { initialType?: "flat" | "numbered" }) => {
   const router = useRouter();
 
   const [title, setTitle] = useState("");
-  const [type, setType] = useState<"flat" | "numbered">("flat");
+  const [type, setType] = useState<"flat" | "numbered">(initialType);
   const [image, setImage] = useState<File | null>(null);
   const [coverImage, setCoverImage] = useState<string | null>(null);
 

@@ -38,7 +38,7 @@ const page = async ({ params }: Props) => {
         description="This roadmap doesn't exist, or its creator deleted it."
         showSupport={false}
         actions={
-          <ComicButton size="sm" href="/roadmaps" icon={<ArrowLeft className="h-5 w-5" />}>
+          <ComicButton size="sm" href="/lists?tab=roadmaps" icon={<ArrowLeft className="h-5 w-5" />}>
             All roadmaps
           </ComicButton>
         }
@@ -61,7 +61,7 @@ const page = async ({ params }: Props) => {
     }),
     breadcrumbs([
       { name: "HatComics", path: "/" },
-      { name: "Roadmaps", path: "/roadmaps" },
+      { name: "Roadmaps", path: "/lists?tab=roadmaps" },
       { name: roadmap.title, path },
     ]),
   );

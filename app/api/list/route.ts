@@ -62,6 +62,10 @@ export async function GET(request: NextRequest) {
   const pageParam = request.nextUrl.searchParams.get("page");
   const page = Math.max(1, Number(pageParam) || 1);
   const filter = request.nextUrl.searchParams.get("filter") || undefined;
+  // Optional: only "flat" or only "numbered" lists; anything else means both
+  const typeParam = request.nextUrl.searchParams.get("type");
+  const type =
+    typeParam === "flat" || typeParam === "numbered" ? (typeParam as ListType) : undefined;
 
   try {
     const { userId } = await auth();
@@ -72,7 +76,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const { data, meta } = await listService.getAllLists(page, filter);
+    const { data, meta } = await listService.getAllLists(page, filter, type);
     const { hasNextPage, totalPages } = meta;
 
     return NextResponse.json(
