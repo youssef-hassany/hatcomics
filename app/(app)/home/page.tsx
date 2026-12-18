@@ -1,142 +1,101 @@
 "use client";
 
-import React from "react";
-import {
-  BookOpen,
-  TrendingUp,
-  Trophy,
-  Coffee,
-  Sparkles,
-  Clock,
-  ArrowRight,
-  PenLine,
-} from "lucide-react";
-import Link from "next/link";
-import ComicCard from "@/components/comics/ComicCard";
-import ComicCardSkeleton from "@/components/comics/ComicCardSekelton";
-import PostCard from "@/components/posts/PostCard";
-import PostCardSkeleton from "@/components/posts/PostCardSkeleton";
-import ThoughtPreview from "@/components/book-club/ThoughtPreview";
-import ThoughtPreviewSkeleton from "@/components/book-club/ThoughtPreviewSkeleton";
+import React, { Suspense, useRef } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Compass, Sparkles, Star } from "lucide-react";
 import Avatar from "@/components/ui/avatar";
-import {
-  CaptionBox,
-  ComicButton,
-  ComicPanel,
-  HalftoneSection,
-  SectionHeading,
-  Skeleton,
-  cn,
-  display,
-  textShadows,
-} from "@/components/ui/comic";
-import { useGetTopComics } from "@/hooks/comics/useGetTopComics";
-import { useGetTopPosts } from "@/hooks/posts/useGetTopPosts";
-import { useGetTopUsers } from "@/hooks/user/useGetTopUsers";
+import { ComicPanel, HalftoneSection, SectionHeading, cn, display } from "@/components/ui/comic";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
-import { useGetRecentBookClubPosts } from "@/hooks/book-club/useGetRecentBookClubPosts";
-import { useGetComicsRecommendations } from "@/hooks/comics/useGetComicsRecommendations";
-import { useGetRecentPosts } from "@/hooks/posts/useGetRecentPosts";
+import ForYouTab from "@/components/home/ForYouTab";
+import FeaturedTab from "@/components/home/FeaturedTab";
+import DiscoverTab from "@/components/home/DiscoverTab";
 
-type Surface = "onDark" | "onPaper" | "onOrange";
+const TABS = [
+  { id: "for-you", label: "For you", Icon: Sparkles },
+  { id: "featured", label: "Featured", Icon: Star },
+  { id: "discover", label: "Discover", Icon: Compass },
+] as const;
+type TabId = (typeof TABS)[number]["id"];
 
-/** Horizontally scrolling feed row with a lettered heading and a "See all" link. */
-const FeedRow = ({
-  icon,
-  title,
-  href,
-  surface = "onDark",
-  isEmpty = false,
-  emptyText,
-  children,
-  rowClassName,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  href?: string;
-  surface?: Surface;
-  isEmpty?: boolean;
-  emptyText?: React.ReactNode;
-  children: React.ReactNode;
-  rowClassName: string;
-}) => (
-  <section className="[&+&]:mt-12">
-    <div className="mb-5 flex items-end justify-between gap-4">
-      <h2
-        className={cn(
-          display.className,
-          "flex items-center gap-3 text-3xl leading-none tracking-wide md:text-4xl",
-          surface === "onPaper" ? "text-black" : surface === "onOrange" ? "text-white" : "text-zinc-100"
-        )}
-        style={{ textShadow: surface === "onOrange" ? textShadows.ink : undefined }}
-      >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-black bg-black text-yellow-300 [&>svg]:h-5 [&>svg]:w-5">
-          {icon}
-        </span>
-        {title}
-      </h2>
-      {href && (
-        <Link
-          href={href}
-          className={cn(
-            display.className,
-            "group flex shrink-0 items-center gap-1 text-xl tracking-wide transition-colors motion-reduce:transition-none",
-            "focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300",
-            surface === "onPaper"
-              ? "text-orange-700 hover:text-black"
-              : surface === "onOrange"
-                ? "text-black hover:text-white"
-                : "text-orange-500 hover:text-yellow-300"
-          )}
-        >
-          See all
-          <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
-        </Link>
-      )}
+const isTab = (v: string | null): v is TabId => TABS.some((t) => t.id === v);
+
+/** The three home tabs; the choice lives in ?tab= so it survives reloads and links. */
+const TabBar = ({ active, onChange }: { active: TabId; onChange: (id: TabId) => void }) => {
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  // Arrow keys move between tabs (WAI-ARIA tabs pattern)
+  const onKeyDown = (e: React.KeyboardEvent, index: number) => {
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = (index + step + TABS.length) % TABS.length;
+    onChange(TABS[next].id);
+    refs.current[next]?.focus();
+  };
+
+  return (
+    <div role="tablist" aria-label="Home" className="mt-10 grid grid-cols-3 gap-3 sm:flex sm:gap-4">
+      {TABS.map(({ id, label, Icon }, index) => {
+        const selected = id === active;
+        return (
+          <button
+            key={id}
+            ref={(el) => {
+              refs.current[index] = el;
+            }}
+            type="button"
+            role="tab"
+            id={`home-tab-${id}`}
+            aria-selected={selected}
+            aria-controls={`home-panel-${id}`}
+            tabIndex={selected ? 0 : -1}
+            onClick={() => onChange(id)}
+            onKeyDown={(e) => onKeyDown(e, index)}
+            className={cn(
+              display.className,
+              "flex cursor-pointer items-center justify-center gap-2 border-4 px-2 py-2 text-lg tracking-wide transition-transform sm:px-6 sm:text-2xl motion-reduce:transition-none",
+              "focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-yellow-300",
+              selected
+                ? "border-black bg-yellow-300 text-black shadow-[5px_5px_0_0_#ea580c]"
+                : "border-zinc-600 bg-transparent text-zinc-200 hover:-translate-y-0.5 hover:border-zinc-100"
+            )}
+          >
+            <Icon className="hidden h-5 w-5 sm:block" aria-hidden="true" />
+            {label}
+          </button>
+        );
+      })}
     </div>
+  );
+};
 
-    {isEmpty ? (
-      <CaptionBox tone={surface === "onPaper" ? "yellow" : "white"} className="w-fit max-w-xl">
-        {emptyText}
-      </CaptionBox>
-    ) : (
-      // Negative margin + padding lets cards scroll edge to edge without clipping their hard shadows
-      <div className={cn("-mx-6 overflow-x-auto px-6 pb-5 pt-1 scrollbar-orange", rowClassName)}>
-        {children}
-      </div>
-    )}
-  </section>
-);
-
-const comicRow =
-  "grid grid-flow-col auto-cols-[8.5rem] gap-5 sm:auto-cols-[9.5rem] md:auto-cols-[10.5rem]";
-const cardRow = "flex gap-6 [&>*]:w-80 [&>*]:shrink-0 sm:[&>*]:w-96";
-
-const leaderFills = ["yellow", "white", "sky"] as const;
-
-const HomePage = () => {
-  const { data: topComics, isLoading: comicsLoading } = useGetTopComics();
-  const { data: topPosts, isLoading: postsLoading } = useGetTopPosts();
-  const { data: recentPosts, isLoading: recentPostsLoading } =
-    useGetRecentPosts();
-  const { data: topUsers, isLoading: usersLoading } = useGetTopUsers();
+const HomeContent = () => {
   const { data: currentUser } = useGetLoggedInUser();
-  const { data: recentBookClubPosts, isLoading: bookClubLoading } =
-    useGetRecentBookClubPosts();
-  const { data: recommendations } = useGetComicsRecommendations();
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
 
-  const top3Users = topUsers?.slice(0, 3) || [];
+  const tabParam = searchParams.get("tab");
+  const active: TabId = isTab(tabParam) ? tabParam : "for-you";
+
+  const selectTab = (id: TabId) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (id === "for-you") params.delete("tab"); // the default keeps a clean URL
+    else params.set("tab", id);
+    const qs = params.toString();
+    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+  };
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#101014]">
-      {/* Welcome + community leaders */}
-      <HalftoneSection variant="ink" width="7xl" className="pb-14 pt-16 md:pt-12">
+      {/* Welcome */}
+      <HalftoneSection variant="ink" width="7xl" className="pb-10 pt-16 md:pt-12">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeading
             as="h1"
             size="md"
             tilt
-            subtitle="New reviews, fresh posts and what the book clubs are talking about."
+            subtitle="What your mutuals are reading, what the community loves, and where to find more."
           >
             Welcome back, {currentUser?.fullname || "comic fan"}!
           </SectionHeading>
@@ -164,154 +123,24 @@ const HomePage = () => {
           )}
         </div>
 
-        <div className="mt-12">
-          <FeedRow
-            icon={<Trophy />}
-            title="Community leaders"
-            href="/top-users"
-            rowClassName="flex gap-6 [&>*]:w-64 [&>*]:shrink-0 sm:[&>*]:w-72"
-          >
-            {usersLoading
-              ? [...Array(3)].map((_, i) => (
-                  <div key={i} className="flex items-center gap-3 border-4 border-zinc-700 p-4">
-                    <Skeleton className="h-12 w-12 rounded-full" />
-                    <div className="flex-1 space-y-2">
-                      <Skeleton className="h-4 w-3/4" />
-                      <Skeleton className="h-3 w-1/2" />
-                    </div>
-                  </div>
-                ))
-              : top3Users.map((user, index) => (
-                  <ComicPanel
-                    key={user.id}
-                    fill={leaderFills[index]}
-                    shadow="orange"
-                    padding="none"
-                    className={cn(
-                      "relative flex items-center gap-3 p-4",
-                      index === 0 ? "-rotate-1" : index === 2 ? "rotate-1" : ""
-                    )}
-                  >
-                    <Avatar
-                      url={user.photo || "/placeholder-avatar.png"}
-                      username={user.username}
-                      className="h-12 w-12"
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-lg font-bold leading-tight">{user.fullname}</p>
-                      <p className="truncate text-sm font-semibold opacity-70">@{user.username}</p>
-                    </div>
-                    <span
-                      className={`${display.className} flex h-11 w-11 shrink-0 items-center justify-center border-[3px] border-black bg-black text-2xl text-yellow-300`}
-                      aria-label={`Rank ${index + 1}`}
-                    >
-                      #{index + 1}
-                    </span>
-                  </ComicPanel>
-                ))}
-          </FeedRow>
-        </div>
+        <TabBar active={active} onChange={selectTab} />
       </HalftoneSection>
 
-      {/* Comics: a paper page */}
-      <HalftoneSection variant="paper" width="7xl" className="py-14">
-        <FeedRow
-          icon={<BookOpen />}
-          title="Top rated comics"
-          href="/comics"
-          surface="onPaper"
-          isEmpty={!comicsLoading && !topComics?.length}
-          emptyText="No rated comics yet. Rate one you've read to get the chart started."
-          rowClassName={comicRow}
-        >
-          {comicsLoading
-            ? [...Array(8)].map((_, i) => <ComicCardSkeleton key={i} onLight />)
-            : topComics?.map((comic) => (
-                <ComicCard key={comic.id} comic={comic} onLight />
-              ))}
-        </FeedRow>
-
-        {recommendations?.recommendations &&
-          recommendations.recommendations.length > 0 && (
-            <FeedRow
-              icon={<Sparkles />}
-              title="Recommended for you"
-              href="/comics"
-              surface="onPaper"
-              rowClassName={comicRow}
-            >
-              {recommendations.recommendations.map((comic) => (
-                <ComicCard key={comic.id} comic={comic} onLight />
-              ))}
-            </FeedRow>
-          )}
-      </HalftoneSection>
-
-      {/* Book club: speech bubbles on orange */}
-      <HalftoneSection variant="orange" width="7xl" className="py-14">
-        <FeedRow
-          icon={<Coffee />}
-          title="Book club activity"
-          href="/book-club"
-          surface="onOrange"
-          isEmpty={!bookClubLoading && !recentBookClubPosts?.length}
-          emptyText="The book clubs are quiet. Open a comic and share what you thought of it."
-          rowClassName={cardRow}
-        >
-          {bookClubLoading
-            ? [...Array(3)].map((_, i) => <ThoughtPreviewSkeleton key={i} />)
-            : recentBookClubPosts?.map((thought) => (
-                <ThoughtPreview
-                  key={thought.id}
-                  comic={thought.comic}
-                  thoughtContent={thought.content}
-                  thoughtId={thought.id}
-                  createdAt={thought.createdAt}
-                  user={thought.user}
-                  hasSpoiler={thought.hasSpoiler}
-                  release={thought.release}
-                />
-              ))}
-        </FeedRow>
-      </HalftoneSection>
-
-      {/* Posts */}
-      <HalftoneSection variant="ink" width="7xl" className="py-14">
-        <FeedRow
-          icon={<Clock />}
-          title="Latest posts"
-          href="/posts"
-          isEmpty={!recentPostsLoading && !recentPosts?.length}
-          emptyText={
-            <span className="flex flex-wrap items-center gap-4">
-              Nobody has posted yet. Write the first one.
-              <ComicButton size="sm" href="/posts/create" icon={<PenLine className="h-5 w-5" />}>
-                Write a post
-              </ComicButton>
-            </span>
-          }
-          rowClassName={cardRow}
-        >
-          {recentPostsLoading
-            ? [...Array(3)].map((_, i) => <PostCardSkeleton key={i} />)
-            : recentPosts?.map((post) => <PostCard key={post.id} post={post} />)}
-        </FeedRow>
-
-        <FeedRow
-          icon={<TrendingUp />}
-          title="Trending posts"
-          href="/posts"
-          isEmpty={!postsLoading && !topPosts?.length}
-          emptyText="Nothing is trending yet. Like the posts you enjoy to push them up here."
-          rowClassName={cardRow}
-        >
-          {postsLoading
-            ? [...Array(3)].map((_, i) => <PostCardSkeleton key={i} />)
-            : topPosts?.slice(0, 5).map((post) => <PostCard key={post.id} post={post} />)}
-        </FeedRow>
-      </HalftoneSection>
+      {/* Only the open tab renders, so only its data loads */}
+      <div role="tabpanel" id={`home-panel-${active}`} aria-labelledby={`home-tab-${active}`}>
+        {active === "for-you" && <ForYouTab />}
+        {active === "featured" && <FeaturedTab />}
+        {active === "discover" && <DiscoverTab />}
+      </div>
     </div>
   );
 };
+
+// useSearchParams needs a Suspense boundary
+const HomePage = () => (
+  <Suspense fallback={<div className="min-h-screen bg-[#101014]" />}>
+    <HomeContent />
+  </Suspense>
+);
 
 export default HomePage;
