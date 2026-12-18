@@ -18,7 +18,6 @@ import {
   User,
   Trophy,
   Library,
-  Coffee,
   Map,
   Bell,
   List,
@@ -105,13 +104,6 @@ export default function Sidebar() {
       url: "/reviews",
       icon: (
         <Star size={20} />
-      ),
-    },
-    {
-      title: "Book Clubs",
-      url: "/book-club",
-      icon: (
-        <Coffee size={20} />
       ),
     },
     {

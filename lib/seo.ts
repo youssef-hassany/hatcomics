@@ -181,7 +181,7 @@ export const SECTIONS = {
     title: "Posts & threads",
     label: "Posts",
     description:
-      "Articles and multi-part threads about comics, written by the HatComics community.",
+      "Book club thoughts from every comic, plus articles and multi-part threads about comics, written by the HatComics community.",
   },
   "book-club": {
     path: "/book-club",

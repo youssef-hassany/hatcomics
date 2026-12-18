@@ -23,16 +23,16 @@ const crumbLink =
   "font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none";
 
 /**
- * Book clubs › Comic › Comic book club, on one line at any width: the comic's
+ * Comics thoughts › Comic › Comic book club, on one line at any width: the comic's
  * name shrinks and truncates; the other two always show in full.
  */
 const Breadcrumbs = ({ comic }: { comic?: { id: string; name: string } | null }) => (
   <nav aria-label="Breadcrumb" className="mb-8">
     <ol className="flex min-w-0 items-center gap-1 whitespace-nowrap text-sm sm:gap-1.5 sm:text-base">
       <li className="shrink-0">
-        <Link href="/book-club" className={`${crumbLink} inline-flex items-center gap-1`}>
+        <Link href="/posts" className={`${crumbLink} inline-flex items-center gap-1`}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Book clubs
+          Comics thoughts
         </Link>
       </li>
       {comic && (
@@ -88,8 +88,8 @@ export default function ThoughtPageClient({ thoughtId, initialThought }: Props) 
         description="This thought doesn't exist, or its author deleted it."
         showSupport={false}
         actions={
-          <ComicButton size="sm" href="/book-club" icon={<ArrowLeft className="h-5 w-5" />}>
-            Book club
+          <ComicButton size="sm" href="/posts" icon={<ArrowLeft className="h-5 w-5" />}>
+            Comics thoughts
           </ComicButton>
         }
       />
