@@ -2,6 +2,7 @@ import { type Metadata } from "next";
 import { ClerkProvider, SignedIn, SignedOut } from "@clerk/nextjs";
 import "./globals.css";
 import Sidebar from "@/components/ui/sidebar";
+import { BOTTOM_NAV_SPACE } from "@/components/nav/navSpace";
 import Providers from "@/components/common/Providers";
 import Adsense from "@/components/common/Adsense";
 import { body } from "@/components/ui/comic";
@@ -87,7 +88,8 @@ export default function RootLayout({
               </SignedOut>
 
               <SignedIn>
-                <div className="ml-0 md:ml-64 min-h-screen">
+                {/* Room for the phone bottom bar so it never covers the end of a page */}
+                <div className={`ml-0 md:ml-64 min-h-screen ${BOTTOM_NAV_SPACE}`}>
                   <div>{children}</div>
                 </div>
                 <PushPrompt />

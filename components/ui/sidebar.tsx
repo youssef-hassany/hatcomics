@@ -1,14 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import {
   SignedIn,
   SignedOut,
   UserButton,
 } from "@clerk/nextjs";
 import {
-  Menu,
-  X,
   Home,
   Info,
   BookOpen,
@@ -25,6 +22,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useGetNotificationsCount } from "@/hooks/notifications/useGetNotificationsCount";
 import { ComicButton, ComicNavbar, NavTag, cn, display } from "@/components/ui/comic";
+import MobileNav from "@/components/nav/MobileNav";
 
 const publicLinks = [
   { href: "/#features", label: "Features" },
@@ -72,7 +70,6 @@ const CountBadge = ({ count }: { count: number }) => (
 export default function Sidebar() {
   const { data: user } = useGetLoggedInUser();
   const { data: notificationsCount } = useGetNotificationsCount();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const pathname = usePathname();
   const arabic = pathname === "/ar" || pathname.startsWith("/ar/");
 
@@ -215,42 +212,15 @@ export default function Sidebar() {
 
       {/* Sidebar for signed in users */}
       <SignedIn>
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setSidebarOpen(!sidebarOpen)}
-          aria-label={sidebarOpen ? "Close menu" : "Open menu"}
-          aria-expanded={sidebarOpen}
-          className="fixed top-3 left-3 z-50 md:hidden border-2 border-zinc-100 bg-black p-1.5 text-zinc-100 shadow-[3px_3px_0_0_#ea580c]"
-        >
-          {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
+        {/* Phones: bottom bar + menu */}
+        <MobileNav />
 
-          {typeof notificationsCount === "number" && notificationsCount > 0 && (
-            <span className="absolute -top-2.5 -right-2.5 border-2 border-black bg-orange-600 px-1.5 text-xs font-bold leading-5 text-white">
-              {notificationsCount > 99 ? "99+" : notificationsCount}
-            </span>
-          )}
-        </button>
-
-        {/* Mobile overlay */}
-        {sidebarOpen && (
-          <div
-            className="fixed inset-0 bg-black/70 z-40 md:hidden"
-            onClick={() => setSidebarOpen(false)}
-          />
-        )}
-
-        {/* Sidebar */}
-        <aside
-          className={`fixed left-0 top-0 h-full w-64 bg-black border-r-4 border-orange-600 z-50 transform transition-transform duration-200 ease-in-out motion-reduce:transition-none ${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          } md:translate-x-0 flex flex-col`}
-        >
+        {/* Sidebar (md and up) */}
+        <aside className="fixed left-0 top-0 z-50 hidden h-full w-64 flex-col border-r-4 border-orange-600 bg-black md:flex">
           {/* Logo section - Fixed at top */}
           <Link
             href="/home"
-            onClick={() => setSidebarOpen(false)}
-            className="flex items-center gap-3 px-5 py-5 pl-16 md:pl-5 border-b-4 border-zinc-800 flex-shrink-0"
+            className="flex items-center gap-3 px-5 py-5 border-b-4 border-zinc-800 flex-shrink-0"
           >
             {logo}
           </Link>
@@ -263,7 +233,6 @@ export default function Sidebar() {
                 return (
                   <Link
                     key={idx}
-                    onClick={() => setSidebarOpen(false)}
                     href={link.url}
                     aria-current={active ? "page" : undefined}
                     className={navLinkClass(active)}
@@ -283,7 +252,6 @@ export default function Sidebar() {
 
               {(user?.role === "owner" || user?.role === "admin") && (
                 <Link
-                  onClick={() => setSidebarOpen(false)}
                   href="/comic-vine"
                   aria-current={isActive("/comic-vine") ? "page" : undefined}
                   className={navLinkClass(isActive("/comic-vine"))}
