@@ -50,3 +50,32 @@ export function sortReleases<T extends Sortable>(releases: T[]): T[] {
     return collator.compare(an, bn) || collator.compare(a.title, b.title);
   });
 }
+
+/** What a book club thought shows about the release it's about. */
+export const THOUGHT_RELEASE_SELECT = {
+  id: true,
+  comicId: true,
+  title: true,
+  releaseType: true,
+  issueNumber: true,
+  volumeNumber: true,
+} as const;
+
+/** "Issue #13" / "Volume 2", or the title when the release has no number ("Absolute Batman Omnibus"). */
+export const thoughtReleaseLabel = (r: {
+  title: string;
+  releaseType: string;
+  issueNumber?: string | null;
+  volumeNumber?: string | null;
+}) => (r.issueNumber || r.volumeNumber ? releaseLabel(r) : r.title);
+
+/** Release types offered in the add/edit forms (Prisma's ReleaseType enum). */
+export const RELEASE_TYPES = [
+  { value: "issue", label: "Issue" },
+  { value: "volume", label: "Volume" },
+  { value: "tpb", label: "TPB" },
+  { value: "omnibus", label: "Omnibus" },
+];
+
+/** Types numbered with volumeNumber instead of issueNumber. */
+export const VOLUME_TYPES = ["volume", "tpb", "omnibus"];

@@ -4,6 +4,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import paginate from "@/lib/pagination";
 import { announce } from "@/lib/indexnow";
+import { THOUGHT_RELEASE_SELECT } from "@/lib/release";
 
 export async function GET(
   request: NextRequest,
@@ -40,6 +41,7 @@ export async function GET(
         attachments: true,
         hasSpoiler: true,
         createdAt: true,
+        release: { select: THOUGHT_RELEASE_SELECT },
         user: {
           select: {
             id: true,
@@ -122,6 +124,23 @@ export async function POST(
     const images = formData.getAll("images") as File[];
     const content = formData.get("content") as string;
     const hasSpoiler = formData.get("hasSpoiler");
+    // Optional: which release (issue, volume...) the thought is about
+    const releaseIdRaw = formData.get("releaseId");
+    const releaseId =
+      typeof releaseIdRaw === "string" && releaseIdRaw.trim() ? releaseIdRaw.trim() : null;
+
+    if (releaseId) {
+      const release = await prisma.release.findFirst({
+        where: { id: releaseId, comicId: id },
+        select: { id: true },
+      });
+      if (!release) {
+        return NextResponse.json(
+          { status: "error", message: "That release doesn't belong to this comic" },
+          { status: 400 }
+        );
+      }
+    }
 
     // Validate max 4 images upfront
     if (images && images.length > 4) {
@@ -168,6 +187,7 @@ export async function POST(
             content,
             attachments: imageUrls,
             comicId: id,
+            releaseId,
             hasSpoiler: hasSpoiler === "true",
             userId: userId,
           },

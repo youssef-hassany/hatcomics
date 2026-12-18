@@ -7,6 +7,9 @@ import ComicReviewsList from "@/components/reviews/ComicReviewsList";
 import { useGetRelease } from "@/hooks/release/useGetRelease";
 import { formatReleaseType, releaseLabel } from "@/lib/release";
 import { Release } from "@/types/Release";
+import ReleaseBookClubButton from "./ReleaseBookClubButton";
+import ReleaseCover from "./ReleaseCover";
+import ReleaseManageActions from "./ReleaseManageActions";
 import {
   ComicBadge,
   ComicPanel,
@@ -22,6 +25,7 @@ interface Props {
   onSelect: (id: string) => void;
   onClose: () => void;
   fallbackImage?: string | null; // shown when the release has no cover (the comic's image)
+  canManage?: boolean; // admins/owners: Edit and Delete
 }
 
 const navButton = `${display.className} inline-flex items-center gap-1 border-2 border-zinc-600 px-2.5 py-0.5 text-lg tracking-wide text-zinc-200 transition-colors cursor-pointer hover:border-zinc-100 hover:text-white disabled:pointer-events-none disabled:opacity-40 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 motion-reduce:transition-none`;
@@ -36,10 +40,10 @@ const ReleasePanel = ({
   onSelect,
   onClose,
   fallbackImage,
+  canManage = false,
 }: Props) => {
   const { data: detail } = useGetRelease(comicId, release.id);
   const current = detail ?? release;
-  const image = current.coverImage || fallbackImage;
 
   const releaseDate = current.releaseDate
     ? new Date(current.releaseDate).toLocaleDateString("en-US", {
@@ -89,17 +93,13 @@ const ReleasePanel = ({
         {/* Details */}
         <div className="flex flex-col gap-6 sm:flex-row">
           <div className="aspect-[2/3] w-32 shrink-0 overflow-hidden border-[3px] border-zinc-100 bg-zinc-800 shadow-[5px_5px_0_0_#ea580c] sm:w-40">
-            {image ? (
-              <img
-                src={image}
-                alt={current.title}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center p-2 text-center text-sm text-zinc-500">
-                No cover
-              </div>
-            )}
+            <ReleaseCover
+              key={current.coverImage ?? "none"}
+              release={current}
+              comicImage={fallbackImage}
+              size="lg"
+              lazy={false}
+            />
           </div>
 
           <div className="min-w-0 flex-1 space-y-4">
@@ -147,6 +147,19 @@ const ReleasePanel = ({
                 {current.description}
               </p>
             )}
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <ReleaseBookClubButton comicId={comicId} releaseId={release.id} />
+              {canManage && (
+                <ReleaseManageActions
+                  comicId={comicId}
+                  release={current}
+                  comicImage={fallbackImage}
+                  // Deleted: close the panel; the list refetches without it
+                  onDeleted={onClose}
+                />
+              )}
+            </div>
           </div>
         </div>
 

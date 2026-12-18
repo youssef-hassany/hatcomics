@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
+import { THOUGHT_RELEASE_SELECT } from "@/lib/release";
 
 /**
  * One book-club thought as its page shows it. Shared by the API and the page,
@@ -26,6 +27,7 @@ export async function getThoughtDetails(thoughtId: string, userId: string | null
         },
       },
       comic: { select: { id: true, name: true } },
+      release: { select: THOUGHT_RELEASE_SELECT },
       // The viewer's own like only (empty id matches none)
       likes: { where: { userId: userId ?? "" }, select: { userId: true } },
       _count: { select: { bookmarks: true, likes: true, comments: true } },

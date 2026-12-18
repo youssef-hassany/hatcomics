@@ -89,4 +89,17 @@ export interface ThoughtPreview {
   hasSpoiler: boolean;
   attachments: string[];
   createdAt: string;
+  /** The issue/volume the thought is about, when the author picked one. */
+  release?: ThoughtRelease | null;
+  /** Only on the single-thought endpoint. */
+  comic?: { id: string; name: string } | null;
+}
+
+export interface ThoughtRelease {
+  id: string;
+  comicId: string;
+  title: string;
+  releaseType: string;
+  issueNumber: string | null;
+  volumeNumber: string | null;
 }

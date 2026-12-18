@@ -13,19 +13,55 @@ import { useGetThought } from "@/hooks/book-club/useGetThought";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { getTimeAgo } from "@/lib/date";
 import { resolveActiveBadge } from "@/lib/active-badge-resolver";
-import { ArrowLeft, MessageCircle, SearchX } from "lucide-react";
+import { ArrowLeft, ChevronRight, MessageCircle, SearchX } from "lucide-react";
 import Link from "next/link";
 import { ComicBadge, ComicButton, HalftoneSection } from "@/components/ui/comic";
 import { ThoughtPreview } from "@/types/Post";
+import ThoughtReleaseTag from "./ThoughtReleaseTag";
 
-const BackToBookClub = () => (
-  <Link
-    href="/book-club"
-    className="mb-8 inline-flex items-center gap-1 text-base font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
-  >
-    <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-    Book club
-  </Link>
+const crumbLink =
+  "font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none";
+
+/**
+ * Book clubs › Comic › Comic book club, on one line at any width: the comic's
+ * name shrinks and truncates; the other two always show in full.
+ */
+const Breadcrumbs = ({ comic }: { comic?: { id: string; name: string } | null }) => (
+  <nav aria-label="Breadcrumb" className="mb-8">
+    <ol className="flex min-w-0 items-center gap-1 whitespace-nowrap text-sm sm:gap-1.5 sm:text-base">
+      <li className="shrink-0">
+        <Link href="/book-club" className={`${crumbLink} inline-flex items-center gap-1`}>
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          Book clubs
+        </Link>
+      </li>
+      {comic && (
+        <>
+          <li aria-hidden="true" className="shrink-0 text-zinc-600">
+            <ChevronRight className="h-4 w-4" />
+          </li>
+          <li className="min-w-0">
+            <Link
+              href={`/comics/${comic.id}`}
+              dir="auto"
+              title={comic.name}
+              className={`${crumbLink} block truncate`}
+            >
+              {comic.name}
+            </Link>
+          </li>
+          <li aria-hidden="true" className="shrink-0 text-zinc-600">
+            <ChevronRight className="h-4 w-4" />
+          </li>
+          <li className="shrink-0">
+            <Link href={`/comics/${comic.id}/book-club`} className={crumbLink}>
+              Comic book club
+            </Link>
+          </li>
+        </>
+      )}
+    </ol>
+  </nav>
 );
 
 interface Props {
@@ -63,7 +99,7 @@ export default function ThoughtPageClient({ thoughtId, initialThought }: Props) 
   return (
     <div className="min-h-screen bg-[#101014]">
       <HalftoneSection variant="ink" width="4xl" className="pb-16 pt-16 md:pt-10">
-        <BackToBookClub />
+        <Breadcrumbs comic={thought.comic} />
 
         <article className="border-4 border-zinc-100 bg-zinc-900 p-5 shadow-[8px_8px_0_0_#ea580c] sm:p-7">
           <div className="mb-5 flex items-start justify-between gap-3">
@@ -96,6 +132,24 @@ export default function ThoughtPageClient({ thoughtId, initialThought }: Props) 
               />
             </div>
           </div>
+
+          {(thought.comic || thought.release) && (
+            <div className="mb-4 flex flex-wrap items-center gap-2 text-base text-zinc-400">
+              {thought.comic && (
+                <span>
+                  On{" "}
+                  <Link
+                    href={`/comics/${thought.comic.id}`}
+                    dir="auto"
+                    className="font-bold text-orange-500 underline decoration-2 underline-offset-2 hover:text-yellow-300"
+                  >
+                    {thought.comic.name}
+                  </Link>
+                </span>
+              )}
+              {thought.release && <ThoughtReleaseTag release={thought.release} />}
+            </div>
+          )}
 
           {thought.hasSpoiler && (
             <ComicBadge tone="red" className="mb-3 text-white">

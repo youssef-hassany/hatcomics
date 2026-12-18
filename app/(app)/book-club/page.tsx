@@ -77,6 +77,7 @@ const BookClubsPage: React.FC = () => {
                 thoughtId={post.id}
                 user={post.user}
                 hasSpoiler={post.hasSpoiler}
+                release={post.release}
               />
             ))}
           </div>

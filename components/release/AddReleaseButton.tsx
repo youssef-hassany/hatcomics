@@ -9,18 +9,9 @@ import { Textarea } from "@/components/ui/Textarea";
 import { ComicChip, ComicSelect, FormMessage } from "@/components/ui/comic";
 import { useCreateRelease } from "@/hooks/release/useCreateRelease";
 import { useCreateBulkReleases } from "@/hooks/release/useCreateBulkReleases";
-
-// Adjust to your real ReleaseType enum values
-const RELEASE_TYPES = [
-  { value: "issue", label: "Issue" },
-  { value: "volume", label: "Volume" },
-  { value: "tpb", label: "TPB" },
-  { value: "omnibus", label: "Omnibus" },
-];
-
-// Types numbered with volumeNumber instead of issueNumber.
-// Keep in sync with `usesVolumeNumber` in release.service.ts
-const VOLUME_TYPES = ["volume", "tpb", "omnibus"];
+import { RELEASE_TYPES, VOLUME_TYPES } from "@/lib/release";
+import { uploadReleaseCover } from "@/hooks/release/uploadReleaseCover";
+import ReleaseCoverField, { emptyCover, type CoverValue } from "./ReleaseCoverField";
 
 const MAX_BULK = 500;
 
@@ -29,7 +20,7 @@ const emptySingle = {
   number: "",
   releaseDate: "",
   pageCount: "",
-  coverImage: "",
+  cover: emptyCover as CoverValue,
   description: "",
 };
 
@@ -44,15 +35,19 @@ type Mode = "single" | "bulk";
 
 interface Props {
   comicId: string;
+  /** The comic's cover, for "Use the comic's cover". */
+  comicImage?: string | null;
 }
 
-export default function AddReleaseButton({ comicId }: Props) {
+export default function AddReleaseButton({ comicId, comicImage }: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("single");
   const [releaseType, setReleaseType] = useState("issue");
   const [single, setSingle] = useState(emptySingle);
   const [bulk, setBulk] = useState(emptyBulk);
   const [message, setMessage] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const createRelease = useCreateRelease();
   const createBulk = useCreateBulkReleases();
@@ -60,8 +55,8 @@ export default function AddReleaseButton({ comicId }: Props) {
   const isVolume = VOLUME_TYPES.includes(releaseType);
   const numberLabel = isVolume ? "Volume number" : "Issue number";
   const activeMutation = mode === "single" ? createRelease : createBulk;
-  const isPending = activeMutation.isPending;
-  const error = activeMutation.error?.message;
+  const isPending = activeMutation.isPending || uploading;
+  const error = (mode === "single" ? uploadError : null) ?? activeMutation.error?.message;
 
   // Bulk preview
   const start = Number(bulk.start);
@@ -81,6 +76,7 @@ export default function AddReleaseButton({ comicId }: Props) {
     setSingle(emptySingle);
     setBulk(emptyBulk);
     setMessage(null);
+    setUploadError(null);
     createRelease.reset();
     createBulk.reset();
   };
@@ -97,9 +93,24 @@ export default function AddReleaseButton({ comicId }: Props) {
     createBulk.reset();
   };
 
-  const handleSingleSubmit = (e: React.FormEvent) => {
+  const handleSingleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage(null);
+    setUploadError(null);
+
+    // A picked photo is uploaded first; its URL is saved with the release
+    let coverImage = single.cover.url.trim() || undefined;
+    if (single.cover.file) {
+      setUploading(true);
+      try {
+        coverImage = await uploadReleaseCover(comicId, single.cover.file);
+      } catch (err) {
+        setUploadError((err as Error).message);
+        return;
+      } finally {
+        setUploading(false);
+      }
+    }
 
     createRelease.mutate(
       {
@@ -110,7 +121,7 @@ export default function AddReleaseButton({ comicId }: Props) {
         volumeNumber: isVolume ? single.number || undefined : undefined,
         releaseDate: single.releaseDate || undefined,
         pageCount: single.pageCount ? Number(single.pageCount) : undefined,
-        coverImage: single.coverImage || undefined,
+        coverImage,
         description: single.description || undefined,
       },
       {
@@ -232,14 +243,11 @@ export default function AddReleaseButton({ comicId }: Props) {
                   />
                 </div>
 
-                <Input
-                  label="Cover image URL"
-                  type="url"
-                  placeholder="https://..."
-                  value={single.coverImage}
-                  onChange={(e) =>
-                    setSingle({ ...single, coverImage: e.target.value })
-                  }
+                <ReleaseCoverField
+                  value={single.cover}
+                  onChange={(cover) => setSingle({ ...single, cover })}
+                  comicImage={comicImage}
+                  disabled={isPending}
                 />
 
                 <Textarea
@@ -322,7 +330,11 @@ export default function AddReleaseButton({ comicId }: Props) {
                 isLoading={isPending}
                 disabled={mode === "bulk" && !bulkValid}
               >
-                {mode === "single" ? "Add release" : "Add releases"}
+                {uploading
+                  ? "Uploading cover…"
+                  : mode === "single"
+                    ? "Add release"
+                    : "Add releases"}
               </Button>
             </div>
           </form>

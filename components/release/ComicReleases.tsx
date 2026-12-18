@@ -187,6 +187,7 @@ const ComicReleases = ({
               next={next}
               onSelect={setSelectedId}
               onClose={() => setSelectedId(null)}
+              canManage={canManage}
             />
           </div>
         )}
@@ -255,7 +256,7 @@ const ComicReleases = ({
           </button>
         </h2>
 
-        {canManage && <AddReleaseButton comicId={comicId} />}
+        {canManage && <AddReleaseButton comicId={comicId} comicImage={comicImage} />}
       </div>
 
       {/* Collapsing keeps the selected release and tab in state */}

@@ -18,6 +18,9 @@ import {
 } from "@/components/ui/comic";
 import { reviewService } from "@/services/review.service";
 import JsonLd from "@/components/seo/JsonLd";
+import ReleaseBookClubButton from "@/components/release/ReleaseBookClubButton";
+import ReleaseCover from "@/components/release/ReleaseCover";
+import ReleasePageActions from "@/components/release/ReleasePageActions";
 import { breadcrumbs, graph, releaseNode, reviewNode } from "@/lib/jsonld";
 import type { Review } from "@/types/Review";
 
@@ -54,7 +57,7 @@ const page = async ({ params }: Props) => {
 
   // Prev/next stay within the same type (issues with issues, volumes with volumes),
   // in the same natural order the comic page uses (1, 2, ... 10, Annual).
-  const [siblings, existingReview, reviews] = await Promise.all([
+  const [siblings, existingReview, reviews, viewer] = await Promise.all([
     prisma.release.findMany({
       where: { comicId: id, releaseType: release.releaseType },
       select: {
@@ -73,7 +76,11 @@ const page = async ({ params }: Props) => {
       : null,
     // Server-rendered so crawlers see the reviews too.
     reviewService.listByComic(userId, id, releaseId),
+    userId
+      ? prisma.user.findUnique({ where: { id: userId }, select: { role: true } })
+      : null,
   ]);
+  const canManage = viewer?.role === "admin" || viewer?.role === "owner";
   const initialReviews = JSON.parse(JSON.stringify(reviews)) as Review[];
 
   const comicPath = `/comics/${id}`;
@@ -121,17 +128,12 @@ const page = async ({ params }: Props) => {
 
         <div className="flex flex-col gap-8 sm:flex-row">
           <div className="aspect-[2/3] w-44 shrink-0 overflow-hidden border-4 border-zinc-100 bg-zinc-800 shadow-[9px_9px_0_0_#ea580c] sm:w-60">
-            {release.coverImage ? (
-              <img
-                src={release.coverImage}
-                alt={release.title}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center text-sm text-zinc-500">
-                No cover
-              </div>
-            )}
+            <ReleaseCover
+              release={release}
+              comicImage={release.comic.image}
+              size="lg"
+              lazy={false}
+            />
           </div>
 
           <div className="flex-1 space-y-5">
@@ -180,6 +182,28 @@ const page = async ({ params }: Props) => {
                 {release.description}
               </p>
             )}
+
+            <div className="flex flex-wrap items-center gap-4 pt-1">
+              <ReleaseBookClubButton comicId={id} releaseId={release.id} />
+              {canManage && (
+                <ReleasePageActions
+                  comicId={id}
+                  comicImage={release.comic.image}
+                  release={{
+                    id: release.id,
+                    releaseType: release.releaseType,
+                    title: release.title,
+                    issueNumber: release.issueNumber,
+                    volumeNumber: release.volumeNumber,
+                    releaseDate: release.releaseDate?.toISOString() ?? null,
+                    coverImage: release.coverImage,
+                    pageCount: release.pageCount,
+                    description: release.description,
+                    totalReviews: release.totalReviews,
+                  }}
+                />
+              )}
+            </div>
           </div>
         </div>
 

@@ -3,6 +3,7 @@ import { ServiceError } from "@/lib/errors";
 import { sortReleases } from "@/lib/release";
 import { ReleaseType } from "@prisma/client";
 import { z } from "zod";
+import { uploadImageToR2FromServer } from "@/lib/upload-media";
 
 const createReleaseSchema = z
   .object({
@@ -35,6 +36,8 @@ async function assertCanManage(userId: string) {
 }
 
 const MAX_BULK = 500;
+
+const MAX_COVER_BYTES = 10 * 1024 * 1024;
 
 const bulkCreateSchema = z
   .object({
@@ -72,13 +75,78 @@ export const releaseService = {
 
     const comic = await prisma.comic.findUnique({
       where: { id: comicId },
-      select: { id: true, image: true },
+      select: { id: true },
     });
     if (!comic) throw new ServiceError(404, "Comic not found");
 
+    // No cover = none stored; pages show the comic's cover, marked, instead.
+    // "Use the comic's cover" in the form sends the comic's image explicitly.
     return prisma.release.create({
-      data: { ...data, title: releaseTitle, comicId, coverImage: comic.image },
+      data: { ...data, title: releaseTitle, comicId },
     });
+  },
+
+  // Uploads a cover photo for a release form; returns its URL to save with it.
+  async uploadCover(userId: string, file: unknown) {
+    await assertCanManage(userId);
+    if (!(file instanceof File) || file.size === 0) {
+      throw new ServiceError(400, "Choose an image to upload");
+    }
+    if (!file.type.startsWith("image/")) {
+      throw new ServiceError(400, "Only image files can be used as a cover");
+    }
+    if (file.size > MAX_COVER_BYTES) {
+      throw new ServiceError(400, "That image is too big (10 MB max)");
+    }
+    const { fileUrl } = await uploadImageToR2FromServer(file, "release-covers");
+    return { fileUrl };
+  },
+
+  // Replaces every field from the edit form; fields left empty are cleared.
+  async update(userId: string, comicId: string, releaseId: string, body: unknown) {
+    await assertCanManage(userId);
+
+    const parsed = createReleaseSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new ServiceError(400, "Invalid data", parsed.error.flatten());
+    }
+    const d = parsed.data;
+
+    const existing = await prisma.release.findFirst({
+      where: { id: releaseId, comicId },
+      select: { id: true },
+    });
+    if (!existing) throw new ServiceError(404, "Release not found");
+
+    return prisma.release.update({
+      where: { id: releaseId },
+      data: {
+        releaseType: d.releaseType,
+        title: d.releaseTitle,
+        issueNumber: d.issueNumber || null,
+        volumeNumber: d.volumeNumber || null,
+        releaseDate: d.releaseDate ?? null,
+        coverImage: d.coverImage ?? null,
+        description: d.description || null,
+        pageCount: d.pageCount ?? null,
+      },
+    });
+  },
+
+  // Deletes the release and its reviews (cascade). Book club thoughts about it
+  // stay and lose the link. Comic stats only count title-level reviews, so
+  // they don't change.
+  async remove(userId: string, comicId: string, releaseId: string) {
+    await assertCanManage(userId);
+
+    const existing = await prisma.release.findFirst({
+      where: { id: releaseId, comicId },
+      select: { id: true },
+    });
+    if (!existing) throw new ServiceError(404, "Release not found");
+
+    await prisma.release.delete({ where: { id: releaseId } });
+    return { id: releaseId };
   },
 
   // Slim rows for the grid (no description), in natural order: 1, 2, ... 10, 1.1, 1A, Annual
@@ -171,7 +239,7 @@ export const releaseService = {
       }
 
       const result = await tx.release.createMany({
-        data: numbers.map((n, i) => ({
+        data: numbers.map((n) => ({
           comicId,
           releaseType,
           title: template.replaceAll("{n}", n),

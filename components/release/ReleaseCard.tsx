@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import { releaseLabel } from "@/lib/release";
 import { Release } from "@/types/Release";
 import { cn, display } from "@/components/ui/comic";
+import ReleaseCover from "./ReleaseCover";
 
 interface Props {
   release: Release;
@@ -18,7 +19,6 @@ const ReleaseCard = ({
   fallbackImage,
 }: Props) => {
   const label = releaseLabel(release);
-  const image = release.coverImage || fallbackImage;
 
   return (
     <button
@@ -36,20 +36,7 @@ const ReleaseCard = ({
             : "border-zinc-100 shadow-[4px_4px_0_0_#ea580c] group-hover:-translate-y-1 group-hover:-rotate-1"
         )}
       >
-        {image ? (
-          <img
-            src={image}
-            alt={release.title}
-            loading="lazy"
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div
-            className={`${display.className} flex h-full w-full items-center justify-center p-2 text-center text-xl tracking-wide text-zinc-500`}
-          >
-            {label}
-          </div>
-        )}
+        <ReleaseCover release={release} comicImage={fallbackImage} />
       </div>
 
       <div className="mt-3">

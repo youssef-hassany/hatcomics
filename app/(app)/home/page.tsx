@@ -269,6 +269,7 @@ const HomePage = () => {
                   createdAt={thought.createdAt}
                   user={thought.user}
                   hasSpoiler={thought.hasSpoiler}
+                  release={thought.release}
                 />
               ))}
         </FeedRow>

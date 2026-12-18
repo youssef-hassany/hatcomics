@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { THOUGHT_RELEASE_SELECT } from "@/lib/release";
 
 export async function GET() {
   try {
@@ -37,6 +38,7 @@ export async function GET() {
         },
         createdAt: true,
         hasSpoiler: true,
+        release: { select: THOUGHT_RELEASE_SELECT },
       },
       orderBy: {
         createdAt: "desc",
