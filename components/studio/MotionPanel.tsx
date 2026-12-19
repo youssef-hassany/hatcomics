@@ -36,7 +36,16 @@ export default function MotionPanel({ motion, onChange }: Props) {
           </button>
         ))}
       </div>
-      <fieldset className="mt-3 space-y-1.5" disabled={!cinematic}>
+      <label className="mt-3 flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={motion.flip}
+          onChange={(e) => onChange({ ...motion, flip: e.target.checked })}
+          className="h-4 w-4 accent-orange-600"
+        />
+        Page flip (both styles)
+      </label>
+      <fieldset className="mt-1.5 space-y-1.5" disabled={!cinematic}>
         <legend className="sr-only">Cinematic effects</legend>
         {MOTION_EFFECTS.map(({ key, label }) => (
           <label key={key} className={cn("flex items-center gap-2 text-sm", !cinematic && "opacity-40")}>

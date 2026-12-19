@@ -5,13 +5,14 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Ellipsis,
   LayoutGrid,
+  LayoutPanelLeft,
   Music,
   Maximize,
   Minimize,
   MoveHorizontal,
   MoveVertical,
-  Scan,
   Sparkles,
   SquarePen,
   X,
@@ -27,6 +28,8 @@ import PanelEditor from "./PanelEditor";
 import PageGrid from "./PageGrid";
 import MusicPanel from "./MusicPanel";
 import MotionPanel from "./MotionPanel";
+import ReaderMenu, { type MenuItem } from "./ReaderMenu";
+import PageFlip, { type FlipRect } from "./PageFlip";
 import { DEFAULT_MOTION, type Motion } from "@/lib/studio/motion";
 import { MusicPlayer, type MusicState } from "@/lib/studio/musicPlayer";
 
@@ -108,6 +111,13 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
   const [music, setMusic] = useState<MusicState | null>(null);
   const [musicOpen, setMusicOpen] = useState(false);
   const [motionOpen, setMotionOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  /** Page mode: the page being turned away, drawn over the next one. */
+  const [flip, setFlip] = useState<{ id: number; src: string; clip: FlipRect; page: FlipRect; origin: "left" | "right"; ready: boolean } | null>(null);
+  /** Direction of the last page change, for the panel-mode flip. */
+  const turnRef = useRef<1 | -1>(1);
+  // iPhone Safari can't make a page element full screen.
+  const [canFullscreen] = useState(() => typeof document !== "undefined" && document.fullscreenEnabled);
   const playerRef = useRef<MusicPlayer | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -220,8 +230,43 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
   if (pageUrl) lastPanelShown.current = { src: pageUrl, box: steps ? steps[step] : FULL_PAGE };
   const panelShown = lastPanelShown.current;
 
+  /**
+   * Before a page change: in page mode, snapshot where the current page is
+   * drawn so it can turn over like paper once the next page is underneath.
+   * Only one-page steps turn; jumps (slider, grid) change instantly.
+   */
+  const beginTurn = (to: number) => {
+    turnRef.current = to >= index ? 1 : -1;
+    setFlip(null);
+    const img = scrollRef.current?.querySelector("img");
+    const box = scrollRef.current;
+    const root = rootRef.current;
+    if (panelMode || Math.abs(to - index) !== 1 || !prefs.motion.flip || !img?.naturalWidth || !box || !root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const rootBox = root.getBoundingClientRect();
+    const clipBox = box.getBoundingClientRect();
+    const imgBox = img.getBoundingClientRect();
+    // object-contain draws the page smaller than the img box; find the drawn part.
+    const scale = fit === "screen" ? Math.min(imgBox.width / img.naturalWidth, imgBox.height / img.naturalHeight) : imgBox.width / img.naturalWidth;
+    const w = img.naturalWidth * scale;
+    const h = img.naturalHeight * scale;
+    const left = imgBox.left + (imgBox.width - w) / 2;
+    const top = fit === "screen" ? imgBox.top + (imgBox.height - h) / 2 : imgBox.top;
+    const forward = to > index;
+    setFlip({
+      id: Date.now(),
+      src: img.currentSrc || img.src,
+      clip: { left: clipBox.left - rootBox.left, top: clipBox.top - rootBox.top, width: clipBox.width, height: clipBox.height },
+      page: { left: left - clipBox.left, top: top - clipBox.top, width: w, height: h },
+      origin: forward !== rtl ? "left" : "right",
+      ready: false,
+    });
+  };
+
   const goTo = (i: number) => {
-    setIndex(Math.max(0, Math.min(last, i)));
+    const to = Math.max(0, Math.min(last, i));
+    if (to !== index) beginTurn(to);
+    setIndex(to);
     setPanel(0);
   };
   const next = () => {
@@ -231,6 +276,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
   const prev = () => {
     if (panelMode && steps && step > 0) return setPanel(step - 1);
     if (index > 0) {
+      beginTurn(index - 1);
       setIndex(index - 1);
       setPanel("last");
     }
@@ -296,6 +342,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
         if (document.fullscreenElement) return;
         if (musicOpen) return handled(() => setMusicOpen(false));
         if (motionOpen) return handled(() => setMotionOpen(false));
+        if (menuOpen) return handled(() => setMenuOpen(false));
         return handled(grid ? () => setGrid(false) : onClose);
     }
   };
@@ -341,10 +388,57 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
     finishEdit(nextOverrides);
   };
 
-  const barClass = cn(
-    "flex items-center gap-2 bg-black/90 px-3 text-zinc-100 transition-opacity motion-reduce:transition-none",
-    !chrome && !grid && !musicOpen && !motionOpen && "pointer-events-none opacity-0"
-  );
+  // The bars sit above and below the page, never on it. Tapping the middle
+  // of the page hides them to give the comic the whole screen.
+  const showBars = chrome || grid || musicOpen || motionOpen || menuOpen;
+  const barClass = cn("flex shrink-0 items-center gap-2 bg-black px-3 text-zinc-100", !showBars && "hidden");
+  /** Only one popover at a time. */
+  const openPopover = (which: "music" | "motion" | "menu") => {
+    setMusicOpen((o) => which === "music" && !o);
+    setMotionOpen((o) => which === "motion" && !o);
+    setMenuOpen((o) => which === "menu" && !o);
+  };
+  const toggleFit = () => setPrefs((p) => ({ ...p, fit: p.fit === "screen" ? "width" : "screen" }));
+  const toggleRtl = () => setPrefs((p) => ({ ...p, rtl: !p.rtl }));
+  // Options that live in the ⋯ menu on phones, where the bar has no room for them.
+  const menuItems: MenuItem[] = [
+    ...(panelMode
+      ? [
+          { label: "Panel transitions", icon: <Sparkles className="h-5 w-5" />, onSelect: () => openPopover("motion") },
+          {
+            label: "Edit this page's panels",
+            icon: <SquarePen className="h-5 w-5" />,
+            onSelect: () => setEditing(true),
+            disabled: rawPanels === undefined,
+          },
+        ]
+      : [
+          {
+            label: fit === "screen" ? "Fit to width" : "Fit to screen",
+            icon: fit === "screen" ? <MoveHorizontal className="h-5 w-5" /> : <MoveVertical className="h-5 w-5" />,
+            onSelect: toggleFit,
+          },
+        ]),
+    {
+      label: "Manga order (right to left)",
+      icon: <span className="text-[10px] font-bold">{rtl ? "RTL" : "LTR"}</span>,
+      onSelect: toggleRtl,
+      pressed: rtl,
+    },
+    { label: "Download this page", icon: <Download className="h-5 w-5" />, onSelect: downloadPage, disabled: !pageUrl },
+    { label: "All pages", icon: <LayoutGrid className="h-5 w-5" />, onSelect: () => setGrid(true) },
+    ...(canFullscreen
+      ? [
+          {
+            label: fullscreen ? "Exit full screen" : "Full screen",
+            icon: fullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />,
+            onSelect: toggleFullscreen,
+          },
+        ]
+      : []),
+  ];
+  /** Shown in the bar from small-tablet width up; in the ⋯ menu below that. */
+  const wide = "hidden sm:inline-flex";
   const pageAlt = `Page ${index + 1} of ${pages.length}`;
 
   return (
@@ -358,7 +452,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
       className="fixed inset-0 z-[60] flex flex-col bg-[#0b0b0d] outline-none"
     >
       {/* Top bar */}
-      <div className={cn(barClass, "absolute inset-x-0 top-0 z-10 h-14 border-b-2 border-zinc-800")}>
+      <div className={cn(barClass, "min-h-14 border-b-2 border-zinc-800 pt-[env(safe-area-inset-top)]")}>
         <IconButton label="Close reader (Esc)" onClick={onClose}>
           <X className="h-5 w-5" />
         </IconButton>
@@ -373,17 +467,15 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
           onClick={toggleMode}
           className={cn(panelMode && "text-orange-500 opacity-100")}
         >
-          <Scan className="h-5 w-5" />
+          <LayoutPanelLeft className="h-5 w-5" />
         </IconButton>
         {panelMode && (
           <IconButton
             label="Panel transitions"
             aria-pressed={motionOpen}
             aria-expanded={motionOpen}
-            onClick={() => {
-              setMotionOpen((o) => !o);
-              setMusicOpen(false);
-            }}
+            onClick={() => openPopover("motion")}
+            className={wide}
           >
             <Sparkles className="h-5 w-5" />
           </IconButton>
@@ -393,13 +485,15 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
             label="Edit this page's panels"
             onClick={() => setEditing(true)}
             disabled={rawPanels === undefined}
+            className={wide}
           >
             <SquarePen className="h-5 w-5" />
           </IconButton>
         ) : (
           <IconButton
             label={fit === "screen" ? "Fit to width" : "Fit to screen"}
-            onClick={() => setPrefs((p) => ({ ...p, fit: p.fit === "screen" ? "width" : "screen" }))}
+            onClick={toggleFit}
+            className={wide}
           >
             {fit === "screen" ? <MoveHorizontal className="h-5 w-5" /> : <MoveVertical className="h-5 w-5" />}
           </IconButton>
@@ -407,51 +501,65 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
         <IconButton
           label={rtl ? "Reading right to left (manga). Switch to left to right" : "Reading left to right. Switch to right to left (manga)"}
           aria-pressed={rtl}
-          onClick={() => setPrefs((p) => ({ ...p, rtl: !p.rtl }))}
-          className="text-xs"
+          onClick={toggleRtl}
+          className={cn("text-xs", wide)}
         >
           {rtl ? "RTL" : "LTR"}
         </IconButton>
-        <IconButton label="Download this page (D)" onClick={downloadPage} disabled={!pageUrl}>
+        <IconButton label="Download this page (D)" onClick={downloadPage} disabled={!pageUrl} className={wide}>
           <Download className="h-5 w-5" />
         </IconButton>
         <IconButton
           label={music?.playing ? "Music is playing (M to pause)" : "Music"}
           aria-pressed={musicOpen}
           aria-expanded={musicOpen}
-          onClick={() => {
-            setMusicOpen((o) => !o);
-            setMotionOpen(false);
-          }}
+          onClick={() => openPopover("music")}
           className={cn(music?.playing && "text-orange-500 opacity-100")}
         >
           <Music className="h-5 w-5" />
         </IconButton>
-        <IconButton label="All pages (G)" aria-pressed={grid} onClick={() => setGrid((g) => !g)}>
+        <IconButton label="All pages (G)" aria-pressed={grid} onClick={() => setGrid((g) => !g)} className={wide}>
           <LayoutGrid className="h-5 w-5" />
         </IconButton>
-        <IconButton label={fullscreen ? "Exit full screen (F)" : "Full screen (F)"} onClick={toggleFullscreen}>
-          {fullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+        {canFullscreen && (
+          <IconButton
+            label={fullscreen ? "Exit full screen (F)" : "Full screen (F)"}
+            onClick={toggleFullscreen}
+            className={wide}
+          >
+            {fullscreen ? <Minimize className="h-5 w-5" /> : <Maximize className="h-5 w-5" />}
+          </IconButton>
+        )}
+        <IconButton
+          label="More options"
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          onClick={() => openPopover("menu")}
+          className="sm:hidden"
+        >
+          <Ellipsis className="h-5 w-5" />
         </IconButton>
       </div>
 
       {/* Page */}
       {panelMode ? (
-        <div className="flex-1 overflow-hidden" onClick={onPageClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        <div className="min-h-0 flex-1 overflow-hidden" onClick={onPageClick} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
           {panelShown && (
             <PanelView
               src={panelShown.src}
               box={panelShown.box}
-              insetY={chrome ? 56 : 0}
+              insetY={0}
               alt={pageAlt}
               motion={prefs.motion}
+              turn={turnRef.current}
+              rtl={rtl}
             />
           )}
         </div>
       ) : (
         <div
           ref={scrollRef}
-          className={cn("flex-1 overflow-auto", fit === "screen" && "overflow-hidden")}
+          className={cn("min-h-0 flex-1 overflow-auto", fit === "screen" && "overflow-hidden")}
           onClick={onPageClick}
           onTouchStart={onTouchStart}
           onTouchEnd={onTouchEnd}
@@ -463,6 +571,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
               src={pageUrl}
               alt={pageAlt}
               draggable={false}
+              onLoad={() => setFlip((f) => f && { ...f, ready: true })}
               className={cn(
                 "mx-auto select-none",
                 fit === "screen" ? "h-full w-full object-contain" : "w-full max-w-5xl"
@@ -472,8 +581,16 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
         </div>
       )}
 
+      {flip && !panelMode && (
+        <div className="pointer-events-none absolute overflow-hidden" style={flip.clip}>
+          <PageFlip key={flip.id} rect={flip.page} origin={flip.origin} play={flip.ready} onDone={() => setFlip(null)}>
+            <img src={flip.src} alt="" decoding="sync" className="h-full w-full" />
+          </PageFlip>
+        </div>
+      )}
+
       {/* Bottom bar */}
-      <div className={cn(barClass, "absolute inset-x-0 bottom-0 z-10 h-14 border-t-2 border-zinc-800")}>
+      <div className={cn(barClass, "min-h-14 border-t-2 border-zinc-800 pb-[env(safe-area-inset-bottom)]")}>
         <IconButton label={rtl ? "Next" : "Previous"} onClick={left} disabled={rtl ? atEnd : atStart}>
           <ChevronLeft className="h-5 w-5" />
         </IconButton>
@@ -498,6 +615,17 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
 
       {motionOpen && panelMode && (
         <MotionPanel motion={prefs.motion} onChange={(motion) => setPrefs((p) => ({ ...p, motion }))} />
+      )}
+
+      {menuOpen && (
+        <ReaderMenu
+          items={menuItems}
+          onClose={() => {
+            setMenuOpen(false);
+            // The ⋯ button that had focus is gone; keep the reader's keys working.
+            rootRef.current?.focus();
+          }}
+        />
       )}
 
       {musicOpen && (
