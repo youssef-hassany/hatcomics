@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { ensureUserRow } from "@/lib/clerk-users";
 import { appliedBadges } from "@/lib/badges";
 
 export async function GET() {
@@ -13,19 +14,24 @@ export async function GET() {
       );
     }
 
-    let currentUser = await prisma.user.findUnique({
-      where: { clerkId: userId! },
-      select: {
-        id: true,
-        fullname: true,
-        username: true,
-        photo: true,
-        points: true,
-        role: true,
-        isBanned: true,
-        badges: appliedBadges,
-      },
-    });
+    const findUser = () =>
+      prisma.user.findUnique({
+        where: { clerkId: userId },
+        select: {
+          id: true,
+          fullname: true,
+          username: true,
+          photo: true,
+          points: true,
+          role: true,
+          isBanned: true,
+          badges: appliedBadges,
+        },
+      });
+
+    // Sign-ups whose Clerk webhook never arrived get their row now.
+    let currentUser =
+      (await findUser()) ?? ((await ensureUserRow(userId)) ? await findUser() : null);
 
     if (!currentUser) {
       return NextResponse.json(
