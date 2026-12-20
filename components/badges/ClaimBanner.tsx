@@ -1,24 +1,23 @@
 "use client";
 
 import React from "react";
+import { X } from "lucide-react";
 import { AvatarFrame } from "@/components/avatar-frames";
+import IconButton from "@/components/ui/IconButton";
 import { ComicButton, ComicPanel, display } from "@/components/ui/comic";
-import { useGetMyBadges } from "@/hooks/badges/useGetMyBadges";
-import { useTimeLeft } from "@/hooks/common/useTimeLeft";
+import { useBadgeOffer } from "@/hooks/badges/useBadgeOffer";
+import { useDismissed } from "@/hooks/common/useDismissed";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { AVATAR_FRAMES, type AvatarFrameName } from "@/lib/avatar-frames";
-import { getBadgeClaim } from "@/lib/badge-claims";
 import Countdown from "./Countdown";
 
-/** Links to a badge's claim page. Hidden once the badge is claimed or its time is up. */
+/** Links to a badge's claim page. Hidden once it's dismissed, claimed or its time is up. */
 const ClaimBanner = ({ name }: { name: AvatarFrameName }) => {
-  const endsAt = getBadgeClaim(name)?.endsAt.toISOString() ?? "";
-  const msLeft = useTimeLeft(endsAt);
+  const { msLeft, isOpen } = useBadgeOffer(name);
   const { data: user } = useGetLoggedInUser();
-  const { data: badges } = useGetMyBadges();
+  const [dismissed, dismiss] = useDismissed(`claim-banner:${name}`);
 
-  if (!badges || badges.some((b) => b.badgeDefinition.name === name)) return null;
-  if (!msLeft || msLeft <= 0) return null;
+  if (!isOpen || dismissed) return null;
 
   const { title } = AVATAR_FRAMES[name];
 
@@ -28,8 +27,15 @@ const ClaimBanner = ({ name }: { name: AvatarFrameName }) => {
       fill="ink"
       shadow="orange"
       aria-label={`Claim the ${title} avatar frame`}
-      className="mt-10 flex flex-col items-center gap-6 text-center lg:flex-row lg:text-left"
+      className="relative mt-10 flex flex-col items-center gap-6 text-center lg:flex-row lg:pr-16 lg:text-left"
     >
+      <IconButton
+        label={`Dismiss the ${title} banner`}
+        onClick={dismiss}
+        className="absolute right-2 top-2"
+      >
+        <X className="h-5 w-5" aria-hidden="true" />
+      </IconButton>
       <div className="m-5 shrink-0">
         <AvatarFrame frame={name}>
           <img
