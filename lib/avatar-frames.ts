@@ -13,6 +13,10 @@ export const AVATAR_FRAMES = {
     title: "Adam Warlock",
     description: "Golden hair, a high red cape lined with stars, and the Soul Gem.",
   },
+  daredevil: {
+    title: "Daredevil",
+    description: "The horned red cowl, crossed billy clubs and the DD of Hell's Kitchen.",
+  },
 } as const;
 
 export type AvatarFrameName = keyof typeof AVATAR_FRAMES;

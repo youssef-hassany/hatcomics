@@ -2,11 +2,12 @@
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 
-/* Shine on the Soul Gem (components/avatar-frames/AdamWarlockFrame.tsx) */
+/* Avatar frame animations: Soul Gem shine (AdamWarlockFrame) and Daredevil's radar */
 @theme {
   --animate-gem-glow: gem-glow 2.6s ease-in-out infinite;
   --animate-gem-facet: gem-facet 2.6s ease-in-out infinite;
   --animate-gem-sparkle: gem-sparkle 2.6s ease-in-out infinite;
+  --animate-radar-ripple: radar-ripple 2.4s ease-out infinite;
 
   @keyframes gem-glow {
     0%, 100% { opacity: 0.2; }
@@ -15,6 +16,11 @@
   @keyframes gem-facet {
     0%, 30%, 100% { opacity: 0; }
     12% { opacity: 0.85; }
+  }
+  /* Daredevil's radar sense (components/avatar-frames/DaredevilFrame.tsx) */
+  @keyframes radar-ripple {
+    0% { transform: scale(0.98); opacity: 0.9; }
+    100% { transform: scale(1.2); opacity: 0; }
   }
   @keyframes gem-sparkle {
     0%, 45%, 100% { transform: scale(0) rotate(0deg); }
