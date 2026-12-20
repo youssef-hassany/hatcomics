@@ -1,12 +1,14 @@
 import React from "react";
 import type { AvatarFrameName } from "@/lib/avatar-frames";
 import AdamWarlockFrame from "./AdamWarlockFrame";
+import DaredevilFrame from "./DaredevilFrame";
 import DoctorDoomFrame from "./DoctorDoomFrame";
 
 /** Artwork for every frame in lib/avatar-frames.ts. */
 const frames: Record<AvatarFrameName, React.ComponentType> = {
   "doctor-doom": DoctorDoomFrame,
   "adam-warlock": AdamWarlockFrame,
+  daredevil: DaredevilFrame,
 };
 
 interface Props {
