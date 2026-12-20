@@ -3,6 +3,7 @@ import paginate from "@/lib/pagination";
 import { ListEntryMutation } from "@/types/List";
 import { ReorderRequest } from "@/types/Roadmap";
 import { ListType } from "@prisma/client";
+import { appliedBadges } from "@/lib/badges";
 
 class ListService {
   /* ------- Private Helper Methods ------- */
@@ -133,6 +134,7 @@ class ListService {
             username: true,
             fullname: true,
             photo: true,
+            badges: appliedBadges,
           },
         },
       },
@@ -168,6 +170,7 @@ class ListService {
             username: true,
             id: true,
             photo: true,
+            badges: appliedBadges,
           },
         },
       },

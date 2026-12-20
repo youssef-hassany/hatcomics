@@ -65,6 +65,7 @@ const ThoughtPreview = (thought: ThoughtPreviewType) => {
         <Avatar
           url={user.photo || "/placeholder-avatar.png"}
           username={user.username}
+          badges={user.badges}
           className="h-9 w-9"
         />
       </div>

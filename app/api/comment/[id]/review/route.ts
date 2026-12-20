@@ -3,6 +3,7 @@ import { uploadImageToR2FromServer } from "@/lib/upload-media";
 import { notificationService } from "@/services/notification.service";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { appliedBadges } from "@/lib/badges";
 
 export const config = {
   api: {
@@ -30,6 +31,7 @@ export async function GET(
             username: true,
             fullname: true,
             photo: true,
+            badges: appliedBadges,
           },
         },
         likes: {

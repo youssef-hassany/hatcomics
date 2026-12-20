@@ -62,6 +62,7 @@ export function RoadmapPreviewCard({ roadmap, isDraft = false }: RoadmapPreviewP
             <Avatar
               url={roadmap.creator.photo || "/placeholder-avatar.png"}
               username={roadmap.creator.username}
+              badges={roadmap.creator.badges}
               className="h-8 w-8"
             />
             <div className="min-w-0">

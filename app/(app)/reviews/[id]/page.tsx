@@ -6,6 +6,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import JsonLd from "@/components/seo/JsonLd";
 import { absoluteUrl, breadcrumbs, graph, publisherName, reviewNode } from "@/lib/jsonld";
+import { appliedBadges } from "@/lib/badges";
 
 // Server-side function to get review data
 async function getReviewData(reviewId: string) {
@@ -34,17 +35,7 @@ async function getReviewData(reviewId: string) {
             photo: true,
             points: true,
             role: true,
-            badges: {
-              select: {
-                isApplied: true,
-                badgeDefinition: {
-                  select: {
-                    title: true,
-                    url: true,
-                  },
-                },
-              },
-            },
+            badges: appliedBadges,
           },
         },
       },

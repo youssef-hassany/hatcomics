@@ -19,6 +19,8 @@ import {
   StarRating,
   display,
 } from "@/components/ui/comic";
+import { AvatarFrame } from "@/components/avatar-frames";
+import { AVATAR_FRAMES, AVATAR_FRAME_NAMES } from "@/lib/avatar-frames";
 
 /** Every kit component in one place. Rendered by app/kit/page.tsx in development only. */
 export default function KitPreview() {
@@ -111,6 +113,28 @@ export default function KitPreview() {
           />
         </div>
       </HalftoneSection>
+
+      {(["ink", "paper"] as const).map((variant) => (
+        <HalftoneSection key={variant} variant={variant}>
+          <SectionHeading size="md" variant={variant === "paper" ? "onPaper" : undefined}>
+            Avatar frames
+          </SectionHeading>
+          {AVATAR_FRAME_NAMES.map((name) => (
+            <div key={name} className="mt-28 flex flex-wrap items-center gap-24">
+              <p className="w-32 text-lg font-bold">{AVATAR_FRAMES[name].title}</p>
+              {["h-36 w-36", "h-28 w-28", "h-12 w-12", "h-10 w-10", "h-6 w-6"].map((size) => (
+                <AvatarFrame key={size} frame={name}>
+                  <img
+                    src="/placeholder-avatar.png"
+                    alt=""
+                    className={`${size} rounded-full border-2 border-black bg-zinc-800 object-cover`}
+                  />
+                </AvatarFrame>
+              ))}
+            </div>
+          ))}
+        </HalftoneSection>
+      ))}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
+import { appliedBadges } from "@/lib/badges";
 
 /**
  * One post as the post page shows it. Shared by the API and the page, which
@@ -20,6 +21,7 @@ export async function getPostDetails(postId: string, userId: string | null) {
           fullname: true,
           username: true,
           photo: true,
+          badges: appliedBadges,
           points: true,
           role: true,
         },

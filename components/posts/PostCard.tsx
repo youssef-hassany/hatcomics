@@ -20,10 +20,11 @@ const PostCard: React.FC<{ post: PostPreview }> = ({ post }) => {
       className="group flex h-full flex-col transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
     >
       {/* Author */}
-      <div className="mb-3 flex items-center gap-2">
+      <div className="mb-3 flex items-center gap-3">
         <Avatar
           url={post.user.photo || "/placeholder-avatar.png"}
           username={post.user.username}
+          badges={post.user.badges}
           className="h-9 w-9"
         />
         <UserInfo

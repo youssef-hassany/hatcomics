@@ -2,6 +2,7 @@ import React from "react";
 import Avatar from "../ui/avatar";
 import Link from "next/link";
 import { display } from "@/components/ui/comic";
+import type { RawBadge } from "@/types/badge-types";
 
 interface Props {
   title: string;
@@ -10,6 +11,7 @@ interface Props {
     fullname: string;
     photo: string;
     username: string;
+    badges?: RawBadge[];
   };
   url: string;
 }
@@ -31,7 +33,7 @@ const ListPreview = ({ image, title, user, url }: Props) => {
         {title}
       </h3>
       <div className="mt-1 flex items-center gap-2 text-sm font-medium text-zinc-400">
-        <Avatar url={user.photo} username={user.username} className="h-6 w-6" />
+        <Avatar url={user.photo} username={user.username} badges={user.badges} className="h-6 w-6" />
         <span className="truncate">@{user.username}</span>
       </div>
     </Link>

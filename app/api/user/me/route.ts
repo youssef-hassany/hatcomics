@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { appliedBadges } from "@/lib/badges";
 
 export async function GET() {
   try {
@@ -22,17 +23,7 @@ export async function GET() {
         points: true,
         role: true,
         isBanned: true,
-        badges: {
-          select: {
-            isApplied: true,
-            badgeDefinition: {
-              select: {
-                title: true,
-                url: true,
-              },
-            },
-          },
-        },
+        badges: appliedBadges,
       },
     });
 

@@ -1,3 +1,4 @@
+import type { RawBadge } from "./badge-types";
 import { ListType } from "@prisma/client";
 import { ComicPreview } from "./Comic";
 
@@ -11,6 +12,7 @@ export interface ListPreviewType {
     fullname: string;
     username: string;
     photo: string;
+    badges?: RawBadge[];
   };
   _count: {
     likes: number;

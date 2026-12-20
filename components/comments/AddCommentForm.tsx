@@ -102,6 +102,7 @@ const AddCommentForm = ({
           <Avatar
             url={loggedInUser.photo || "/placeholder-avatar.png"}
             username={loggedInUser.username}
+            badges={loggedInUser.badges}
             className={addReply ? "h-8 w-8" : "h-10 w-10"}
           />
           <div className="min-w-0">

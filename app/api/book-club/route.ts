@@ -2,6 +2,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import paginate from "@/lib/pagination";
 import { THOUGHT_RELEASE_SELECT } from "@/lib/release";
+import { appliedBadges } from "@/lib/badges";
 
 export async function GET(request: NextRequest) {
   const page = request.nextUrl.searchParams.get("page");
@@ -30,6 +31,7 @@ export async function GET(request: NextRequest) {
             fullname: true,
             username: true,
             photo: true,
+            badges: appliedBadges,
           },
         },
         comic: {

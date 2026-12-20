@@ -1,3 +1,4 @@
+import type { RawBadge } from "./badge-types";
 import type { ThoughtRelease } from "./Post";
 
 export interface ThoughtPreviewType {
@@ -11,6 +12,7 @@ export interface ThoughtPreviewType {
   user: {
     username: string;
     photo: string;
+    badges?: RawBadge[];
     fullname: string;
   };
   createdAt: string;
@@ -29,6 +31,7 @@ export interface ThoughtPreviewResponse {
   user: {
     username: string;
     photo: string;
+    badges?: RawBadge[];
     fullname: string;
   };
   createdAt: string;

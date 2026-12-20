@@ -155,6 +155,7 @@ const Comment = ({
         <Avatar
           url={comment.user?.photo || "/placeholder-avatar.png"}
           username={comment.user?.username || "User"}
+          badges={comment.user?.badges}
           className={isReply ? "h-8 w-8" : "h-10 w-10"}
         />
 

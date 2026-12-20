@@ -20,6 +20,7 @@ const ThoughtCard: React.FC<{ thought: ThoughtPreview }> = ({ thought }) => {
         <Avatar
           url={thought.user.photo || "/placeholder-avatar.png"}
           username={thought.user.username}
+          badges={thought.user.badges}
           className="h-10 w-10"
         />
 

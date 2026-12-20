@@ -3,6 +3,7 @@ import { reviewInclude, serializeReview } from "@/lib/review-serializer";
 import { THOUGHT_RELEASE_SELECT } from "@/lib/release";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { appliedBadges } from "@/lib/badges";
 
 const TAKE = 6;
 
@@ -58,12 +59,7 @@ export async function GET() {
               photo: true,
               points: true,
               role: true,
-              badges: {
-                select: {
-                  isApplied: true,
-                  badgeDefinition: { select: { title: true, url: true } },
-                },
-              },
+              badges: appliedBadges,
             },
           },
           likes: { where: { userId }, select: { userId: true } },
@@ -80,7 +76,7 @@ export async function GET() {
         select: {
           id: true,
           content: true,
-          user: { select: { id: true, fullname: true, username: true, photo: true } },
+          user: { select: { id: true, fullname: true, username: true, photo: true, badges: appliedBadges } },
           comic: { select: { image: true, id: true, name: true } },
           createdAt: true,
           hasSpoiler: true,

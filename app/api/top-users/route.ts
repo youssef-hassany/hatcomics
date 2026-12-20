@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { NextResponse } from "next/server";
+import { appliedBadges } from "@/lib/badges";
 
 export async function GET() {
   try {
@@ -17,6 +18,7 @@ export async function GET() {
         fullname: true,
         username: true,
         photo: true,
+        badges: appliedBadges,
         points: true,
         role: true,
       },

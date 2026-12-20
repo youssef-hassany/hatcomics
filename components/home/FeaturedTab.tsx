@@ -61,6 +61,7 @@ export default function FeaturedTab() {
                   <Avatar
                     url={user.photo || "/placeholder-avatar.png"}
                     username={user.username}
+                    badges={user.badges}
                     className="h-12 w-12"
                   />
                   <div className="min-w-0 flex-1">

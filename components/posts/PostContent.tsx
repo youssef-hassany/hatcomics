@@ -78,6 +78,7 @@ const PostContent = ({ initialPost }: PostContentProps) => {
                 url={post.user?.photo || "/placeholder-avatar.png"}
                 className="h-12 w-12"
                 username={post.user?.username || "username"}
+                badges={post.user?.badges}
                 height={48}
                 width={48}
               />

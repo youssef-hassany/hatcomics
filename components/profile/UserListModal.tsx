@@ -65,6 +65,7 @@ const UserListModal = ({
                 <Avatar
                   url={user.photo || "/placeholder-avatar.png"}
                   username={user.username}
+                  badges={user.badges}
                   className="h-11 w-11"
                 />
                 <div className="min-w-0 flex-1">

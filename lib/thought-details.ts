@@ -1,6 +1,7 @@
 import "server-only";
 import { prisma } from "@/lib/db";
 import { THOUGHT_RELEASE_SELECT } from "@/lib/release";
+import { appliedBadges } from "@/lib/badges";
 
 /**
  * One book-club thought as its page shows it. Shared by the API and the page,
@@ -22,6 +23,7 @@ export async function getThoughtDetails(thoughtId: string, userId: string | null
           fullname: true,
           username: true,
           photo: true,
+          badges: appliedBadges,
           points: true,
           role: true,
         },

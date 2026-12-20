@@ -73,6 +73,7 @@ const TopCard = ({
 
       <Avatar
         username={user.username}
+        badges={user.badges}
         url={user.photo}
         width={avatarSize}
         height={avatarSize}
@@ -190,6 +191,7 @@ const TopUsersPage = () => {
 
                   <Avatar
                     username={user.username}
+                    badges={user.badges}
                     url={user.photo}
                     width={52}
                     height={52}

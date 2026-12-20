@@ -5,12 +5,13 @@ import { useGetReviewsByUsername } from "@/hooks/reviews/useGetReviewsByUsername
 import React, { useState } from "react";
 import PostCard from "../posts/PostCard";
 import ComicReview from "../reviews/ComicReview";
-import { Bookmark, Library, Newspaper, Star } from "lucide-react";
+import { Award, Bookmark, Library, Newspaper, Star } from "lucide-react";
 import ComicReviewSkeleton from "../reviews/ComicReviewSkeleton";
 import PostCardSkeleton from "../posts/PostCardSkeleton";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import BookmarksList from "./BookmarksList";
 import UserReadList from "./UserReadList";
+import BadgeInventory from "./BadgeInventory";
 import { UserProfile } from "@/types/User";
 import { useGetUserByUsername } from "@/hooks/user/useGetUserByUsername";
 import { postsGrid } from "../posts/PostsHeader";
@@ -26,7 +27,7 @@ interface Props {
   userProfileData: UserProfile;
 }
 
-type Tab = "reviews" | "posts" | "bookmarks" | "readlist";
+type Tab = "reviews" | "posts" | "bookmarks" | "readlist" | "badges";
 
 const tabs: { id: Tab; icon: React.ReactNode; label: string }[] = [
   { id: "reviews", icon: <Star className="h-4 w-4" aria-hidden="true" />, label: "Reviews" },
@@ -37,6 +38,7 @@ const tabs: { id: Tab; icon: React.ReactNode; label: string }[] = [
     label: "Bookmarks",
   },
   { id: "readlist", icon: <Library className="h-4 w-4" aria-hidden="true" />, label: "Readlist" },
+  { id: "badges", icon: <Award className="h-4 w-4" aria-hidden="true" />, label: "Badges" },
 ];
 
 const ProfileContent = ({ username, userProfileData }: Props) => {
@@ -52,7 +54,7 @@ const ProfileContent = ({ username, userProfileData }: Props) => {
   const isOwnProfile = user?.username === username;
 
   const visibleTabs = tabs.filter((tab) => {
-    if (tab.id === "bookmarks") return isOwnProfile;
+    if (tab.id === "bookmarks" || tab.id === "badges") return isOwnProfile;
     if (tab.id === "readlist") return !!userProfileData;
     return true;
   });
@@ -129,6 +131,8 @@ const ProfileContent = ({ username, userProfileData }: Props) => {
         ))}
 
       {content === "bookmarks" && isOwnProfile && <BookmarksList />}
+
+      {content === "badges" && isOwnProfile && <BadgeInventory user={user} />}
 
       {content === "readlist" && userInProfile && (
         <UserReadList userId={userInProfile.id} />

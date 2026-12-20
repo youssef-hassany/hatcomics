@@ -107,6 +107,7 @@ export default function ThoughtPageClient({ thoughtId, initialThought }: Props) 
               <Avatar
                 url={thought.user?.photo || "/placeholder-avatar.png"}
                 username={thought.user?.username as string}
+                badges={thought.user?.badges}
                 className="h-12 w-12"
               />
               <div className="min-w-0">

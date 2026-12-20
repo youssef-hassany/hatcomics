@@ -4,6 +4,7 @@ import { notificationService } from "@/services/notification.service";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { announce } from "@/lib/indexnow";
+import { appliedBadges } from "@/lib/badges";
 
 export async function GET(request: NextRequest) {
   const page = request.nextUrl.searchParams.get("page");
@@ -34,17 +35,7 @@ export async function GET(request: NextRequest) {
             photo: true,
             points: true,
             role: true,
-            badges: {
-              select: {
-                isApplied: true,
-                badgeDefinition: {
-                  select: {
-                    title: true,
-                    url: true,
-                  },
-                },
-              },
-            },
+            badges: appliedBadges,
           },
         },
         likes: {
