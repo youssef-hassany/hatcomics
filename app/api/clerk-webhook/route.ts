@@ -2,6 +2,7 @@ import { Webhook } from "svix";
 import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
+import { createUserRow } from "@/lib/clerk-users";
 
 const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET || "";
 
@@ -23,66 +24,6 @@ interface ClerkUserEvent {
 interface WebhookEvent {
   type: string;
   data: ClerkUserEvent;
-}
-
-// Helper function to generate a username from name parts
-function generateUsername(
-  firstName: string | null,
-  lastName: string | null,
-  clerkUsername: string | null,
-  email: string
-): string {
-  let username = "";
-
-  // Try Clerk username first (often from social providers)
-  if (clerkUsername && clerkUsername.trim() !== "") {
-    username = clerkUsername.toLowerCase().replace(/[^a-z0-9]/g, "");
-  }
-
-  // Try to create username from first and last name if Clerk username didn't work
-  if (!username && firstName && lastName) {
-    username = `${firstName.toLowerCase()}${lastName.toLowerCase()}`.replace(
-      /[^a-z0-9]/g,
-      ""
-    );
-  }
-
-  // If only first name available
-  if (!username && firstName) {
-    username = firstName.toLowerCase().replace(/[^a-z0-9]/g, "");
-  }
-
-  // If only last name available
-  if (!username && lastName) {
-    username = lastName.toLowerCase().replace(/[^a-z0-9]/g, "");
-  }
-
-  // Try email prefix if names didn't work
-  if (!username) {
-    const emailPrefix = email.split("@")[0];
-    username = emailPrefix.toLowerCase().replace(/[^a-z0-9]/g, "");
-  }
-
-  // Fallback to user + timestamp if everything else resulted in empty string
-  if (!username || username.trim() === "") {
-    username = `user${Date.now()}`;
-  }
-
-  return username;
-}
-
-// Helper function to ensure username uniqueness
-async function getUniqueUsername(baseUsername: string): Promise<string> {
-  let username = baseUsername;
-  let counter = 1;
-
-  // Check if username already exists
-  while (await prisma.user.findUnique({ where: { username } })) {
-    username = `${baseUsername}${counter}`;
-    counter++;
-  }
-
-  return username;
 }
 
 export async function POST(req: Request) {
@@ -160,47 +101,14 @@ export async function POST(req: Request) {
           return new NextResponse("User already exists", { status: 200 });
         }
 
-        // Generate username if not provided by Clerk
-        let finalUsername = username;
-        if (!username || username.trim() === "") {
-          const generatedUsername = generateUsername(
-            first_name,
-            last_name,
-            username,
-            email
-          );
-          finalUsername = await getUniqueUsername(generatedUsername);
-        } else {
-          // Even if username exists, ensure it's unique in our database
-          finalUsername = await getUniqueUsername(username);
-        }
-
-        // Create full name, handling null values
-        const fullName =
-          [first_name, last_name]
-            .filter((name) => name && name.trim() !== "")
-            .join(" ") || "Comic Fan"; // Fallback name
-
-        // Get profile photo from social auth providers
-        const photoUrl = image_url || profile_image_url || null;
-
-        console.log("💾 Creating user in database:", {
-          clerkId: id,
+        const newUser = await createUserRow({
+          id,
           email,
-          username: finalUsername,
-          fullname: fullName,
-          photo: photoUrl,
-        });
-
-        const newUser = await prisma.user.create({
-          data: {
-            id: id,
-            clerkId: id,
-            email,
-            fullname: fullName,
-            username: finalUsername,
-            photo: photoUrl,
-          },
+          firstName: first_name,
+          lastName: last_name,
+          username,
+          // Profile photo from social auth providers
+          imageUrl: image_url || profile_image_url || null,
         });
 
         console.log("✅ User created successfully:", newUser);
