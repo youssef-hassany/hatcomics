@@ -42,7 +42,8 @@ function NotificationItem({ notification }: NotificationItemProps) {
 
   const broadcast = notification as BroadcastNotification;
   const individual = notification as IndividualNotification;
-  const isSystem = !isIndividual && broadcast.type === "SYSTEM";
+  const isSystem =
+    !isIndividual && ["ADMIN_ANNOUNCEMENT", "SYSTEM_UPDATE"].includes(broadcast.type);
 
   return (
     <Link

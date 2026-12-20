@@ -14,8 +14,9 @@ const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const privateKey = process.env.VAPID_PRIVATE_KEY;
 const subject = process.env.VAPID_SUBJECT || "mailto:hatcomicsorg@gmail.com";
 
-const enabled = Boolean(publicKey && privateKey);
-if (enabled) setVapidDetails(subject, publicKey!, privateKey!);
+/** False when the VAPID keys are missing; sendPush then does nothing. */
+export const pushEnabled = Boolean(publicKey && privateKey);
+if (pushEnabled) setVapidDetails(subject, publicKey!, privateKey!);
 
 // Push services allow up to 4 KB; keep bodies short.
 const clip = (text: string, max: number) =>
@@ -24,7 +25,7 @@ const clip = (text: string, max: number) =>
 const CHUNK = 500;
 
 async function send(userIds: string[] | "all", payload: PushPayload) {
-  if (!enabled) return;
+  if (!pushEnabled) return;
   if (userIds !== "all" && userIds.length === 0) return;
 
   const body = JSON.stringify({
@@ -79,7 +80,7 @@ async function send(userIds: string[] | "all", payload: PushPayload) {
  * Fire-and-forget: never throws and never delays the caller's response.
  */
 export function sendPush(userIds: string[] | "all", payload: PushPayload) {
-  if (!enabled) return;
+  if (!pushEnabled) return;
   send(userIds, payload).catch((error) =>
     console.error("Push notification failed:", error),
   );

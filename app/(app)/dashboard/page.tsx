@@ -1,18 +1,64 @@
 "use client";
 
-import ReportsList from "@/components/reports/ReportsList";
+import React, { Suspense } from "react";
+import { BarChart3, Flag, LayoutDashboard, Megaphone } from "lucide-react";
 import NotAuthorized from "@/components/common/NotAuthorized";
+import AnnouncementsPanel from "@/components/dashboard/AnnouncementsPanel";
+import StatsPanel from "@/components/dashboard/StatsPanel";
+import ReportsList from "@/components/reports/ReportsList";
+import PageHeader from "@/components/ui/PageHeader";
 import PageLoadingSpinner from "@/components/ui/PageLoadingSpinner";
+import { PageTabPanel, PageTabs, useTabParam, type PageTab } from "@/components/ui/PageTabs";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
-import React from "react";
 
-const DashboardPage = () => {
+type TabId = "stats" | "reports" | "notify";
+const TABS: readonly PageTab<TabId>[] = [
+  { id: "stats", label: "Stats", Icon: BarChart3 },
+  { id: "reports", label: "Reports", Icon: Flag },
+  { id: "notify", label: "Notify", Icon: Megaphone },
+];
+
+/** /dashboard: site numbers, flagged content and announcements. Admins and the owner only. */
+const DashboardContent = () => {
   const { data: user, isLoading } = useGetLoggedInUser();
+  const [active, selectTab] = useTabParam(TABS);
 
   if (isLoading) return <PageLoadingSpinner />;
   if (user?.role !== "owner" && user?.role !== "admin") return <NotAuthorized />;
 
-  return <ReportsList />;
+  return (
+    <div className="min-h-screen bg-[#101014]">
+      <PageHeader
+        Icon={LayoutDashboard}
+        title="Dashboard"
+        description="Site numbers, reported content and announcements."
+        width="5xl"
+      >
+        <PageTabs
+          tabs={TABS}
+          active={active}
+          onChange={selectTab}
+          label="Dashboard"
+          idPrefix="dashboard"
+          className="mt-10"
+        />
+      </PageHeader>
+
+      {/* Only the open tab renders, so only its data loads */}
+      <PageTabPanel idPrefix="dashboard" active={active}>
+        {active === "stats" && <StatsPanel />}
+        {active === "reports" && <ReportsList />}
+        {active === "notify" && <AnnouncementsPanel />}
+      </PageTabPanel>
+    </div>
+  );
 };
+
+// useSearchParams needs a Suspense boundary
+const DashboardPage = () => (
+  <Suspense fallback={<div className="min-h-screen bg-[#101014]" />}>
+    <DashboardContent />
+  </Suspense>
+);
 
 export default DashboardPage;
