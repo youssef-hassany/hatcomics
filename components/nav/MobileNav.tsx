@@ -10,6 +10,7 @@ import {
   Clapperboard,
   Home,
   Info,
+  LayoutDashboard,
   List,
   Newspaper,
   Star,
@@ -92,7 +93,12 @@ export default function MobileNav() {
     ...(user?.username
       ? [{ href: `/profile/${user.username}`, label: "Profile", Icon: User, also: ["/profile"] }]
       : []),
-    ...(isAdmin ? [{ href: "/comic-vine", label: "Comic Vine", Icon: BookOpen }] : []),
+    ...(isAdmin
+      ? [
+          { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
+          { href: "/comic-vine", label: "Comic Vine", Icon: BookOpen },
+        ]
+      : []),
     { href: "/about", label: "About", Icon: Info },
   ];
   const menuActive = menuLinks.some((l) => [l.href, ...(l.also ?? [])].some((b) => within(pathname, b)));

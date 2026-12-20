@@ -15,6 +15,7 @@ import {
   Bell,
   List,
   Clapperboard,
+  LayoutDashboard,
 } from "lucide-react";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { usePathname } from "next/navigation";
@@ -251,16 +252,28 @@ export default function Sidebar() {
               })}
 
               {(user?.role === "owner" || user?.role === "admin") && (
-                <Link
-                  href="/comic-vine"
-                  aria-current={isActive("/comic-vine") ? "page" : undefined}
-                  className={navLinkClass(isActive("/comic-vine"))}
-                >
-                  <span className="flex items-center gap-3">
-                    <BookOpen size={20} />
-                    Comic Vine
-                  </span>
-                </Link>
+                <>
+                  <Link
+                    href="/dashboard"
+                    aria-current={isActive("/dashboard") ? "page" : undefined}
+                    className={navLinkClass(isActive("/dashboard"))}
+                  >
+                    <span className="flex items-center gap-3">
+                      <LayoutDashboard size={20} />
+                      Dashboard
+                    </span>
+                  </Link>
+                  <Link
+                    href="/comic-vine"
+                    aria-current={isActive("/comic-vine") ? "page" : undefined}
+                    className={navLinkClass(isActive("/comic-vine"))}
+                  >
+                    <span className="flex items-center gap-3">
+                      <BookOpen size={20} />
+                      Comic Vine
+                    </span>
+                  </Link>
+                </>
               )}
             </div>
           </nav>

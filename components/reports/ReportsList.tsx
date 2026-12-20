@@ -8,13 +8,13 @@ import {
   useDeleteReport,
   useDeleteAllReports,
 } from "@/hooks/reports/reports";
-import PageHeader from "@/components/ui/PageHeader";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import IconButton from "@/components/ui/IconButton";
 import { Button } from "@/components/ui/button";
 import { getTimeAgo } from "@/lib/date";
 import { EmptyState, HalftoneSection, Skeleton } from "@/components/ui/comic";
 
+/** Dashboard tab: content people have flagged. */
 export default function ReportsList() {
   const { data: reports, isLoading } = useReports();
   const deleteReport = useDeleteReport();
@@ -30,22 +30,19 @@ export default function ReportsList() {
   };
 
   return (
-    <div className="min-h-screen bg-[#101014]">
-      <PageHeader
-        Icon={Flag}
-        title="Reports"
-        description="Content people have flagged. Open it, deal with it, then clear the report."
-        width="4xl"
-        action={
-          reports && reports.length > 0 ? (
+    <>
+      <HalftoneSection variant="ink" width="5xl" className="pb-16 pt-10">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <p className="text-base font-medium text-zinc-300">
+            Content people have flagged. Open it, deal with it, then clear the report.
+          </p>
+          {reports && reports.length > 0 && (
             <Button type="button" variant="danger" onClick={() => setConfirming("all")}>
               Clear all ({reports.length})
             </Button>
-          ) : undefined
-        }
-      />
+          )}
+        </div>
 
-      <HalftoneSection variant="ink" width="4xl" className="pb-16 pt-6">
         {isLoading && (
           <div className="space-y-3">
             {[1, 2, 3].map((i) => (
@@ -115,6 +112,6 @@ export default function ReportsList() {
         pendingLabel="Clearing…"
         isPending={deleteReport.isPending || deleteAllReports.isPending}
       />
-    </div>
+    </>
   );
 }
