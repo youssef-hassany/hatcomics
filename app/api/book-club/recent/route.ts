@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 import { THOUGHT_RELEASE_SELECT } from "@/lib/release";
+import { appliedBadges } from "@/lib/badges";
 
 export async function GET() {
   try {
@@ -27,6 +28,7 @@ export async function GET() {
             fullname: true,
             username: true,
             photo: true,
+            badges: appliedBadges,
           },
         },
         comic: {

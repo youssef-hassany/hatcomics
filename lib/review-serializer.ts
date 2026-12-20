@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { appliedBadges } from "@/lib/badges";
 
 // Pass null for anonymous viewers. The empty id matches no like, so `likes`
 // is always an array (the old comic endpoint crashed for logged-out users).
@@ -25,17 +26,7 @@ export const reviewInclude = (userId: string | null) =>
         photo: true,
         points: true,
         role: true,
-        badges: {
-          select: {
-            isApplied: true,
-            badgeDefinition: {
-              select: {
-                title: true,
-                url: true,
-              },
-            },
-          },
-        },
+        badges: appliedBadges,
       },
     },
     likes: {

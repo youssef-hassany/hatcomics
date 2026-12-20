@@ -2,6 +2,26 @@
 @layer theme, base, clerk, components, utilities;
 @import "tailwindcss";
 
+/* Shine on the Soul Gem (components/avatar-frames/AdamWarlockFrame.tsx) */
+@theme {
+  --animate-gem-glow: gem-glow 2.6s ease-in-out infinite;
+  --animate-gem-facet: gem-facet 2.6s ease-in-out infinite;
+  --animate-gem-sparkle: gem-sparkle 2.6s ease-in-out infinite;
+
+  @keyframes gem-glow {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.85; }
+  }
+  @keyframes gem-facet {
+    0%, 30%, 100% { opacity: 0; }
+    12% { opacity: 0.85; }
+  }
+  @keyframes gem-sparkle {
+    0%, 45%, 100% { transform: scale(0) rotate(0deg); }
+    22% { transform: scale(1) rotate(45deg); }
+  }
+}
+
 /* HatComics comic kit: shared colors. Components in components/ui/comic use the
    Tailwind palette directly; these tokens are for the few places that need raw CSS. */
 :root {

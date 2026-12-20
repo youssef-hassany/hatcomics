@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { ContentType } from "@/types/Common";
+import { appliedBadges } from "@/lib/badges";
 
 interface CommentMutationParams {
   contentType: ContentType;
@@ -30,6 +31,7 @@ class CommentService {
             username: true,
             fullname: true,
             photo: true,
+            badges: appliedBadges,
           },
         },
         likes: {
@@ -62,6 +64,7 @@ class CommentService {
             username: true,
             fullname: true,
             photo: true,
+            badges: appliedBadges,
           },
         },
         likes: {

@@ -14,7 +14,8 @@ import { Button } from "@/components/ui/button";
 import EditProfileModal from "@/components/profile/EditProfileModal";
 import UserBannedMsg from "@/components/common/UserBannedMsg";
 import { UnBanUserModal } from "@/components/user/UnBanUserModal";
-import { resolveActiveBadge } from "@/lib/active-badge-resolver";
+import { resolveActiveBadge, resolveAvatarFrame } from "@/lib/active-badge-resolver";
+import { AvatarFrame } from "@/components/avatar-frames";
 import BadgeDisplay from "@/components/ui/badge-display";
 import RankProgressBar from "@/components/ui/RankProgressBar";
 import StatusScreen from "@/components/ui/StatusScreen";
@@ -88,20 +89,32 @@ const ProfilePage = () => {
 
   // Resolve the active badge (special or rank-based)
   const activeBadge = resolveActiveBadge(user.points, user.badges ?? []);
+  const avatarFrame = resolveAvatarFrame(user.badges);
+  const avatarImg = (className: string) => (
+    <img
+      src={
+        user.photo ||
+        `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullname)}&background=f97316&color=fff&size=160`
+      }
+      alt={user.fullname}
+      className={`h-28 w-28 shrink-0 object-cover sm:h-36 sm:w-36 ${className}`}
+    />
+  );
 
   return (
     <div className="min-h-screen bg-[#101014] text-zinc-100">
       <HalftoneSection variant="ink" width="5xl" className="pb-12 pt-16 md:pt-12">
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start">
-          {/* Avatar */}
-          <img
-            src={
-              user.photo ||
-              `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullname)}&background=f97316&color=fff&size=160`
-            }
-            alt={user.fullname}
-            className="h-28 w-28 shrink-0 -rotate-2 border-4 border-zinc-100 object-cover shadow-[6px_6px_0_0_#ea580c] sm:h-36 sm:w-36"
-          />
+          {/* Avatar: round inside a frame (with room for its overhang), a tilted panel without one */}
+          {avatarFrame ? (
+            <div className="m-7 w-fit shrink-0 sm:m-9">
+              <AvatarFrame frame={avatarFrame}>
+                {avatarImg("rounded-full border-2 border-black")}
+              </AvatarFrame>
+            </div>
+          ) : (
+            avatarImg("-rotate-2 border-4 border-zinc-100 shadow-[6px_6px_0_0_#ea580c]")
+          )}
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-start justify-between gap-4">

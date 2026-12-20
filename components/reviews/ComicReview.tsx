@@ -169,6 +169,7 @@ const ComicReview = ({
             <Avatar
               url={review.user.photo || "/placeholder-avatar.png"}
               username={review.user.username}
+              badges={review.user.badges}
               className="h-11 w-11"
             />
             <div className="min-w-0 flex-1">

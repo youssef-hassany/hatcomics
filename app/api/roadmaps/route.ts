@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { NoUserError } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { appliedBadges } from "@/lib/badges";
 
 export async function GET(request: NextRequest) {
   const pageParam = request.nextUrl.searchParams.get("page");
@@ -76,6 +77,7 @@ export async function GET(request: NextRequest) {
             fullname: true,
             username: true,
             photo: true,
+            badges: appliedBadges,
           },
         },
         id: true,

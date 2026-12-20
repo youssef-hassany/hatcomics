@@ -1,3 +1,4 @@
+import type { RawBadge } from "./badge-types";
 export interface RoadmapType {
   id: string;
   title: string;
@@ -9,6 +10,7 @@ export interface RoadmapType {
     fullname: string;
     username: string;
     photo: string | null;
+    badges?: RawBadge[];
   };
   _count: {
     entries: number;
@@ -61,6 +63,7 @@ export interface RoadmapPreviewType {
     fullname: string;
     username: string;
     photo: string | null;
+    badges?: RawBadge[];
   };
   _count: {
     entries: number;

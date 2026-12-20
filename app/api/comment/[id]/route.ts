@@ -6,6 +6,7 @@ import { ContentType } from "@/types/Common";
 import { auth } from "@clerk/nextjs/server";
 import { EntityType } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
+import { appliedBadges } from "@/lib/badges";
 
 export const config = {
   api: {
@@ -272,6 +273,7 @@ export async function PUT(
             username: true,
             fullname: true,
             photo: true,
+            badges: appliedBadges,
           },
         },
         likes: {

@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
+import { appliedBadges } from "@/lib/badges";
 
 /**
  * One roadmap with its ordered entries, as the roadmap page shows it. Used by
@@ -12,7 +13,7 @@ export async function getRoadmapDetails(roadmapId: string, userId: string | null
     select: {
       _count: { select: { comments: true, likes: true } },
       creator: {
-        select: { id: true, fullname: true, username: true, photo: true },
+        select: { id: true, fullname: true, username: true, photo: true, badges: appliedBadges },
       },
       image: true,
       title: true,

@@ -5,6 +5,7 @@ import { NextRequest, NextResponse } from "next/server";
 import paginate from "@/lib/pagination";
 import { announce } from "@/lib/indexnow";
 import { THOUGHT_RELEASE_SELECT } from "@/lib/release";
+import { appliedBadges } from "@/lib/badges";
 
 export async function GET(
   request: NextRequest,
@@ -48,6 +49,7 @@ export async function GET(
             fullname: true,
             username: true,
             photo: true,
+            badges: appliedBadges,
             points: true,
             role: true,
           },

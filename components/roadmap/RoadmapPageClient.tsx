@@ -104,6 +104,7 @@ const RoadmapPageClient = ({ initialRoadmap }: Props) => {
             <Avatar
               url={roadmap.creator.photo || ""}
               username={roadmap.creator.username}
+              badges={roadmap.creator.badges}
               width={48}
               height={48}
               className="h-12 w-12"
