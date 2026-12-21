@@ -6,6 +6,7 @@ import type {
   BroadcastNotification,
 } from "@/types/Notification";
 import Link from "next/link";
+import UserPhoto from "@/components/ui/UserPhoto";
 import { useReadNotification } from "@/hooks/notifications/useReadNotification";
 
 type NotificationItemProps = {
@@ -63,7 +64,7 @@ function NotificationItem({ notification }: NotificationItemProps) {
       >
         {isIndividual ? (
           individual.actor.photo ? (
-            <img src={individual.actor.photo} alt="" className="h-full w-full object-cover" />
+            <UserPhoto photo={individual.actor.photo} alt="" className="h-full w-full object-cover" />
           ) : (
             getActionIcon(individual.type)
           )

@@ -19,6 +19,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { NavTag, cn, display } from "@/components/ui/comic";
+import UserPhoto from "@/components/ui/UserPhoto";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { useGetNotificationsCount } from "@/hooks/notifications/useGetNotificationsCount";
 import MobileBackButton from "@/components/nav/MobileBackButton";
@@ -224,8 +225,8 @@ export default function MobileNav() {
               onClick={() => setOpen((v) => !v)}
               className={cn(cellClass(open || menuActive), "cursor-pointer")}
             >
-              <img
-                src={user?.photo || "/placeholder-avatar.png"}
+              <UserPhoto
+                photo={user?.photo}
                 alt=""
                 className="h-6 w-6 shrink-0 rounded-full border-2 border-current object-cover"
               />

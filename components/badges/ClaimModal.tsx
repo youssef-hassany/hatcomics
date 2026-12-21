@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AvatarFrame } from "@/components/avatar-frames";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
+import UserPhoto from "@/components/ui/UserPhoto";
 import { ComicButton } from "@/components/ui/comic";
 import { useBadgeOffer } from "@/hooks/badges/useBadgeOffer";
 import { useDismissed } from "@/hooks/common/useDismissed";
@@ -57,8 +58,8 @@ const Offer = ({ name, seen, markSeen }: Props & { seen: boolean; markSeen: () =
       <div className="flex flex-col items-center gap-5 text-center sm:gap-6">
         <div className="m-6 sm:m-9">
           <AvatarFrame frame={name}>
-            <img
-              src={user?.photo || "/placeholder-avatar.png"}
+            <UserPhoto
+              photo={user?.photo}
               alt={`The ${title} frame around your avatar`}
               className="h-24 w-24 rounded-full border-2 border-black bg-zinc-800 object-cover sm:h-32 sm:w-32"
             />

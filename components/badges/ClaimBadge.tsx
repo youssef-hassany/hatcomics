@@ -6,6 +6,7 @@ import { useAuth } from "@clerk/nextjs";
 import { toast } from "sonner";
 import { AvatarFrame } from "@/components/avatar-frames";
 import { Button } from "@/components/ui/button";
+import UserPhoto from "@/components/ui/UserPhoto";
 import { ComicButton, SectionHeading } from "@/components/ui/comic";
 import { useApplyBadge } from "@/hooks/badges/useApplyBadge";
 import { useClaimBadge } from "@/hooks/badges/useClaimBadge";
@@ -68,8 +69,8 @@ const ClaimBadge = ({ name, endsAt, endsAtLabel, onlyFor }: Props) => {
     <div className="grid items-center gap-14 md:grid-cols-2">
       <div className="flex justify-center p-10 md:order-last">
         <AvatarFrame frame={name}>
-          <img
-            src={user?.photo || "/placeholder-avatar.png"}
+          <UserPhoto
+            photo={user?.photo}
             alt={`The ${title} frame around ${user ? "your" : "an"} avatar`}
             className="h-44 w-44 rounded-full border-2 border-black bg-zinc-800 object-cover sm:h-56 sm:w-56"
           />

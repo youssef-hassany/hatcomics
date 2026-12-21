@@ -5,6 +5,7 @@ import { Award, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { AvatarFrame } from "@/components/avatar-frames";
 import { Button } from "@/components/ui/button";
+import UserPhoto from "@/components/ui/UserPhoto";
 import { ComicPanel, EmptyState, Skeleton, display } from "@/components/ui/comic";
 import { useApplyBadge } from "@/hooks/badges/useApplyBadge";
 import { useGetMyBadges } from "@/hooks/badges/useGetMyBadges";
@@ -78,8 +79,8 @@ const BadgeInventory = ({ user }: { user: User }) => {
             <div className="flex h-40 items-center justify-center">
               {frame ? (
                 <AvatarFrame frame={frame}>
-                  <img
-                    src={user.photo || "/placeholder-avatar.png"}
+                  <UserPhoto
+                    photo={user.photo}
                     alt=""
                     className="h-24 w-24 rounded-full border-2 border-black bg-zinc-800 object-cover"
                   />
