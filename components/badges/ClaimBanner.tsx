@@ -4,6 +4,7 @@ import React from "react";
 import { X } from "lucide-react";
 import { AvatarFrame } from "@/components/avatar-frames";
 import IconButton from "@/components/ui/IconButton";
+import UserPhoto from "@/components/ui/UserPhoto";
 import { ComicButton, ComicPanel, display } from "@/components/ui/comic";
 import { useBadgeOffer } from "@/hooks/badges/useBadgeOffer";
 import { useDismissed } from "@/hooks/common/useDismissed";
@@ -38,8 +39,8 @@ const ClaimBanner = ({ name }: { name: AvatarFrameName }) => {
       </IconButton>
       <div className="m-5 shrink-0">
         <AvatarFrame frame={name}>
-          <img
-            src={user?.photo || "/placeholder-avatar.png"}
+          <UserPhoto
+            photo={user?.photo}
             alt=""
             className="h-20 w-20 rounded-full border-2 border-black bg-zinc-800 object-cover"
           />

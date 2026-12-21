@@ -19,6 +19,7 @@ import { AvatarFrame } from "@/components/avatar-frames";
 import BadgeDisplay from "@/components/ui/badge-display";
 import RankProgressBar from "@/components/ui/RankProgressBar";
 import StatusScreen from "@/components/ui/StatusScreen";
+import UserPhoto from "@/components/ui/UserPhoto";
 import {
   ComicBadge,
   ComicButton,
@@ -91,11 +92,9 @@ const ProfilePage = () => {
   const activeBadge = resolveActiveBadge(user.points, user.badges ?? []);
   const avatarFrame = resolveAvatarFrame(user.badges);
   const avatarImg = (className: string) => (
-    <img
-      src={
-        user.photo ||
-        `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullname)}&background=f97316&color=fff&size=160`
-      }
+    <UserPhoto
+      photo={user.photo}
+      fallback={`https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullname)}&background=f97316&color=fff&size=160`}
       alt={user.fullname}
       className={`h-20 w-20 shrink-0 object-cover sm:h-36 sm:w-36 ${className}`}
     />
