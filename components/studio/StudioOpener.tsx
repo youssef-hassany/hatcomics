@@ -6,8 +6,7 @@ import { ComicButton, ComicPanel, FormMessage, cn, display } from "@/components/
 import ComicReader from "./ComicReader";
 import { openComic } from "@/lib/studio/openComic";
 import { OpenComicError } from "@/lib/studio/errors";
-import { MAX_RAR_MB } from "@/lib/studio/limits";
-import type { ComicPage } from "@/lib/studio/types";
+import type { OpenedComic } from "@/lib/studio/types";
 
 const ACCEPT = ".cbz,.cbr,.zip,.rar,application/vnd.comicbook+zip,application/vnd.comicbook-rar";
 
@@ -23,7 +22,7 @@ const isAppleMobile = () =>
 type State =
   | { kind: "idle"; error?: string }
   | { kind: "loading"; name: string }
-  | { kind: "reading"; title: string; pages: ComicPage[]; fileKey: string };
+  | { kind: "reading"; title: string; comic: OpenedComic; fileKey: string };
 
 const titleOf = (name: string) => name.replace(/\.(cbz|cbr|zip|rar)$/i, "");
 
@@ -36,17 +35,20 @@ export default function StudioOpener() {
   useEffect(() => {
     if (isAppleMobile()) setAccept(undefined);
   }, []);
+  // Leaving the page or the reader lets go of the file.
+  const comic = state.kind === "reading" ? state.comic : null;
+  useEffect(() => () => comic?.close(), [comic]);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const open = async (file: File | undefined) => {
     if (!file || state.kind === "loading") return;
     setState({ kind: "loading", name: file.name });
     try {
-      const pages = await openComic(file);
+      const comic = await openComic(file);
       setState({
         kind: "reading",
         title: titleOf(file.name),
-        pages,
+        comic,
         fileKey: `${file.name}:${file.size}`,
       });
     } catch (e) {
@@ -87,10 +89,10 @@ export default function StudioOpener() {
 
         <div aria-live="polite">
           <h2 className={`${display.className} text-3xl tracking-wide`}>
-            {loading ? "Unpacking…" : "Drop a CBZ or CBR file here"}
+            {loading ? "Opening…" : "Drop a CBZ or CBR file here"}
           </h2>
           <p className="mt-1 text-lg font-medium text-zinc-700">
-            {loading ? state.name : `or pick one from your device · CBZ any size, CBR up to ${MAX_RAR_MB} MB`}
+            {loading ? state.name : "or pick one from your device"}
           </p>
         </div>
 
@@ -118,7 +120,7 @@ export default function StudioOpener() {
       {state.kind === "reading" && (
         <ComicReader
           title={state.title}
-          pages={state.pages}
+          pages={state.comic.pages}
           fileKey={state.fileKey}
           onClose={() => setState({ kind: "idle" })}
         />

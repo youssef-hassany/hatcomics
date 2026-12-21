@@ -2,11 +2,11 @@ import { Clapperboard } from "lucide-react";
 import PageHeader from "@/components/ui/PageHeader";
 import { HalftoneSection, display } from "@/components/ui/comic";
 import StudioOpener from "@/components/studio/StudioOpener";
-import { MAX_RAR_MB } from "@/lib/studio/limits";
+import { MAX_SOLID_RAR_MB } from "@/lib/studio/limits";
 import { ALL_TRACKS, MOODS } from "@/lib/studio/music";
 
 const FEATURES = [
-  `This is a demo. CBZ files open at any size: pages are read from the file one at a time. CBR files are limited to ${MAX_RAR_MB} MB (about one issue), because they still have to be unpacked whole.`,
+  `This is a demo. CBZ and CBR files open at any size: pages are read from the file one at a time. The exception is a CBR packed as one solid block, which is limited to ${MAX_SOLID_RAR_MB} MB because it has to be unpacked whole.`,
   "Reads CBZ and CBR files (RAR4 and RAR5), even when the extension is wrong.",
   "Pages in JPG, PNG, WebP, GIF or AVIF, shown in file-name order.",
   "Panel-by-panel mode: panels are found automatically from the gutters, and the view glides from one to the next with the rest of the page dimmed.",
