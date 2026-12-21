@@ -28,15 +28,15 @@ const UserReadList = ({ userId }: Props) => {
 
   return (
     <div>
-      <div className="-mx-6 flex gap-6 overflow-x-auto px-6 pb-5 pt-1 scrollbar-orange">
+      <div className="-mx-6 flex gap-4 overflow-x-auto px-6 pb-5 pt-1 scrollbar-orange sm:gap-6">
         {isPending
           ? [...Array(4)].map((_, i) => (
-              <div key={i} className="w-44 shrink-0 sm:w-52">
+              <div key={i} className="w-[min(11rem,calc((100vw-4.5rem)/2.4))] shrink-0 sm:w-52">
                 <ComicCardSkeleton />
               </div>
             ))
           : comics?.map((comic) => (
-              <div key={comic.id} className="w-44 shrink-0 sm:w-52">
+              <div key={comic.id} className="w-[min(11rem,calc((100vw-4.5rem)/2.4))] shrink-0 sm:w-52">
                 <ComicCard comic={comic.comic} />
               </div>
             ))}

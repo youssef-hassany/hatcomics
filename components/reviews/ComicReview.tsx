@@ -85,10 +85,8 @@ const ComicReview = ({
         ? `${review.description.slice(0, 800)}...`
         : review.description;
     } else {
-      // List view - show only first 100 characters
-      return review.description.length > 100
-        ? `${review.description.slice(0, 100)}...`
-        : review.description;
+      // List view: the text is clamped to a few lines by CSS
+      return review.description;
     }
   };
 
@@ -96,6 +94,11 @@ const ComicReview = ({
   const isVeryLongContent =
     showFullContent && review.description && review.description.length > 800;
   const shouldShowExpandButton = showFullContent && isVeryLongContent;
+  // List view clamps to 4 lines: offer the full review when there is more
+  const isClamped =
+    !showFullContent &&
+    !!review.description &&
+    (review.description.length > 160 || review.description.split("\n").length > 4);
 
   const formatDate = (date: Date) => {
     return new Intl.DateTimeFormat("en-US", {
@@ -125,7 +128,7 @@ const ComicReview = ({
       shadow="orange"
       padding="none"
       className={cn(
-        "overflow-hidden",
+        "flex flex-col overflow-hidden",
         !showFullContent &&
           "cursor-pointer transition-transform hover:-translate-y-0.5 motion-reduce:transition-none"
       )}
@@ -162,7 +165,7 @@ const ComicReview = ({
         </div>
       </Link>
 
-      <div className="p-4 text-zinc-100 sm:p-6">
+      <div className="flex flex-1 flex-col p-4 text-zinc-100 sm:p-6">
         {/* Reviewer + actions */}
         <div className="mb-4 flex items-start justify-between gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">
@@ -226,7 +229,7 @@ const ComicReview = ({
 
         {/* Review text */}
         {review.description && (
-          <div className="mb-2">
+          <div className="mb-6">
             {review.spoiler && !showSpoilers ? (
               <div className="flex flex-col items-start gap-3 border-[3px] border-dashed border-yellow-300 bg-black/60 p-4 text-zinc-100 sm:flex-row sm:items-center sm:justify-between">
                 <p className="flex items-center gap-2 font-semibold">
@@ -264,7 +267,13 @@ const ComicReview = ({
                   </div>
                 )}
 
-                <p dir="auto" className="whitespace-pre-wrap text-lg leading-relaxed text-zinc-100">
+                <p
+                  dir="auto"
+                  className={cn(
+                    "whitespace-pre-wrap leading-relaxed text-zinc-100",
+                    showFullContent ? "text-lg" : "line-clamp-4 text-base sm:text-lg"
+                  )}
+                >
                   {displayContent}
                 </p>
 
@@ -276,7 +285,7 @@ const ComicReview = ({
                 )}
 
                 {/* Read more in list view */}
-                {!showFullContent && review.description.length > 100 && (
+                {isClamped && (
                   <button
                     type="button"
                     onClick={(e) => {
@@ -295,7 +304,7 @@ const ComicReview = ({
         )}
 
         {/* Footer */}
-        <div className="mt-4 flex items-center gap-2 border-t-2 border-dashed border-zinc-700 pt-3 text-zinc-300">
+        <div className="mt-auto flex items-center gap-2 border-t-2 border-dashed border-zinc-700 pt-3 text-zinc-300">
           <ReviewLikeHandler review={review} />
           <span
             className="inline-flex items-center gap-1.5 px-2 py-0.5 text-sm font-bold opacity-70"

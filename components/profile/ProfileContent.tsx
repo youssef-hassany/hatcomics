@@ -14,6 +14,7 @@ import UserReadList from "./UserReadList";
 import BadgeInventory from "./BadgeInventory";
 import { UserProfile } from "@/types/User";
 import { useGetUserByUsername } from "@/hooks/user/useGetUserByUsername";
+import { useScrollEdges } from "@/hooks/common/useScrollEdges";
 import { postsGrid } from "../posts/PostsHeader";
 import {
   ComicButton,
@@ -51,6 +52,7 @@ const ProfileContent = ({ username, userProfileData }: Props) => {
     useGetReviewsByUsername(username);
 
   const [content, setContent] = useState<Tab>("reviews");
+  const { ref: tabsRef, fadeStyle: tabsFade } = useScrollEdges<HTMLDivElement>();
   const isOwnProfile = user?.username === username;
 
   const visibleTabs = tabs.filter((tab) => {
@@ -82,13 +84,24 @@ const ProfileContent = ({ username, userProfileData }: Props) => {
 
   return (
     <HalftoneSection variant="ink" width="5xl" rule className="pb-16 pt-10">
-      {/* Tabs */}
-      <div className="mb-10 flex flex-wrap gap-3" role="group" aria-label="Profile sections">
+      {/* Tabs: one swipeable row on phones */}
+      <div
+        className="no-scrollbar -mx-6 mb-8 flex gap-2 overflow-x-auto px-6 pb-2 sm:mx-0 sm:mb-10 sm:flex-wrap sm:gap-3 sm:overflow-visible sm:px-0 sm:pb-0"
+        role="group"
+        aria-label="Profile sections"
+        ref={tabsRef}
+        style={tabsFade}
+      >
         {visibleTabs.map((tab) => (
           <ComicChip
             key={tab.id}
             active={content === tab.id}
-            onClick={() => setContent(tab.id)}
+            onClick={(e) => {
+              setContent(tab.id);
+              // Bring a half-hidden tab fully into view
+              e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+            }}
+            className="shrink-0 scroll-mx-6"
           >
             {tab.icon}
             {tab.label}

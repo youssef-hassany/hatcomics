@@ -16,7 +16,9 @@ import { useGetForYouFeed } from "@/hooks/home/useGetForYouFeed";
 import { FeedRow, cardRow, comicRow } from "./FeedRow";
 
 // One scrolling row, like the other feeds; reviews are wider than post cards
-const reviewRow = "flex gap-6 [&>*]:w-[20rem] [&>*]:shrink-0 sm:[&>*]:w-[28rem]";
+// Same phone sizing as cardRow: the next review always peeks in at the edge
+const reviewRow =
+  "flex gap-4 [&>*]:w-[min(20rem,calc(100vw-6rem))] [&>*]:shrink-0 sm:gap-6 sm:[&>*]:w-[28rem]";
 
 /**
  * For you: comics recommended for you, then the latest reviews, book club
