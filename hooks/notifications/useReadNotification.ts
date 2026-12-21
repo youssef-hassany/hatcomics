@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { READ_MUTATION, markReadInCache, refetchAfterRead } from "./optimisticRead";
 
 interface Params {
   notificationId: string | undefined;
@@ -13,6 +14,7 @@ const readNotification = async (params: Params) => {
   try {
     const response = await fetch(`/api/notifications/${notificationId}`, {
       method: "PATCH",
+      keepalive: true, // finishes even if the notification leaves the site
       body: JSON.stringify({ notificationType }),
     });
     if (!response.ok) {
@@ -28,11 +30,11 @@ export const useReadNotification = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationKey: ["read-notification"],
+    mutationKey: READ_MUTATION,
     mutationFn: readNotification,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["notifications"] });
-      queryClient.invalidateQueries({ queryKey: ["notifications-count"] });
-    },
+    onMutate: ({ notificationId }) =>
+      notificationId ? markReadInCache(queryClient, notificationId) : undefined,
+    onError: (_error, _params, undo) => undo?.(),
+    onSettled: () => refetchAfterRead(queryClient),
   });
 };

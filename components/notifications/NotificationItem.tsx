@@ -31,10 +31,11 @@ const getActionIcon = (type: string) => {
 function NotificationItem({ notification }: NotificationItemProps) {
   const isIndividual = "actor" in notification;
 
-  const { mutateAsync: readNotification } = useReadNotification();
+  const { mutate: readNotification } = useReadNotification();
 
-  const handleMarkAsRead = async () => {
-    await readNotification({
+  const handleMarkAsRead = () => {
+    if (notification.isRead) return;
+    readNotification({
       notificationId: notification.id,
       notificationType:
         notification.notifType === "activity" ? "user" : "broadcast",

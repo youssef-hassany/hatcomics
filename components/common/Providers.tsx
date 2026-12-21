@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactNode, useEffect, useState } from "react";
 import { Toaster } from "sonner";
 import UserBannedProvider from "./UserBannedProvider";
+import PushLinkOpener from "./PushLinkOpener";
 import PushSignOutCleanup from "./PushSignOutCleanup";
 
 /** True below Tailwind's md breakpoint, where the phone bottom bar shows. */
@@ -37,6 +38,7 @@ export default function Providers({ children }: { children: ReactNode }) {
         }}
       />
       <PushSignOutCleanup />
+      <PushLinkOpener />
       <QueryClientProvider client={queryClient}>
         <UserBannedProvider>{children}</UserBannedProvider>
       </QueryClientProvider>
