@@ -15,7 +15,7 @@ import {
   Newspaper,
   Star,
   User,
-  Users,
+  Trophy,
   type LucideIcon,
 } from "lucide-react";
 import { NavTag, cn, display } from "@/components/ui/comic";
@@ -92,11 +92,11 @@ export default function MobileNav() {
 
   const menuLinks: { href: string; label: string; Icon: LucideIcon; tag?: string; also?: string[] }[] = [
     { href: "/lists", label: "Lists", Icon: List, also: ["/roadmaps"] },
-    { href: "/top-users", label: "Users", Icon: Users },
     { href: "/studio", label: "Studio", Icon: Clapperboard, tag: "Demo" },
     ...(user?.username
       ? [{ href: `/profile/${user.username}`, label: "Profile", Icon: User, also: ["/profile"] }]
       : []),
+    { href: "/top-users", label: "Top Users", Icon: Trophy },
     ...(isAdmin
       ? [
           { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
