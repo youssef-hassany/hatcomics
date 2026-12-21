@@ -81,7 +81,7 @@ function NotificationItem({ notification }: NotificationItemProps) {
         {isIndividual ? (
           <p dir="auto" className="text-base text-zinc-300">
             <span className="font-bold text-zinc-100">{individual.actor.username}</span>
-            {individual.batchCount > 1 && <> and {individual.batchCount - 1} others</>}{" "}
+            {/* The message already says "and 2 others" when several are grouped. */}{" "}
             {individual.message}
           </p>
         ) : (
