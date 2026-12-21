@@ -14,7 +14,7 @@ import {
   User,
   Bell,
   List,
-  Users,
+  Trophy,
   Clapperboard,
   LayoutDashboard,
 } from "lucide-react";
@@ -116,13 +116,6 @@ export default function Sidebar() {
       ),
     },
     {
-      title: "Users",
-      url: "/top-users",
-      icon: (
-        <Users size={20} />
-      ),
-    },
-    {
       title: "Studio",
       tag: "Demo",
       url: "/studio",
@@ -143,6 +136,13 @@ export default function Sidebar() {
       url: `/profile/${user?.username}`,
       icon: (
         <User size={20} />
+      ),
+    },
+    {
+      title: "Top Users",
+      url: "/top-users",
+      icon: (
+        <Trophy size={20} />
       ),
     },
     // {
