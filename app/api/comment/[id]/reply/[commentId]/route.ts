@@ -52,7 +52,9 @@ export async function POST(
         userId,
         commentId,
         reply.id,
-        `/${contentType}s/${contentId}`
+        contentType === "thought"
+          ? `/book-club/${contentId}`
+          : `/${contentType}s/${contentId}`
       );
     }
 
