@@ -1,6 +1,8 @@
+import { ENTITY_TYPES } from "@/lib/entity-types";
 import { NoUserError } from "@/lib/utils";
 import { likeService } from "@/services/like.service";
 import { notificationService } from "@/services/notification.service";
+import type { ContentType } from "@/types/Common";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -17,19 +19,22 @@ export async function POST(
       return;
     }
 
-    const { contentType } = await request.json();
+    const { contentType }: { contentType: ContentType } = await request.json();
 
     await likeService.addLike({ contentId, contentType, userId });
 
-    await notificationService.createLikeNotification(
-      userId,
-      userId,
-      contentType.toString().toUpperCase(),
-      contentId,
-      contentType === "thought"
-        ? `/book-club/${contentId}`
-        : `/${contentType}s/${contentId}`
-    );
+    const ownerId = await likeService.getOwnerId(contentType, contentId);
+    if (ownerId) {
+      await notificationService.createLikeNotification(
+        ownerId,
+        userId,
+        ENTITY_TYPES[contentType],
+        contentId,
+        contentType === "thought"
+          ? `/book-club/${contentId}`
+          : `/${contentType}s/${contentId}`
+      );
+    }
 
     return NextResponse.json(
       { status: "success", message: "Like added" },

@@ -4,7 +4,7 @@ import { commentService } from "@/services/comment.service";
 import { notificationService } from "@/services/notification.service";
 import { ContentType } from "@/types/Common";
 import { auth } from "@clerk/nextjs/server";
-import { EntityType } from "@prisma/client";
+import { ENTITY_TYPES } from "@/lib/entity-types";
 import { NextRequest, NextResponse } from "next/server";
 import { appliedBadges } from "@/lib/badges";
 
@@ -107,8 +107,8 @@ export async function POST(
     await notificationService.createCommentNotification(
       contentCreatorId,
       userId,
-      contentType.toUpperCase() as EntityType,
-      createdComment.id,
+      ENTITY_TYPES[contentType],
+      contentId,
       contentType === "thought"
         ? `/book-club/${contentId}`
         : `/${contentType}s/${contentId}`

@@ -36,6 +36,15 @@ export class NotificationService {
 
     const batchKey = `${type.toLowerCase()}_${entityId}`;
 
+    // Count everyone else who likes it now, so the text matches the like count
+    // people see. The owner's own like is left out.
+    const others = await prisma.like.count({
+      where: {
+        [`${entityType.toLowerCase()}Id`]: entityId,
+        userId: { notIn: [actorId, recipientId] },
+      },
+    });
+
     await this.createOrUpdateBatchedNotification({
       recipientId,
       actorId,
@@ -43,7 +52,7 @@ export class NotificationService {
       entityType,
       entityId,
       batchKey,
-      message: this.generateLikeMessage(entityType),
+      message: this.withOthers(others, this.generateLikeMessage(entityType)),
       url,
     });
   }
@@ -68,11 +77,26 @@ export class NotificationService {
       case EntityType.ROADMAP:
         type = NotificationType.COMMENT_ROADMAP;
         break;
+      case EntityType.LIST:
+        type = NotificationType.COMMENT_LIST;
+        break;
       default:
         type = NotificationType.COMMENT_POST;
     }
 
     const batchKey = `comment_${entityType.toLowerCase()}_${entityId}`;
+
+    // Count the other people who commented, however many comments each wrote.
+    // Replies are left out: they notify the person replied to instead.
+    const others = await prisma.comment.findMany({
+      where: {
+        [`${entityType.toLowerCase()}Id`]: entityId,
+        replyTo: null,
+        userId: { notIn: [actorId, recipientId] },
+      },
+      distinct: ["userId"],
+      select: { userId: true },
+    });
 
     await this.createOrUpdateBatchedNotification({
       recipientId,
@@ -81,7 +105,10 @@ export class NotificationService {
       entityType,
       entityId,
       batchKey,
-      message: `commented on your ${entityType.toLowerCase()}`,
+      message: this.withOthers(
+        others.length,
+        `commented on your ${entityType.toLowerCase()}`,
+      ),
       url: url,
     });
   }
@@ -140,21 +167,13 @@ export class NotificationService {
 
     if (existingNotification) {
       // Update existing notification with new count and actor
-      const newCount = existingNotification.batchCount + 1;
-      const message = this.generateBatchedMessage(
-        data.type,
-        data.entityType,
-        newCount,
-        data.actorId === existingNotification.actorId,
-      );
-
       await prisma.userNotification.update({
         where: { id: existingNotification.id },
         data: {
           actorId: data.actorId, // Most recent actor becomes primary
-          batchCount: newCount,
+          batchCount: { increment: 1 },
           lastBatchedAt: new Date(),
-          message,
+          message: data.message,
         },
       });
     } else {
@@ -494,28 +513,17 @@ export class NotificationService {
         return "liked your review";
       case EntityType.ROADMAP:
         return "liked your roadmap";
+      case EntityType.LIST:
+        return "liked your list";
       default:
         return "liked your content";
     }
   }
 
-  private generateBatchedMessage(
-    type: NotificationType,
-    entityType: EntityType,
-    count: number,
-    sameActor: boolean,
-  ): string {
-    const entityName = entityType.toLowerCase();
-
-    if (count === 2) {
-      return sameActor
-        ? `liked your ${entityName} again`
-        : `and 1 other liked your ${entityName}`;
-    }
-
-    return sameActor
-      ? `liked your ${entityName} ${count} times`
-      : `and ${count - 1} others liked your ${entityName}`;
+  /** Follows the username: "liked your post" or "and 2 others liked your post". */
+  private withOthers(others: number, action: string): string {
+    if (others < 1) return action;
+    return `and ${others} ${others === 1 ? "other" : "others"} ${action}`;
   }
 
   private formatIndividualNotification(notification: any) {

@@ -21,6 +21,22 @@ class LikeService {
     });
   }
 
+  /** Who made the liked content, or null if it's gone. */
+  async getOwnerId(contentType: ContentType, contentId: string): Promise<string | null> {
+    const where = { id: contentId };
+    switch (contentType) {
+      case "post":
+      case "thought":
+        return (await prisma.post.findUnique({ where, select: { userId: true } }))?.userId ?? null;
+      case "review":
+        return (await prisma.review.findUnique({ where, select: { userId: true } }))?.userId ?? null;
+      case "roadmap":
+        return (await prisma.roadmap.findUnique({ where, select: { createdBy: true } }))?.createdBy ?? null;
+      case "list":
+        return (await prisma.list.findUnique({ where, select: { createdBy: true } }))?.createdBy ?? null;
+    }
+  }
+
   async removeLike(params: LikeMutationParams) {
     const { contentId, contentType, userId } = params;
     const fieldName =
