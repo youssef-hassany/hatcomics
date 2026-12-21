@@ -1,18 +1,10 @@
+import { ENTITY_TYPES } from "@/lib/entity-types";
 import { NoUserError } from "@/lib/utils";
 import { likeService } from "@/services/like.service";
 import { notificationService } from "@/services/notification.service";
 import type { ContentType } from "@/types/Common";
 import { auth } from "@clerk/nextjs/server";
-import { EntityType } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
-
-const ENTITY_TYPES: Record<ContentType, EntityType> = {
-  post: EntityType.POST,
-  thought: EntityType.POST, // book club thoughts are posts
-  review: EntityType.REVIEW,
-  roadmap: EntityType.ROADMAP,
-  list: EntityType.LIST,
-};
 
 export async function POST(
   request: NextRequest,
