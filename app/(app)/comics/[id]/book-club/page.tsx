@@ -60,7 +60,7 @@ const BookClub: React.FC = () => {
       <HalftoneSection variant="ink" width="4xl" className="pb-10 pt-16 md:pt-10">
         <Link
           href={`/comics/${comicId}`}
-          className="mb-8 inline-flex items-center gap-1 text-base font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
+          className="mb-8 hidden items-center gap-1 text-base font-bold text-orange-500 md:inline-flex transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           {comic?.name ? <span dir="auto">Back to {comic.name}</span> : "Back to the comic"}

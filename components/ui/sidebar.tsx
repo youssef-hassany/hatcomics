@@ -14,6 +14,7 @@ import {
   User,
   Bell,
   List,
+  Users,
   Clapperboard,
   LayoutDashboard,
 } from "lucide-react";
@@ -112,6 +113,13 @@ export default function Sidebar() {
       url: "/lists",
       icon: (
         <List size={20} />
+      ),
+    },
+    {
+      title: "Users",
+      url: "/top-users",
+      icon: (
+        <Users size={20} />
       ),
     },
     {

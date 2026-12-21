@@ -73,7 +73,13 @@ export const FeedRow = ({
   </section>
 );
 
+/*
+ * Phones size the items from the screen width so the next one is always cut
+ * off at the edge: that cut is what tells you the row scrolls (phones hide the
+ * scrollbar). 4.5rem = the row's side padding plus one gap.
+ */
 export const comicRow =
-  "grid grid-flow-col auto-cols-[8.5rem] gap-5 sm:auto-cols-[9.5rem] md:auto-cols-[10.5rem]";
-export const cardRow = "flex gap-6 [&>*]:w-80 [&>*]:shrink-0 sm:[&>*]:w-96";
+  "grid grid-flow-col auto-cols-[min(8.5rem,calc((100vw-4.5rem)/2.4))] gap-4 sm:auto-cols-[9.5rem] sm:gap-5 md:auto-cols-[10.5rem]";
+export const cardRow =
+  "flex gap-4 [&>*]:w-[min(20rem,calc(100vw-6rem))] [&>*]:shrink-0 sm:gap-6 sm:[&>*]:w-96";
 

@@ -17,7 +17,7 @@ interface ShareButtonProps {
   contentTitle: string;
   url?: string;
   contentPublisher: string;
-  contentType: ContentType;
+  contentType: ContentType | "comic";
   showText?: boolean;
   /** Override the generated share title / text (e.g. a review with its star rating). */
   title?: string;

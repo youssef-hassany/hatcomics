@@ -24,6 +24,7 @@ import { ReadlistToggleButton } from "./ReadlistToggleButton";
 // import { sendLinkToReadingLinkTable } from "@/app/actions/actions";
 // import { toast } from "sonner";
 import Link from "next/link";
+import ShareButton from "@/components/common/ShareButton";
 import { characterPath } from "@/lib/slug";
 import {
   ComicBadge,
@@ -223,6 +224,21 @@ const ComicContent = ({ initialComic }: ComicContentProps) => {
               {currentComic.isBeginnerFriendly && (
                 <ComicBadge tone="sky">Beginner friendly</ComicBadge>
               )}
+
+              <span className="ml-auto text-zinc-100">
+                <ShareButton
+                  contentType="comic"
+                  contentTitle={currentComic.name}
+                  contentPublisher={currentComic.publisher}
+                  url={
+                    typeof window !== "undefined"
+                      ? `${window.location.origin}/comics/${currentComic.id}`
+                      : ""
+                  }
+                  title={currentComic.name}
+                  text={`${currentComic.name} on HatComics: releases, reviews and where to read it.`}
+                />
+              </span>
             </div>
 
             {/* Facts */}

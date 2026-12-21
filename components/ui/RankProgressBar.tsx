@@ -67,13 +67,13 @@ const RankProgressBar = ({ points }: Props) => {
   return (
     <div className="w-full space-y-5 scrollbar-hidden">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div>
           <p className="mb-1 text-xs font-bold uppercase tracking-wider text-zinc-400">
             Rank progress
           </p>
           <div className="flex items-center gap-2">
-            <span className={`${display.className} text-3xl leading-none tracking-wide text-yellow-300`}>
+            <span className={`${display.className} text-2xl leading-none tracking-wide text-yellow-300 sm:text-3xl`}>
               {currentTier.name}
             </span>
             {currentTier.renderBadge("md")}

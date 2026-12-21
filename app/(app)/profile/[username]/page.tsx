@@ -97,76 +97,90 @@ const ProfilePage = () => {
         `https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullname)}&background=f97316&color=fff&size=160`
       }
       alt={user.fullname}
-      className={`h-28 w-28 shrink-0 object-cover sm:h-36 sm:w-36 ${className}`}
+      className={`h-20 w-20 shrink-0 object-cover sm:h-36 sm:w-36 ${className}`}
     />
   );
 
   return (
     <div className="min-h-screen bg-[#101014] text-zinc-100">
       <HalftoneSection variant="ink" width="5xl" className="pb-12 pt-16 md:pt-12">
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-start">
+        {/* Phones: avatar beside the name, then the button and stats full width.
+            Wider: avatar on the left, button top right, bio and stats under the name. */}
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-start sm:gap-x-8 sm:gap-y-0">
           {/* Avatar: round inside a frame (with room for its overhang), a tilted panel without one */}
-          {avatarFrame ? (
-            <div className="m-7 w-fit shrink-0 sm:m-9">
-              <AvatarFrame frame={avatarFrame}>
-                {avatarImg("rounded-full border-2 border-black")}
-              </AvatarFrame>
-            </div>
-          ) : (
-            avatarImg("-rotate-2 border-4 border-zinc-100 shadow-[6px_6px_0_0_#ea580c]")
-          )}
-
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-3">
-                  <SectionHeading as="h1" size="md" className="break-words">
-                    {user.fullname}
-                  </SectionHeading>
-                  <span className="flex h-9 w-9 items-center justify-center border-2 border-zinc-600 bg-zinc-900">
-                    <BadgeDisplay badge={activeBadge} size="md" />
-                  </span>
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-3">
-                  <span className="text-base font-medium text-zinc-400">@{user.username}</span>
-                  <ComicBadge
-                    tone={roleTones[user.role] ?? "white"}
-                    className="inline-flex items-center gap-1.5 capitalize"
-                  >
-                    {getRoleIcon(user.role)}
-                    {user.role.replace(/_/g, " ")}
-                  </ComicBadge>
-                </div>
+          <div className="sm:row-span-2">
+            {avatarFrame ? (
+              <div className="m-5 w-fit shrink-0 sm:m-9">
+                <AvatarFrame frame={avatarFrame}>
+                  {avatarImg("rounded-full border-2 border-black")}
+                </AvatarFrame>
               </div>
+            ) : (
+              avatarImg(
+                "-rotate-2 border-[3px] border-zinc-100 shadow-[4px_4px_0_0_#ea580c] sm:border-4 sm:shadow-[6px_6px_0_0_#ea580c]"
+              )
+            )}
+          </div>
 
-              {/* CTA */}
-              {user.isOwnProfile ? (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  shadow="orange"
-                  onClick={() => setIsEditProfileOpen(true)}
-                >
-                  <Edit3 className="h-4 w-4" aria-hidden="true" />
-                  Edit profile
-                </Button>
-              ) : (
-                <FollowHandler
-                  isFollowed={!!isFollowed}
-                  setIsFollowed={setIsFollowed}
-                  userId={user.id}
-                />
-              )}
+          {/* Name, username, role */}
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <SectionHeading
+                as="h1"
+                size="md"
+                className="min-w-0 break-words [&>h1]:text-3xl sm:[&>h1]:text-4xl lg:[&>h1]:text-5xl"
+              >
+                {user.fullname}
+              </SectionHeading>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-zinc-600 bg-zinc-900 sm:h-9 sm:w-9">
+                <BadgeDisplay badge={activeBadge} size="md" />
+              </span>
             </div>
+            <div className="mt-2 flex flex-wrap items-center gap-2 sm:gap-3">
+              <span className="min-w-0 truncate text-sm font-medium text-zinc-400 sm:text-base">
+                @{user.username}
+              </span>
+              <ComicBadge
+                tone={roleTones[user.role] ?? "white"}
+                className="inline-flex items-center gap-1.5 capitalize"
+              >
+                {getRoleIcon(user.role)}
+                {user.role.replace(/_/g, " ")}
+              </ComicBadge>
+            </div>
+          </div>
 
+          {/* CTA: full width on phones */}
+          <div className="col-span-2 sm:col-span-1 [&>button]:w-full sm:[&>button]:w-auto">
+            {user.isOwnProfile ? (
+              <Button
+                type="button"
+                variant="secondary"
+                shadow="orange"
+                onClick={() => setIsEditProfileOpen(true)}
+              >
+                <Edit3 className="h-4 w-4" aria-hidden="true" />
+                Edit profile
+              </Button>
+            ) : (
+              <FollowHandler
+                isFollowed={!!isFollowed}
+                setIsFollowed={setIsFollowed}
+                userId={user.id}
+              />
+            )}
+          </div>
+
+          {/* Bio and stats */}
+          <div className="col-span-2 min-w-0 sm:col-start-2">
             {user.bio && (
-              <p dir="auto" className="mt-5 max-w-2xl text-lg leading-relaxed text-zinc-200">
+              <p dir="auto" className="mb-5 max-w-2xl text-base leading-relaxed text-zinc-200 sm:mb-0 sm:mt-5 sm:text-lg">
                 {user.bio}
               </p>
             )}
 
-            {/* Stats */}
-            <div className="mt-6 flex flex-wrap gap-4">
+            {/* Stats: one row of three on phones */}
+            <div className="grid grid-cols-3 gap-3 sm:mt-6 sm:flex sm:flex-wrap sm:gap-4">
               <StatPill label="Points" value={user.points.toLocaleString()} accent />
               <StatPill
                 label="Followers"
@@ -183,7 +197,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Rank progress */}
-        <div className="mt-12 border-[3px] border-zinc-700 bg-zinc-900 p-5 sm:p-6">
+        <div className="mt-8 border-[3px] border-zinc-700 bg-zinc-900 p-4 sm:mt-12 sm:p-6">
           <RankProgressBar points={user.points} />
         </div>
       </HalftoneSection>
@@ -222,15 +236,16 @@ interface StatPillProps {
 const StatPill = ({ label, value, accent, onClick }: StatPillProps) => {
   const inner = (
     <>
-      <span className={`${display.className} block text-3xl leading-none tracking-wide`}>
+      <span className={`${display.className} block text-2xl leading-none tracking-wide sm:text-3xl`}>
         {value}
       </span>
-      <span className="mt-1 block text-xs font-bold uppercase tracking-wider opacity-80">
+      <span className="mt-1 block truncate text-[0.7rem] font-bold uppercase tracking-wide opacity-80 sm:text-xs sm:tracking-wider">
         {label}
       </span>
     </>
   );
-  const base = "flex min-w-24 flex-col items-center border-[3px] px-5 py-2.5 text-center";
+  const base =
+    "flex min-w-0 flex-col items-center border-[3px] px-2 py-2 text-center sm:min-w-24 sm:px-5 sm:py-2.5";
 
   if (!onClick) {
     return (

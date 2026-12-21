@@ -15,11 +15,13 @@ import {
   Newspaper,
   Star,
   User,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { NavTag, cn, display } from "@/components/ui/comic";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { useGetNotificationsCount } from "@/hooks/notifications/useGetNotificationsCount";
+import MobileBackButton from "@/components/nav/MobileBackButton";
 
 type BarLink = {
   href: string;
@@ -89,6 +91,7 @@ export default function MobileNav() {
 
   const menuLinks: { href: string; label: string; Icon: LucideIcon; tag?: string; also?: string[] }[] = [
     { href: "/lists", label: "Lists", Icon: List, also: ["/roadmaps"] },
+    { href: "/top-users", label: "Users", Icon: Users },
     { href: "/studio", label: "Studio", Icon: Clapperboard, tag: "Demo" },
     ...(user?.username
       ? [{ href: `/profile/${user.username}`, label: "Profile", Icon: User, also: ["/profile"] }]
@@ -101,6 +104,8 @@ export default function MobileNav() {
       : []),
     { href: "/about", label: "About", Icon: Info },
   ];
+  // Main sections are where you land from the bar or menu: no back arrow there
+  const isMainSection = pathname === "/" || [...barLinks, ...menuLinks].some((l) => pathname === l.href);
   const menuActive = menuLinks.some((l) => [l.href, ...(l.also ?? [])].some((b) => within(pathname, b)));
 
   // Close on navigation
@@ -126,6 +131,8 @@ export default function MobileNav() {
 
   return (
     <div className="md:hidden">
+      <MobileBackButton hidden={isMainSection} />
+
       {/* Backdrop: fades in, tap to close */}
       <div
         aria-hidden="true"

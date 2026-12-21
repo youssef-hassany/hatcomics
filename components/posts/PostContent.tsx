@@ -28,7 +28,7 @@ interface PostContentProps {
 export const BackToPosts = () => (
   <Link
     href="/posts"
-    className="mb-8 inline-flex items-center gap-1 text-base font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
+    className="mb-8 hidden items-center gap-1 text-base font-bold text-orange-500 md:inline-flex transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
   >
     <ArrowLeft className="h-4 w-4" aria-hidden="true" />
     All posts
