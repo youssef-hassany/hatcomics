@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect, useId, useRef } from "react";
+import React, { useEffect, useId, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { display, halftone } from "@/components/ui/comic";
+
+const noSubscription = () => () => {};
 
 interface ModalProps {
   isOpen: boolean;
@@ -50,7 +52,10 @@ export const Modal: React.FC<ModalProps> = ({
     };
   }, [isOpen]);
 
-  if (typeof window === "undefined") return null;
+  // Nothing on the server, and nothing while hydrating either: the two have to
+  // match, or React rebuilds the page and drops what was already typed in it.
+  const isInBrowser = useSyncExternalStore(noSubscription, () => true, () => false);
+  if (!isInBrowser) return null;
 
   return createPortal(
     <div
