@@ -11,8 +11,9 @@ export async function GET(
 ) {
   try {
     const { id: listId } = await params;
+    const { userId } = await auth();
 
-    const data = await listService.getList(listId);
+    const data = await listService.getList(listId, userId ?? undefined);
 
     return NextResponse.json({ status: "success", data }, { status: 200 });
   } catch (error) {

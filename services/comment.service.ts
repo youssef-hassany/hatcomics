@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/db";
 import { ContentType } from "@/types/Common";
 import { appliedBadges } from "@/lib/badges";
+import { visibleTo } from "@/lib/post-visibility";
 
 interface CommentMutationParams {
   contentType: ContentType;
@@ -56,6 +57,8 @@ class CommentService {
     const comments = await prisma.comment.findMany({
       where: {
         [fieldName]: contentId,
+        // A draft's comments are hidden with it
+        ...(fieldName === "postId" && { post: visibleTo(userId) }),
       },
       include: {
         user: {

@@ -23,6 +23,7 @@ interface PostActionsProps {
   isOwner: boolean;
   showEdit?: boolean;
   postOwnerId: string;
+  isDraft?: boolean;
 }
 
 const PostActions = ({
@@ -31,6 +32,7 @@ const PostActions = ({
   isOwner,
   showEdit = true,
   postOwnerId,
+  isDraft = false,
 }: PostActionsProps) => {
   const { data: loggedInUser } = useGetLoggedInUser();
   const { setBanUserId } = useBanUserStore();
@@ -42,7 +44,7 @@ const PostActions = ({
 
   const handleDelete = async () => {
     try {
-      await deletePost(postId);
+      await deletePost({ postId, isDraft });
       setShowDeleteModal(false);
       router.push("/posts");
     } catch (error) {
@@ -107,9 +109,13 @@ const PostActions = ({
         isOpen={showDeleteModal}
         onClose={() => setShowDeleteModal(false)}
         onConfirm={handleDelete}
-        title="Delete post?"
-        description="This removes the post for good, and you'll lose 5 points."
-        confirmLabel="Delete post"
+        title={isDraft ? "Delete draft?" : "Delete post?"}
+        description={
+          isDraft
+            ? "This removes the draft for good."
+            : "This removes the post for good, and you'll lose 5 points."
+        }
+        confirmLabel={isDraft ? "Delete draft" : "Delete post"}
         pendingLabel="Deleting…"
         isPending={isDeleting}
       />

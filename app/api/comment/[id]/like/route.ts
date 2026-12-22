@@ -29,7 +29,8 @@ export async function POST(
       },
     });
 
-    if (!comment) {
+    // Comments under a draft are hidden with it
+    if (!comment || comment.post?.isDraft) {
       return NextResponse.json(
         { status: "error", message: "Comment not found!" },
         { status: 404 }

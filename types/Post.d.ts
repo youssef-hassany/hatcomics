@@ -71,7 +71,7 @@ export interface DraftPreview {
   id: string;
   title: string;
   content: string;
-  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface ThoughtPreview {

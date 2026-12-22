@@ -18,7 +18,7 @@ import ComponentProtector from "../common/ComponentProtector";
 import { BanUserModal } from "../user/BanUserModal";
 import { CreateReportModal } from "../reports/CreateReportModal";
 import ShareButton from "../common/ShareButton";
-import { HalftoneSection, SectionHeading } from "@/components/ui/comic";
+import { ComicBadge, HalftoneSection, SectionHeading } from "@/components/ui/comic";
 import { resolveActiveBadge } from "@/lib/active-badge-resolver";
 
 interface PostContentProps {
@@ -67,6 +67,12 @@ const PostContent = ({ initialPost }: PostContentProps) => {
       >
         <BackToPosts />
 
+        {post?.isDraft && (
+          <p className="mb-4 flex flex-wrap items-center gap-3 text-base font-medium text-zinc-300">
+            <ComicBadge>Draft</ComicBadge>
+            Only you can see this. Edit it to publish.
+          </p>
+        )}
         <SectionHeading as="h1" size="md" tilt className="mb-8">
           <span dir="auto">{post?.title}</span>
         </SectionHeading>
@@ -107,7 +113,7 @@ const PostContent = ({ initialPost }: PostContentProps) => {
           )}
 
           <div className="flex items-center gap-1 text-zinc-200">
-            {post && (
+            {post && !post.isDraft && (
               <ShareButton
                 contentPublisher={post.user.fullname}
                 contentTitle={post.title}
@@ -123,6 +129,7 @@ const PostContent = ({ initialPost }: PostContentProps) => {
                   isOwner={isOwner}
                   postOwnerId={post.userId}
                   showEdit={loggedInUser?.id === post.userId}
+                  isDraft={post.isDraft}
                 />
               </ComponentProtector>
             )}
@@ -138,26 +145,28 @@ const PostContent = ({ initialPost }: PostContentProps) => {
             dangerouslySetInnerHTML={{ __html: post?.content || "" }}
           />
 
-          <div className="mt-12 flex items-center justify-between gap-4 border-t-4 border-black pt-4 text-zinc-900">
-            <p className="text-sm font-bold uppercase tracking-wider">
-              Liked it?
-            </p>
-            {post && (
+          {post && !post.isDraft && (
+            <div className="mt-12 flex items-center justify-between gap-4 border-t-4 border-black pt-4 text-zinc-900">
+              <p className="text-sm font-bold uppercase tracking-wider">
+                Liked it?
+              </p>
               <div className="-mr-2 flex items-center gap-1">
                 <ComponentProtector>
                   <PostLikeHandler post={reactionPost} />
                 </ComponentProtector>
                 <BookmarkHandler post={reactionPost} />
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </HalftoneSection>
 
       {/* Comments */}
-      <HalftoneSection variant="ink" width="4xl" className="py-14">
-        <CommentsSection referenceId={post?.id || ""} type="post" />
-      </HalftoneSection>
+      {post && !post.isDraft && (
+        <HalftoneSection variant="ink" width="4xl" className="py-14">
+          <CommentsSection referenceId={post.id} type="post" />
+        </HalftoneSection>
+      )}
 
       <BanUserModal />
       <CreateReportModal />

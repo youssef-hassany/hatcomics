@@ -8,17 +8,17 @@ interface LikeMutationParams {
 }
 
 class LikeService {
-  async addLike(params: LikeMutationParams) {
+  /** Returns false when the user had already liked it, which changes nothing. */
+  async addLike(params: LikeMutationParams): Promise<boolean> {
     const { contentId, contentType, userId } = params;
     const fieldName =
       contentType === "thought" ? "postId" : (`${contentType}Id` as const);
 
-    await prisma.like.create({
-      data: {
-        userId,
-        [fieldName]: contentId,
-      },
+    const { count } = await prisma.like.createMany({
+      data: [{ userId, [fieldName]: contentId }],
+      skipDuplicates: true,
     });
+    return count > 0;
   }
 
   /** Who made the liked content, or null if it's gone. */

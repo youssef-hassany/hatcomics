@@ -3,6 +3,7 @@ import { NoUserError } from "@/lib/utils";
 import { notificationService } from "@/services/notification.service";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { postService } from "@/services/post.service";
 
 export async function POST(
   request: NextRequest,
@@ -15,6 +16,13 @@ export async function POST(
     if (!userId) {
       NoUserError();
       return;
+    }
+
+    if (!(await postService.acceptsReactions("post", id))) {
+      return NextResponse.json(
+        { status: "error", message: "This post isn't available" },
+        { status: 404 }
+      );
     }
 
     await prisma.like.create({

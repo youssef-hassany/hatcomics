@@ -20,7 +20,14 @@ type Props = {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const share = await getPostShare(id);
-  return share ? shareMetadata(share) : notFoundMetadata("Post");
+  if (share) return shareMetadata(share);
+
+  // Not public: the author's own draft, or nothing this viewer may know about
+  const { userId } = await auth();
+  const draft = await getPostDetails(id, userId);
+  return draft
+    ? { title: draft.title || "Draft", robots: { index: false, follow: false } }
+    : notFoundMetadata("Post");
 }
 
 const page = async ({ params }: Props) => {

@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db";
 import { NoUserError } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { postService } from "@/services/post.service";
 
 export async function POST(
   request: NextRequest,
@@ -12,6 +13,13 @@ export async function POST(
     const { userId } = await auth();
 
     if (!userId) NoUserError();
+
+    if (!(await postService.acceptsReactions("post", id))) {
+      return NextResponse.json(
+        { status: "error", message: "This post isn't available" },
+        { status: 404 }
+      );
+    }
 
     await prisma.bookmark.create({
       data: {

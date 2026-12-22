@@ -35,6 +35,7 @@ export async function GET(
       model: "post",
       where: {
         comicId: id,
+        isDraft: false,
       },
       select: {
         id: true,
