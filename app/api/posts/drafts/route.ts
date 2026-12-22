@@ -1,23 +1,22 @@
 import { prisma } from "@/lib/db";
-import { APIError, NoUserError } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
 
+/** The signed-in user's own drafts, last edited first. */
 export async function GET() {
   try {
     const { userId } = await auth();
 
-    if (!userId) NoUserError();
-
-    const user = await prisma.user.findFirst({
-      where: { id: userId! },
-    });
+    if (!userId) {
+      return NextResponse.json(
+        { status: "error", message: "Sign in to see your drafts" },
+        { status: 401 }
+      );
+    }
 
     const drafts = await prisma.post.findMany({
-      where: {
-        userId: user?.id,
-        isDraft: true,
-      },
+      where: { userId, isDraft: true, comicId: null },
+      orderBy: { updatedAt: "desc" },
     });
 
     return NextResponse.json(
@@ -25,6 +24,10 @@ export async function GET() {
       { status: 200 }
     );
   } catch (error) {
-    APIError(`${error}`);
+    console.error(error);
+    return NextResponse.json(
+      { status: "error", message: "Internal server error" },
+      { status: 500 }
+    );
   }
 }

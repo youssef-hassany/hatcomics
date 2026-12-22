@@ -9,9 +9,10 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   onSelectDraft: (title: string, content: string, postId: string) => void;
+  onDeleted: (postId: string) => void;
 }
 
-const DraftsModal = ({ isOpen, onClose, onSelectDraft }: Props) => {
+const DraftsModal = ({ isOpen, onClose, onSelectDraft, onDeleted }: Props) => {
   const { data: drafts, isLoading, error } = useGetUserDrafts();
 
   return (
@@ -43,13 +44,14 @@ const DraftsModal = ({ isOpen, onClose, onSelectDraft }: Props) => {
             </p>
           ) : (
             <ul className="space-y-4">
-              {drafts.map((draft, index) => (
-                <li key={draft.id || index}>
+              {drafts.map((draft) => (
+                <li key={draft.id}>
                   <Draft
                     content={draft.content}
-                    createdAt={draft.createdAt}
+                    updatedAt={draft.updatedAt}
                     title={draft.title}
                     onSelectDraft={onSelectDraft}
+                    onDeleted={onDeleted}
                     id={draft.id}
                   />
                 </li>

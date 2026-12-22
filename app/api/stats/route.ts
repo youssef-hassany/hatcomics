@@ -19,7 +19,7 @@ export async function GET() {
 
     const usersNum = await prisma.user.count();
     const reviewsNum = await prisma.review.count();
-    const postsNum = await prisma.post.count();
+    const postsNum = await prisma.post.count({ where: { isDraft: false } });
 
     const data = {
       usersNum,

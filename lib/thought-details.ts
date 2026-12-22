@@ -2,6 +2,7 @@ import "server-only";
 import { prisma } from "@/lib/db";
 import { THOUGHT_RELEASE_SELECT } from "@/lib/release";
 import { appliedBadges } from "@/lib/badges";
+import { visibleTo } from "@/lib/post-visibility";
 
 /**
  * One book-club thought as its page shows it. Shared by the API and the page,
@@ -9,7 +10,7 @@ import { appliedBadges } from "@/lib/badges";
  */
 export async function getThoughtDetails(thoughtId: string, userId: string | null) {
   const data = await prisma.post.findFirst({
-    where: { id: thoughtId },
+    where: { id: thoughtId, ...visibleTo(userId) },
     select: {
       id: true,
       content: true,

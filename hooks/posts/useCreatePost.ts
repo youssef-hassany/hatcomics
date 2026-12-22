@@ -1,5 +1,6 @@
 import { Post } from "@/types/Post";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
+import { usePostChanged } from "./usePostChanged";
 
 interface Params {
   title: string;
@@ -33,11 +34,11 @@ const createPost = async (params: Params, isDraft = false): Promise<Post> => {
 };
 
 export const useCreatePost = () => {
-  const queryClient = useQueryClient();
+  const postChanged = usePostChanged();
   return useMutation({
     mutationKey: ["create-post"],
     mutationFn: (params: Params & { isDraft?: boolean }) =>
       createPost(params, params.isDraft),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ["drafts"] }),
+    onSettled: (_post, _error, { postId }) => postChanged(postId),
   });
 };

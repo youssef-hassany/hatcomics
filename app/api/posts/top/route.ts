@@ -46,6 +46,7 @@ export async function GET() {
       take: 5,
       where: {
         comicId: null,
+        isDraft: false,
       },
     });
 

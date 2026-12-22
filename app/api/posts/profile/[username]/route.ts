@@ -16,16 +16,11 @@ export async function GET(
       NoUserError();
     }
 
-    const user = await prisma.user.findFirst({
-      where: {
-        username: username,
-      },
-    });
-
     const userPosts = await prisma.post.findMany({
       where: {
-        userId: user?.id,
+        user: { username },
         comicId: null,
+        isDraft: false,
       },
       select: {
         id: true,

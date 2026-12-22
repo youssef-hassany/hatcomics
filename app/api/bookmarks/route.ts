@@ -3,6 +3,7 @@ import { NoUserError } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { appliedBadges } from "@/lib/badges";
+import { visibleTo } from "@/lib/post-visibility";
 
 export async function GET(request: NextRequest) {
   const page = request.nextUrl.searchParams.get("page");
@@ -16,6 +17,7 @@ export async function GET(request: NextRequest) {
       model: "bookmark",
       where: {
         userId: userId!,
+        post: visibleTo(userId), // not posts their author took back to drafts
       },
       include: {
         post: {

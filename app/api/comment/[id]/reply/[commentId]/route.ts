@@ -5,6 +5,7 @@ import { notificationService } from "@/services/notification.service";
 import { ContentType } from "@/types/Common";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
+import { postService } from "@/services/post.service";
 
 export async function POST(
   request: NextRequest,
@@ -24,6 +25,13 @@ export async function POST(
     const content = formData.get("content") as string;
     const contentType = formData.get("contentType") as ContentType;
     const attachment = formData.get("attachment") as File;
+
+    if (!(await postService.acceptsReactions(contentType, contentId))) {
+      return NextResponse.json(
+        { status: "error", message: "This post isn't available" },
+        { status: 404 }
+      );
+    }
 
     let attachmentUrl;
 

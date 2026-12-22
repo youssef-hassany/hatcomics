@@ -3,6 +3,8 @@ import { NoUserError } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { getPostDetails } from "@/lib/post-details";
+import { announce } from "@/lib/indexnow";
+import { postService } from "@/services/post.service";
 
 export async function GET(
   request: NextRequest,
@@ -64,13 +66,8 @@ export async function DELETE(
       },
     });
 
-    // reduce 5 points from the user
-    await prisma.user.update({
-      data: {
-        points: user.points - 5,
-      },
-      where: { id: userId! },
-    });
+    // a draft never earned its points
+    if (!post.isDraft) await postService.losePoints(user.id);
 
     return NextResponse.json(
       { status: "success", message: "Post Deleted Successfully" },
@@ -109,6 +106,8 @@ export async function PUT(
     }
 
     const { content, title, isDraft } = await request.json();
+    const publishing = post.isDraft && isDraft === false;
+    const unpublishing = !post.isDraft && isDraft === true;
 
     const updatedPost = await prisma.post.update({
       where: {
@@ -118,8 +117,16 @@ export async function PUT(
         title,
         content,
         isDraft,
+        // Readers see it as new, not as old as the draft
+        ...(publishing && { createdAt: new Date() }),
       },
     });
+
+    if (publishing) {
+      await postService.earnPoints(post.userId);
+      announce(post.comicId ? `/book-club/${id}` : `/posts/${id}`);
+    }
+    if (unpublishing) await postService.losePoints(post.userId);
 
     return NextResponse.json(
       { status: "success", data: updatedPost },

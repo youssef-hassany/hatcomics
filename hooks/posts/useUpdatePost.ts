@@ -1,5 +1,5 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { useMutation } from "@tanstack/react-query";
+import { usePostChanged } from "./usePostChanged";
 
 interface Params {
   title: string;
@@ -7,8 +7,9 @@ interface Params {
   isDraft: boolean;
 }
 
+/** The form says how it went: the same call edits, publishes and moves to drafts. */
 export const useUpdatePost = (postId: string) => {
-  const queryClient = useQueryClient();
+  const postChanged = usePostChanged();
 
   return useMutation({
     mutationKey: [postId],
@@ -27,13 +28,6 @@ export const useUpdatePost = (postId: string) => {
 
       return response.json();
     },
-    onSuccess: () => {
-      toast.success("Post updated successfully");
-      queryClient.invalidateQueries({ queryKey: [postId] });
-    },
-    onError: (error) => {
-      console.error(error);
-      toast.error("Failed to update post");
-    },
+    onSuccess: () => postChanged(postId),
   });
 };

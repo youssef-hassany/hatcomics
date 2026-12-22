@@ -5,6 +5,7 @@ import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { announce } from "@/lib/indexnow";
 import { appliedBadges } from "@/lib/badges";
+import { postService } from "@/services/post.service";
 
 export async function GET(request: NextRequest) {
   const page = request.nextUrl.searchParams.get("page");
@@ -114,16 +115,27 @@ export async function POST(req: NextRequest) {
 
     let post;
 
-    // if there is a postId then the post was a draft so now we can make it not a draft
+    // A postId means the author opened one of their drafts: save it, or publish it
     if (postId) {
-      post = await prisma.post.update({
-        where: {
-          id: postId,
-        },
+      const { count } = await prisma.post.updateMany({
+        where: { id: postId, userId, isDraft: true },
         data: {
-          isDraft: false,
+          title,
+          content,
+          isDraft: !!isDraft,
+          // Readers see it as new, not as old as the draft
+          ...(!isDraft && { createdAt: new Date() }),
         },
       });
+
+      if (count === 0) {
+        return NextResponse.json(
+          { status: "error", message: "Draft not found" },
+          { status: 404 },
+        );
+      }
+
+      post = await prisma.post.findUniqueOrThrow({ where: { id: postId } });
     } else {
       post = await prisma.post.create({
         data: {
@@ -135,13 +147,7 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // give the user 5 points
-    await prisma.user.update({
-      data: {
-        points: user.points + 5,
-      },
-      where: { id: userId },
-    });
+    if (!post.isDraft) await postService.earnPoints(userId);
 
     if (!isDraft && !postId) {
       // Only notify on new published posts, not when publishing drafts

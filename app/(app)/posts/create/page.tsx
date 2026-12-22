@@ -51,6 +51,7 @@ const CreatePostsPage = () => {
 
       setTitle("");
       setContent("");
+      setPostId(undefined); // the next post is a new one, not this draft
       toast.success("Post published. You earned 5 points!");
     } catch (error) {
       console.error("Error publishing post:", error);
@@ -69,7 +70,8 @@ const CreatePostsPage = () => {
     };
 
     try {
-      await createPost(body);
+      const draft = await createPost(body);
+      setPostId(draft.id); // saving again updates this draft instead of adding another
 
       toast.success("Draft saved");
     } catch (error) {
@@ -89,6 +91,8 @@ const CreatePostsPage = () => {
     setContent(content);
     setIsDraftModalOpen(false);
     setPostId(postId);
+    // Only this editor can open saved text; the thread builder starts empty
+    setEditorMode("blog");
   };
 
   const handleEditorModeChange = (mode: EditorMode) => {
@@ -189,6 +193,8 @@ const CreatePostsPage = () => {
         isOpen={isDraftModalOpen}
         onClose={() => setIsDraftModalOpen(false)}
         onSelectDraft={handleSelectDraft}
+        // What's in the editor stays, and is saved as a new draft from now on
+        onDeleted={(id) => id === postId && setPostId(undefined)}
       />
     </>
   );

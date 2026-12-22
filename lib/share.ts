@@ -109,7 +109,7 @@ const getPost = cache((id: string) =>
 
 export const getPostShare = cache(async (id: string): Promise<Share | null> => {
   const p = await getPost(id);
-  if (!p) return null;
+  if (!p || p.isDraft) return null; // drafts have no public link
 
   const by = `@${p.user.username}`;
   const text = plainText(p.content);
@@ -118,33 +118,28 @@ export const getPostShare = cache(async (id: string): Promise<Share | null> => {
     kind: "post",
     id,
     title,
-    description: p.isDraft
-      ? `A draft post by ${by} on HatComics.`
-      : text
-        ? excerpt(text)
-        : `${title}, a post by ${by} on HatComics.`,
+    description: text
+      ? excerpt(text)
+      : `${title}, a post by ${by} on HatComics.`,
     path: `/posts/${id}`,
     type: "article",
     publishedTime: p.createdAt,
     modifiedTime: p.updatedAt,
     authors: [p.user.username],
-    noIndex: p.isDraft,
-    card: p.isDraft
-      ? null
-      : {
-          label: "Post",
-          title,
-          meta: `by ${by}`,
-          excerpt: text,
-          cover: firstImage(p.content) ?? p.attachments[0] ?? null,
-        },
+    card: {
+      label: "Post",
+      title,
+      meta: `by ${by}`,
+      excerpt: text,
+      cover: firstImage(p.content) ?? p.attachments[0] ?? null,
+    },
   };
 });
 
 /** A book club thought: a post attached to a comic. */
 export const getThoughtShare = cache(async (id: string): Promise<Share | null> => {
   const p = await getPost(id);
-  if (!p) return null;
+  if (!p || p.isDraft) return null; // drafts have no public link
 
   const by = `@${p.user.username}`;
   const comic = p.comic?.name ?? "a comic";
