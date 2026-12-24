@@ -1,9 +1,10 @@
 "use client";
 
 import React, { Suspense } from "react";
-import { BarChart3, Flag, LayoutDashboard, Megaphone } from "lucide-react";
+import { Award, BarChart3, Flag, LayoutDashboard, Megaphone } from "lucide-react";
 import NotAuthorized from "@/components/common/NotAuthorized";
 import AnnouncementsPanel from "@/components/dashboard/AnnouncementsPanel";
+import BadgesPanel from "@/components/dashboard/BadgesPanel";
 import StatsPanel from "@/components/dashboard/StatsPanel";
 import ReportsList from "@/components/reports/ReportsList";
 import PageHeader from "@/components/ui/PageHeader";
@@ -11,14 +12,15 @@ import PageLoadingSpinner from "@/components/ui/PageLoadingSpinner";
 import { PageTabPanel, PageTabs, useTabParam, type PageTab } from "@/components/ui/PageTabs";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 
-type TabId = "stats" | "reports" | "notify";
+type TabId = "stats" | "reports" | "badges" | "notify";
 const TABS: readonly PageTab<TabId>[] = [
   { id: "stats", label: "Stats", Icon: BarChart3 },
   { id: "reports", label: "Reports", Icon: Flag },
+  { id: "badges", label: "Badges", Icon: Award },
   { id: "notify", label: "Notify", Icon: Megaphone },
 ];
 
-/** /dashboard: site numbers, flagged content and announcements. Admins and the owner only. */
+/** /dashboard: site numbers, flagged content, giving badges and announcements. Admins and the owner only. */
 const DashboardContent = () => {
   const { data: user, isLoading } = useGetLoggedInUser();
   const [active, selectTab] = useTabParam(TABS);
@@ -31,7 +33,7 @@ const DashboardContent = () => {
       <PageHeader
         Icon={LayoutDashboard}
         title="Dashboard"
-        description="Site numbers, reported content and announcements."
+        description="Site numbers, reported content, badges and announcements."
         width="5xl"
       >
         <PageTabs
@@ -48,6 +50,7 @@ const DashboardContent = () => {
       <PageTabPanel idPrefix="dashboard" active={active}>
         {active === "stats" && <StatsPanel />}
         {active === "reports" && <ReportsList />}
+        {active === "badges" && <BadgesPanel />}
         {active === "notify" && <AnnouncementsPanel />}
       </PageTabPanel>
     </div>

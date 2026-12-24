@@ -7,7 +7,6 @@ import { ComicPanel, HalftoneSection, SectionHeading, display } from "@/componen
 import { PageTabPanel, PageTabs, useTabParam, type PageTab } from "@/components/ui/PageTabs";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import ForYouTab from "@/components/home/ForYouTab";
-import ClaimBanner from "@/components/badges/ClaimBanner";
 import FeaturedTab from "@/components/home/FeaturedTab";
 import DiscoverTab from "@/components/home/DiscoverTab";
 
@@ -59,8 +58,6 @@ const HomeContent = () => {
             </ComicPanel>
           )}
         </div>
-
-        <ClaimBanner name="doctor-doom" />
 
         <PageTabs tabs={TABS} active={active} onChange={selectTab} label="Home" idPrefix="home" className="mt-10" />
       </HalftoneSection>

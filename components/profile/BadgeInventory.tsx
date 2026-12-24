@@ -3,9 +3,8 @@
 import React from "react";
 import { Award, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
-import { AvatarFrame } from "@/components/avatar-frames";
+import BadgeArt from "@/components/badges/BadgeArt";
 import { Button } from "@/components/ui/button";
-import UserPhoto from "@/components/ui/UserPhoto";
 import { ComicPanel, EmptyState, Skeleton, display } from "@/components/ui/comic";
 import { useApplyBadge } from "@/hooks/badges/useApplyBadge";
 import { useGetMyBadges } from "@/hooks/badges/useGetMyBadges";
@@ -65,7 +64,7 @@ const BadgeInventory = ({ user }: { user: User }) => {
   return (
     <div className={grid}>
       {badges.map((badge) => {
-        const { name, title, url } = badge.badgeDefinition;
+        const { name, title } = badge.badgeDefinition;
         const frame = isAvatarFrame(name) ? name : null;
 
         return (
@@ -77,17 +76,7 @@ const BadgeInventory = ({ user }: { user: User }) => {
             className="flex flex-col items-center text-center"
           >
             <div className="flex h-40 items-center justify-center">
-              {frame ? (
-                <AvatarFrame frame={frame}>
-                  <UserPhoto
-                    photo={user.photo}
-                    alt=""
-                    className="h-24 w-24 rounded-full border-2 border-black bg-zinc-800 object-cover"
-                  />
-                </AvatarFrame>
-              ) : (
-                <img src={url} alt="" className="h-24 w-24 object-contain" />
-              )}
+              <BadgeArt badge={badge.badgeDefinition} photo={user.photo} />
             </div>
             <h3 className={`${display.className} mt-4 text-2xl tracking-wide`}>{title}</h3>
             <p className="mb-5 mt-1 text-sm font-medium text-zinc-400">
