@@ -131,10 +131,10 @@ const StoredComicsPage = () => {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
           <div className="flex-1">
             <Input
-              aria-label="Search comics by name"
+              aria-label="Search comics by title or character"
               value={comicNameFilter}
               onChange={(e) => setComicNameFilter(e.target.value)}
-              placeholder="Search comics, e.g. Watchmen"
+              placeholder="Search by title or character, e.g. Iron Man"
               leftIcon={<Search className="h-5 w-5" />}
             />
           </div>
@@ -153,7 +153,7 @@ const StoredComicsPage = () => {
                   );
                 }}
               >
-                <option value="none">Default order</option>
+                <option value="none">{comicNameFilter.trim() ? "Best match" : "Default order"}</option>
                 <option value="A-Z">Title (A-Z)</option>
                 <option value="Z-A">Title (Z-A)</option>
                 <option value="rating">Rating (high to low)</option>
