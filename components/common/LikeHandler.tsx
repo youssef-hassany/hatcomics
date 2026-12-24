@@ -3,6 +3,7 @@
 import { useLike } from "@/hooks/likes/useLike";
 import { ContentType } from "@/types/Common";
 import { Heart } from "lucide-react";
+import LikersButton from "@/components/common/LikersButton";
 import ReactionButton from "@/components/ui/ReactionButton";
 import React, { useState } from "react";
 
@@ -45,13 +46,16 @@ const LikeHandler = ({
   };
 
   return (
-    <ReactionButton
+    <>
+      <ReactionButton
         Icon={Heart}
         active={isLiked}
         count={optimisticCount}
         label="Like"
         onClick={handleLike}
       />
+      <LikersButton contentType={contentType} contentId={contentId} count={optimisticCount} />
+    </>
   );
 };
 

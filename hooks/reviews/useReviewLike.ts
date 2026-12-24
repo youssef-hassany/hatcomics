@@ -31,6 +31,9 @@ export const useReviewLike = () => {
     mutationKey: ["review-like"],
     mutationFn: toggleReviewLike,
     onSuccess: (_, variables) => {
+      // The "liked by" list may already be open
+      queryClient.invalidateQueries({ queryKey: ["likers", "review", variables.reviewId] });
+
       // Update the infinite query cache
       queryClient.setQueriesData({ queryKey: ["reviews"] }, (oldData: any) => {
         if (!oldData || !oldData.pages) return oldData;

@@ -35,6 +35,7 @@ import { ContentType } from "@/types/Common";
 import { Textarea } from "../ui/Textarea";
 import IconButton from "../ui/IconButton";
 import ReactionButton from "../ui/ReactionButton";
+import LikersButton from "../common/LikersButton";
 
 interface CommentProps {
   comment: CommentType;
@@ -287,6 +288,11 @@ const Comment = ({
                 count={optimisticLikeCount}
                 label="Like comment"
                 onClick={handleLike}
+              />
+              <LikersButton
+                contentType="comment"
+                contentId={comment.id}
+                count={optimisticLikeCount}
               />
 
               {!isReply && (

@@ -36,6 +36,9 @@ export const useLike = () => {
     mutationKey: ["content-like"],
     mutationFn: toggleLike,
     onSuccess: (_, variables) => {
+      // The "liked by" list may already be open
+      queryClient.invalidateQueries({ queryKey: ["likers", variables.contentType, variables.contentId] });
+
       // update the the content states
       queryClient.invalidateQueries({
         queryKey: [`${variables.contentType}s`, variables.contentId],
