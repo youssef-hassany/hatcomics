@@ -1,70 +1,56 @@
 "use client";
 
-import { useAddReadingLink } from "@/hooks/comics/useAddReadingLink";
+import { useSaveReadingLink } from "@/hooks/comics/useReadingLinks";
+import {
+  READING_LINK_COLORS,
+  READING_LINK_LANGUAGES,
+  readingLinkSchema,
+} from "@/lib/reading-links";
+import type { ReadingLinkData } from "@/types/Comic";
 import React, { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "../ui/button";
 import { Input } from "../ui/Input";
 import { ComicSelect, display } from "@/components/ui/comic";
 
-const colorOptions = [
-  { value: "orange", label: "Orange", bgColor: "bg-orange-500" },
-  { value: "yellow", label: "Yellow", bgColor: "bg-yellow-300" },
-  { value: "rose", label: "Rose", bgColor: "bg-rose-400" },
-  { value: "cyan", label: "Cyan", bgColor: "bg-cyan-300" },
-  { value: "blue", label: "Blue", bgColor: "bg-blue-400" },
-  { value: "white", label: "White", bgColor: "bg-white" },
-  { value: "green", label: "Green", bgColor: "bg-green-400" },
-  { value: "purple", label: "Purple", bgColor: "bg-purple-400" },
-  { value: "red", label: "Red", bgColor: "bg-red-500" },
-  { value: "lime", label: "Lime", bgColor: "bg-lime-300" },
-];
+const colorOptions = Object.entries(READING_LINK_COLORS);
+const languageOptions = Object.entries(READING_LINK_LANGUAGES);
 
-const languageOptions = [
-  { value: "en", label: "English" },
-  { value: "ar", label: "Arabic" },
-];
-
-const AddReadingLinkForm = ({
-  comicId,
-  onSuccess,
-  onCancel,
-}: {
+interface Props {
   comicId: string;
+  /** The link to edit. Leave it out to add a new one. */
+  link?: ReadingLinkData;
   onSuccess: () => void;
   onCancel: () => void;
-}) => {
-  const { mutateAsync: addLink, isPending } = useAddReadingLink(comicId);
+}
+
+/** Adds a reading link to a comic, or edits an existing one. */
+const ReadingLinkForm = ({ comicId, link, onSuccess, onCancel }: Props) => {
+  const { mutate: save, isPending } = useSaveReadingLink(comicId, link?.id);
 
   const [formData, setFormData] = useState({
-    readingLink: "",
-    color: "orange",
-    language: "ar",
-    translatorName: "",
+    url: link?.url ?? "",
+    color: link?.color ?? "orange",
+    language: link?.language ?? "ar",
+    translatorName: link?.translatorName ?? "",
   });
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.readingLink.trim() || !formData.translatorName.trim()) {
-      toast.error("Add the translator name and the link before saving.");
+    const parsed = readingLinkSchema.safeParse(formData);
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0].message);
       return;
     }
 
-    try {
-      await addLink({
-        comicId,
-        url: formData.readingLink,
-        translatorName: formData.translatorName,
-        language: formData.language,
-        color: formData.color,
-      });
-      toast.success("Reading link added");
-      onSuccess();
-    } catch (error) {
-      toast.error("Couldn't add the link. Try again.");
-      console.error(error);
-    }
+    save(parsed.data, {
+      onSuccess: () => {
+        toast.success(link ? "Reading link updated" : "Reading link added");
+        onSuccess();
+      },
+      onError: (error) => toast.error(error.message),
+    });
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -93,9 +79,9 @@ const AddReadingLinkForm = ({
       />
 
       <Input
-        name="readingLink"
+        name="url"
         label="Reading link URL"
-        value={formData.readingLink}
+        value={formData.url}
         onChange={handleInputChange}
         placeholder="https://..."
         type="url"
@@ -109,9 +95,9 @@ const AddReadingLinkForm = ({
         onChange={handleSelectChange}
         required
       >
-        {languageOptions.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
+        {languageOptions.map(([value, label]) => (
+          <option key={value} value={value}>
+            {label}
           </option>
         ))}
       </ComicSelect>
@@ -122,11 +108,11 @@ const AddReadingLinkForm = ({
           Button colour <span className="text-orange-500" aria-hidden="true">*</span>
         </legend>
         <div className="grid grid-cols-5 gap-3">
-          {colorOptions.map((option) => {
-            const selected = formData.color === option.value;
+          {colorOptions.map(([value, { label, fill }]) => {
+            const selected = formData.color === value;
             return (
               <label
-                key={option.value}
+                key={value}
                 className={`flex cursor-pointer flex-col items-center gap-2 border-2 p-2 transition-colors motion-reduce:transition-none has-[:focus-visible]:outline has-[:focus-visible]:outline-4 has-[:focus-visible]:outline-yellow-300 ${
                   selected
                     ? "border-black bg-yellow-300 text-black shadow-[3px_3px_0_0_#ea580c]"
@@ -136,16 +122,16 @@ const AddReadingLinkForm = ({
                 <input
                   type="radio"
                   name="color"
-                  value={option.value}
+                  value={value}
                   checked={selected}
                   onChange={handleInputChange}
                   className="sr-only"
                 />
                 <span
-                  className={`h-7 w-7 border-2 border-black ${option.bgColor}`}
+                  className={`h-7 w-7 border-2 border-black ${fill}`}
                   aria-hidden="true"
                 />
-                <span className="text-sm font-semibold">{option.label}</span>
+                <span className="text-sm font-semibold">{label}</span>
               </label>
             );
           })}
@@ -164,16 +150,16 @@ const AddReadingLinkForm = ({
         <Button
           type="submit"
           disabled={
-            !formData.readingLink.trim() || !formData.translatorName.trim()
+            !formData.url.trim() || !formData.translatorName.trim()
           }
           isLoading={isPending}
           className="flex-1"
         >
-          Add link
+          {link ? "Save changes" : "Add link"}
         </Button>
       </div>
     </form>
   );
 };
 
-export default AddReadingLinkForm;
+export default ReadingLinkForm;
