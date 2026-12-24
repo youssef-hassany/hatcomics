@@ -31,6 +31,9 @@ export const useCommentLike = () => {
     mutationKey: ["comment-like"],
     mutationFn: toggleCommentLike,
     onSuccess: (_, variables) => {
+      // The "liked by" list may already be open
+      queryClient.invalidateQueries({ queryKey: ["likers", "comment", variables.commentId] });
+
       // Update the comments cache
       queryClient.setQueriesData({ queryKey: ["comments"] }, (oldData: any) => {
         if (!oldData) return oldData;

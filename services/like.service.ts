@@ -1,5 +1,7 @@
+import { appliedBadges } from "@/lib/badges";
 import { prisma } from "@/lib/db";
-import { ContentType } from "@/types/Common";
+import type { ContentType, LikeTarget } from "@/types/Common";
+import type { Prisma } from "@prisma/client";
 
 interface LikeMutationParams {
   contentType: ContentType;
@@ -34,6 +36,44 @@ class LikeService {
         return (await prisma.roadmap.findUnique({ where, select: { createdBy: true } }))?.createdBy ?? null;
       case "list":
         return (await prisma.list.findUnique({ where, select: { createdBy: true } }))?.createdBy ?? null;
+    }
+  }
+
+  /** The people who liked something, newest first. Empty for content the viewer can't see. */
+  async getLikers(type: LikeTarget, id: string, viewerId: string) {
+    const likes = await prisma.like.findMany({
+      where: this.visibleLikes(type, id, viewerId),
+      orderBy: { createdAt: "desc" },
+      select: {
+        user: {
+          select: {
+            id: true,
+            username: true,
+            fullname: true,
+            photo: true,
+            points: true,
+            badges: appliedBadges,
+          },
+        },
+      },
+    });
+    return likes.map(({ user }) => user);
+  }
+
+  private visibleLikes(type: LikeTarget, id: string, viewerId: string): Prisma.LikeWhereInput {
+    switch (type) {
+      case "post":
+      case "thought":
+        return { postId: id, post: { isDraft: false } };
+      case "comment":
+        // Comments under a draft are hidden with it
+        return { commentId: id, NOT: { comment: { post: { isDraft: true } } } };
+      case "roadmap":
+        return { roadmapId: id, roadmap: { OR: [{ isPublic: true }, { createdBy: viewerId }] } };
+      case "review":
+        return { reviewId: id };
+      case "list":
+        return { listId: id };
     }
   }
 

@@ -31,6 +31,9 @@ export const usePostLike = () => {
     mutationKey: ["post-like"],
     mutationFn: togglePostLike,
     onSuccess: (_, variables) => {
+      // The "liked by" list may already be open
+      queryClient.invalidateQueries({ queryKey: ["likers", "post", variables.postId] });
+
       // Update the infinite query cache
       queryClient.setQueriesData({ queryKey: ["posts"] }, (oldData: any) => {
         if (!oldData || !oldData.pages) return oldData;

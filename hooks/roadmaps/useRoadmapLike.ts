@@ -31,6 +31,9 @@ export const useRoadmapLike = () => {
     mutationKey: ["roadmap-like"],
     mutationFn: toggleRoadmapLike,
     onSuccess: (_, variables) => {
+      // The "liked by" list may already be open
+      queryClient.invalidateQueries({ queryKey: ["likers", "roadmap", variables.roadmapId] });
+
       // Update the infinite query cache
       queryClient.setQueriesData({ queryKey: ["roadmaps"] }, (oldData: any) => {
         if (!oldData || !oldData.pages) return oldData;

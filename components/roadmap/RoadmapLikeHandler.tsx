@@ -1,4 +1,5 @@
 import { Heart } from "lucide-react";
+import LikersButton from "@/components/common/LikersButton";
 import ReactionButton from "@/components/ui/ReactionButton";
 import React, { useState } from "react";
 import ComponentProtector from "../common/ComponentProtector";
@@ -43,6 +44,7 @@ const RoadmapLikeHandler: React.FC<{ roadmap: RoadmapType }> = ({
         label="Like"
         onClick={handleLike}
       />
+      <LikersButton contentType="roadmap" contentId={roadmap.id} count={optimisticCount} />
     </ComponentProtector>
   );
 };

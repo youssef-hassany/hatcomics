@@ -1,4 +1,5 @@
 import { Heart } from "lucide-react";
+import LikersButton from "@/components/common/LikersButton";
 import ReactionButton from "@/components/ui/ReactionButton";
 import React, { useState } from "react";
 import ComponentProtector from "../common/ComponentProtector";
@@ -41,6 +42,7 @@ const ReviewLikeHandler: React.FC<{ review: Review }> = ({ review }) => {
         label="Like"
         onClick={handleLike}
       />
+      <LikersButton contentType="review" contentId={review.id} count={optimisticCount} />
     </ComponentProtector>
   );
 };
