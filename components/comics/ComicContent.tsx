@@ -7,7 +7,6 @@ import {
   Users,
   Pencil,
   Plus,
-  ExternalLink,
   Coffee,
   ChevronRight,
 } from "lucide-react";
@@ -18,7 +17,8 @@ import { useState } from "react";
 import { Modal } from "../ui/modal";
 import UpdateComicForm from "./UpdateComicForm";
 import { Button } from "../ui/button";
-import AddReadingLinkForm from "./AddReadingLinkForm";
+import ReadingLinkForm from "./ReadingLinkForm";
+import ReadingLinks from "./ReadingLinks";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { ReadlistToggleButton } from "./ReadlistToggleButton";
 // import { sendLinkToReadingLinkTable } from "@/app/actions/actions";
@@ -33,20 +33,6 @@ import {
   StarRating,
   display,
 } from "@/components/ui/comic";
-
-/** Translator-picked link colours, mapped to bright comic fills (black text on all). */
-const readingLinkFills: Record<string, string> = {
-  orange: "bg-orange-500",
-  yellow: "bg-yellow-300",
-  rose: "bg-rose-400",
-  cyan: "bg-cyan-300",
-  blue: "bg-blue-400",
-  white: "bg-white",
-  green: "bg-green-400",
-  purple: "bg-purple-400",
-  red: "bg-red-500",
-  lime: "bg-lime-300",
-};
 
 interface ComicContentProps {
   initialComic: ComicPreview;
@@ -283,59 +269,7 @@ const ComicContent = ({ initialComic }: ComicContentProps) => {
                 </div>
               )}
 
-            {/* Reading links (translator-specific, coloured) */}
-            {currentComic.readingLinksData &&
-              currentComic.readingLinksData.length > 0 && (
-                <div className="mt-8">
-                  <h3 className={`${display.className} mb-3 text-2xl tracking-wide text-zinc-100`}>
-                    Where to read
-                  </h3>
-                  <div className="flex flex-wrap gap-3">
-                    {currentComic.readingLinksData.map((link) => (
-                      <a
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        href={link.url}
-                        key={`${link.id}`}
-                        className={`inline-flex items-center gap-2 border-[3px] border-black px-3 py-1.5 text-base font-bold text-black shadow-[3px_3px_0_0_#f4f4f5] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-yellow-300 ${
-                          readingLinkFills[link.color] || "bg-zinc-300"
-                        }`}
-                      >
-                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                        {link.translatorName} ({link.language})
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-            {/* Legacy plain reading links */}
-            {currentComic?.readingLinks &&
-              currentComic?.readingLinks?.length > 0 &&
-              currentComic?.readingLinksData?.length === 0 && (
-                <div className="mt-8">
-                  <h3 className={`${display.className} mb-3 text-2xl tracking-wide text-zinc-100`}>
-                    Where to read
-                  </h3>
-                  <div className="flex flex-col gap-3">
-                    {currentComic.readingLinks.map((link, index) => (
-                      <a
-                        key={index}
-                        href={link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex items-center gap-2 overflow-hidden break-all font-semibold text-orange-500 underline decoration-2 underline-offset-2 hover:text-yellow-300"
-                        title={link}
-                      >
-                        <ExternalLink className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-                        <span className="truncate">
-                          {link.length > 50 ? `${link.slice(0, 50)}...` : link}
-                        </span>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
+            <ReadingLinks comic={currentComic} canManage={!!comic && isUserAdmin} />
           </div>
         </div>
       </HalftoneSection>
@@ -375,7 +309,7 @@ const ComicContent = ({ initialComic }: ComicContentProps) => {
           onClose={() => setIsAddReadingLinkOpen(false)}
           title="Add reading link"
         >
-          <AddReadingLinkForm
+          <ReadingLinkForm
             comicId={comic.id}
             onSuccess={() => setIsAddReadingLinkOpen(false)}
             onCancel={() => setIsAddReadingLinkOpen(false)}

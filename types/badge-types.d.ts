@@ -20,6 +20,19 @@ export type RawBadge = {
   };
 };
 
+/** A badge that can be given (GET /api/badges). */
+export type BadgeOption = RawBadge["badgeDefinition"];
+
+/** Someone an admin can give badges to (GET /api/user/management). */
+export type BadgeRecipient = {
+  id: string;
+  username: string;
+  fullname: string;
+  photo: string | null;
+  /** Every badge they have, worn or not. */
+  badges: RawBadge[];
+};
+
 /** A badge in its owner's inventory (GET /api/user/me/badges). */
 export type InventoryBadge = RawBadge & {
   id: string;

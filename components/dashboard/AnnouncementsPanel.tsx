@@ -98,7 +98,7 @@ const AnnouncementsPanel = () => {
               maxLength={ANNOUNCEMENT_TITLE_MAX}
               required
               dir="auto"
-              placeholder="Doctor Doom avatar frame"
+              placeholder="Book clubs are open"
               error={errors.title}
             />
             <ComicTextarea
@@ -110,7 +110,7 @@ const AnnouncementsPanel = () => {
               maxLength={ANNOUNCEMENT_CONTENT_MAX}
               required
               dir="auto"
-              placeholder="Free to claim until December 22 at 11:59 PM Cairo time."
+              placeholder="Share what you think of a comic as you read it."
               hint={`${form.content.length}/${ANNOUNCEMENT_CONTENT_MAX}`}
               error={errors.content}
             />
@@ -120,7 +120,7 @@ const AnnouncementsPanel = () => {
               value={form.url}
               onChange={setField("url")}
               required
-              placeholder="/badges/doctor-doom"
+              placeholder="/book-club"
               hint="The HatComics page people land on when they tap it."
               error={errors.url}
             />

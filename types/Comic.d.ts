@@ -1,4 +1,4 @@
-interface ReadingLinkData {
+export interface ReadingLinkData {
   id: string;
   comicId: string;
   url: string;

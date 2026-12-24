@@ -10,7 +10,6 @@ import { bodyAr, displayAr } from "@/components/ui/comic/fonts-ar";
 import { clerkAppearance } from "@/lib/clerk-appearance";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_NAME_AR, SITE_URL, pageMetadata } from "@/lib/seo";
 import PushPrompt from "@/components/notifications/PushPrompt";
-import ClaimModal from "@/components/badges/ClaimModal";
 
 // Site-wide defaults. No canonical here: it would be inherited by every page
 // without its own and mark them all as copies of the homepage.
@@ -94,7 +93,6 @@ export default function RootLayout({
                   <div>{children}</div>
                 </div>
                 <PushPrompt />
-                <ClaimModal name="doctor-doom" />
               </SignedIn>
             </main>
           </Providers>

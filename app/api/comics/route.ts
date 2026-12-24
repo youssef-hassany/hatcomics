@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { searchComics, textMatches } from "@/lib/comic-search";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -43,46 +44,6 @@ export async function GET(req: NextRequest) {
 
   try {
     const whereClause: any = {};
-
-    // Smart name search with fuzzy matching
-    if (name && name.trim()) {
-      const searchTerm = name.trim();
-
-      whereClause.OR = [
-        // Exact match (highest priority)
-        {
-          name: {
-            equals: searchTerm,
-            mode: "insensitive",
-          },
-        },
-        // Starts with (high priority)
-        {
-          name: {
-            startsWith: searchTerm,
-            mode: "insensitive",
-          },
-        },
-        // Contains full phrase (medium-high priority)
-        {
-          name: {
-            contains: searchTerm,
-            mode: "insensitive",
-          },
-        },
-      ];
-
-      // Only add individual word matching if search term is a single word
-      // This prevents matching every comic with common words like "one", "year"
-      if (!searchTerm.includes(" ")) {
-        whereClause.OR.push({
-          name: {
-            contains: searchTerm,
-            mode: "insensitive",
-          },
-        });
-      }
-    }
 
     if (publisher) {
       whereClause.publisher = {
@@ -148,9 +109,6 @@ export async function GET(req: NextRequest) {
           ];
           break;
         case "relevance":
-          // When searching by name, sort by relevance (will be handled post-query)
-          orderBy = name ? { name: "asc" } : { createdAt: "desc" };
-          break;
         case "none":
         default:
           orderBy = { createdAt: "desc" };
@@ -166,53 +124,22 @@ export async function GET(req: NextRequest) {
     // Filter by character if specified (for partial matching)
     if (character) {
       comics = comics.filter((comic) =>
-        comic.characters.some((char) =>
-          char.toLowerCase().includes(character.toLowerCase())
-        )
+        comic.characters.some((char) => textMatches(char, character))
       );
     }
 
     // Filter by author if specified (for partial matching)
     if (author) {
       comics = comics.filter((comic) =>
-        comic.authors.some((auth) =>
-          auth.toLowerCase().includes(author.toLowerCase())
-        )
+        comic.authors.some((name) => textMatches(name, author))
       );
     }
 
-    // Custom relevance sorting for name searches
-    if (name && sortBy === "relevance") {
-      const searchTerm = name.trim().toLowerCase();
-
-      comics = comics.sort((a, b) => {
-        const aName = a.name.toLowerCase();
-        const bName = b.name.toLowerCase();
-
-        // Exact match gets highest priority
-        if (aName === searchTerm && bName !== searchTerm) return -1;
-        if (bName === searchTerm && aName !== searchTerm) return 1;
-
-        // Starts with gets next priority
-        const aStartsWith = aName.startsWith(searchTerm);
-        const bStartsWith = bName.startsWith(searchTerm);
-        if (aStartsWith && !bStartsWith) return -1;
-        if (bStartsWith && !aStartsWith) return 1;
-
-        // Calculate similarity score based on position and length
-        const aIndex = aName.indexOf(searchTerm);
-        const bIndex = bName.indexOf(searchTerm);
-
-        if (aIndex !== -1 && bIndex !== -1) {
-          // Earlier position in string is better
-          if (aIndex !== bIndex) return aIndex - bIndex;
-          // Shorter total length is better (more relevant match)
-          return a.name.length - b.name.length;
-        }
-
-        // Fallback to alphabetical
-        return aName.localeCompare(bName);
-      });
+    // Search by title or character. Postgres can't ignore spacing ("ironman"
+    // for "Iron Man") without an extension, so this runs in memory too.
+    if (name?.trim()) {
+      const hasChosenSort = sortBy === "A-Z" || sortBy === "Z-A" || sortBy === "rating";
+      comics = searchComics(comics, name, { keepOrder: hasChosenSort });
     }
 
     return NextResponse.json(
