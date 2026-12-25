@@ -146,7 +146,7 @@ const AnnouncementsPanel = () => {
             </FormMessage>
           ) : data.sent.length === 0 ? (
             <p className="border-2 border-dashed border-zinc-700 p-5 text-base font-medium text-zinc-400">
-              Nothing sent yet.
+              Nothing sent in the last 30 days.
             </p>
           ) : (
             <ul className="space-y-4">
