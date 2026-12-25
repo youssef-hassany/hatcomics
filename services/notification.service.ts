@@ -2,6 +2,8 @@ import { prisma } from "@/lib/db";
 import { NotificationType, EntityType, BroadcastType } from "@prisma/client";
 import { sendPush } from "@/lib/push";
 
+const NOTIFICATION_MAX_AGE_DAYS = 30;
+
 export class NotificationService {
   // Individual notification methods
   async createLikeNotification(
@@ -543,16 +545,23 @@ export class NotificationService {
     };
   }
 
-  // Background job to clean up old notifications
-  async cleanupOldNotifications(daysOld: number = 30) {
-    const cutoffDate = new Date(Date.now() - daysOld * 24 * 60 * 60 * 1000);
+  /**
+   * Delete every notification older than NOTIFICATION_MAX_AGE_DAYS, read or
+   * not, announcements included. Who read a broadcast is deleted with it.
+   * Runs from instrumentation.ts.
+   */
+  async deleteOldNotifications() {
+    const cutoff = new Date(
+      Date.now() - NOTIFICATION_MAX_AGE_DAYS * 24 * 60 * 60 * 1000,
+    );
+    const where = { createdAt: { lt: cutoff } };
 
-    await prisma.userNotification.deleteMany({
-      where: {
-        createdAt: { lt: cutoffDate },
-        readAt: { not: null },
-      },
-    });
+    const [individual, broadcast] = await prisma.$transaction([
+      prisma.userNotification.deleteMany({ where }),
+      prisma.broadcastNotification.deleteMany({ where }),
+    ]);
+
+    return individual.count + broadcast.count;
   }
 }
 
