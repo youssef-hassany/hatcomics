@@ -385,23 +385,10 @@ export class NotificationService {
     });
 
     // Filter broadcasts based on target criteria
-    const userFollowingIds = await prisma.follow.findMany({
-      where: { followerId: userId },
-      select: { followingId: true },
-    });
-    const followingSet = new Set(userFollowingIds.map((f) => f.followingId));
-
-    const relevantBroadcasts = allBroadcasts.filter((broadcast) => {
-      const criteria = broadcast.targetCriteria as any;
-
-      if (criteria.type === "all") return true;
-
-      if (criteria.type === "followers" && criteria.userId) {
-        return followingSet.has(criteria.userId);
-      }
-
-      return false;
-    });
+    const followedSince = await this.getFollowedSince(userId);
+    const relevantBroadcasts = allBroadcasts.filter((broadcast) =>
+      this.isBroadcastRelevant(broadcast, followedSince),
+    );
 
     return {
       individual: individualNotifications.map(
@@ -434,9 +421,35 @@ export class NotificationService {
     });
   }
 
+  /** Who this user follows, and when each follow started. */
+  private async getFollowedSince(userId: string): Promise<Map<string, Date>> {
+    const follows = await prisma.follow.findMany({
+      where: { followerId: userId },
+      select: { followingId: true, createdAt: true },
+    });
+    return new Map(follows.map((f) => [f.followingId, f.createdAt]));
+  }
+
+  /**
+   * Follower broadcasts only count from the moment of the follow; otherwise
+   * following someone would deliver everything they ever published.
+   */
+  private isBroadcastRelevant(
+    broadcast: { targetCriteria: unknown; createdAt: Date },
+    followedSince: Map<string, Date>,
+  ): boolean {
+    const criteria = broadcast.targetCriteria as any;
+    if (criteria.type === "all") return true;
+    if (criteria.type === "followers" && criteria.userId) {
+      const since = followedSince.get(criteria.userId);
+      return since !== undefined && broadcast.createdAt >= since;
+    }
+    return false;
+  }
+
   // Shared helper: IDs of unread broadcasts that are relevant to this user
   private async getUnreadBroadcastIds(userId: string): Promise<string[]> {
-    const [broadcasts, following] = await Promise.all([
+    const [broadcasts, followedSince] = await Promise.all([
       prisma.broadcastNotification.findMany({
         where: {
           AND: [
@@ -444,25 +457,13 @@ export class NotificationService {
             { reads: { none: { userId } } }, // unread, filtered in the DB
           ],
         },
-        select: { id: true, targetCriteria: true },
+        select: { id: true, targetCriteria: true, createdAt: true },
       }),
-      prisma.follow.findMany({
-        where: { followerId: userId },
-        select: { followingId: true },
-      }),
+      this.getFollowedSince(userId),
     ]);
 
-    const followingSet = new Set(following.map((f) => f.followingId));
-
     return broadcasts
-      .filter((b) => {
-        const criteria = b.targetCriteria as any;
-        if (criteria.type === "all") return true;
-        if (criteria.type === "followers" && criteria.userId) {
-          return followingSet.has(criteria.userId);
-        }
-        return false;
-      })
+      .filter((b) => this.isBroadcastRelevant(b, followedSince))
       .map((b) => b.id);
   }
 
