@@ -51,7 +51,10 @@ const AccountCard = ({ account }: { account: Account }) => (
       <img
         src={account.avatar}
         alt=""
-        className="h-14 w-14 shrink-0 border-[3px] border-black object-cover"
+        className={`h-14 w-14 shrink-0 border-[3px] border-black ${
+          // Show wide logos whole instead of cropping their sides
+          account.wideLogo ? "bg-black object-contain" : "object-cover"
+        }`}
       />
       <div className="min-w-0">
         <h3
