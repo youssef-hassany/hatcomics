@@ -9,7 +9,7 @@ import { PageTabPanel, PageTabs, useTabParam, type PageTab } from "@/components/
 
 type TabId = "thoughts" | "blog";
 const TABS: readonly PageTab<TabId>[] = [
-  { id: "thoughts", label: "Comics thoughts", Icon: Coffee },
+  { id: "thoughts", label: "Comic thoughts", Icon: Coffee },
   { id: "blog", label: "Blog Posts", Icon: Newspaper },
 ];
 

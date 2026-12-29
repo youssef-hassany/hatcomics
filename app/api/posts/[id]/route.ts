@@ -124,7 +124,7 @@ export async function PUT(
 
     if (publishing) {
       await postService.earnPoints(post.userId);
-      announce(post.comicId ? `/book-club/${id}` : `/posts/${id}`);
+      announce(post.comicId ? `/comic-thoughts/${id}` : `/posts/${id}`);
     }
     if (unpublishing) await postService.losePoints(post.userId);
 

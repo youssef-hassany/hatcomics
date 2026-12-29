@@ -42,14 +42,14 @@ const landingMeta = pageMetadata({
   description: SITE_DESCRIPTION,
   path: "/",
   imageAlt:
-    "HatComics: Find your next comic. Talk about the last one. Reviews, reading roadmaps, lists, book clubs, posts and threads.",
+    "HatComics: Find your next comic. Talk about the last one. Reviews, reading roadmaps, lists, comic thoughts, posts and threads.",
 });
 
 export const metadata: Metadata = {
   ...landingMeta,
   alternates: { canonical: "/", languages: { en: "/", ar: "/ar", "x-default": "/" } },
   // Skip the " | HatComics" template: the brand already leads the title.
-  title: { absolute: `${SITE_NAME} (${SITE_NAME_AR}) | Comic reviews, reading orders & book clubs` },
+  title: { absolute: `${SITE_NAME} (${SITE_NAME_AR}) | Comic reviews, reading orders & comic thoughts` },
 };
 
 /** Who we are, for search engines. No SearchAction: there is no /search page. */
@@ -110,8 +110,8 @@ const features: {
   },
   {
     Icon: Coffee,
-    title: "Book clubs",
-    text: "Each comic has its own book club for quick thoughts while you read.",
+    title: "Comic thoughts",
+    text: "Each comic has its own page for quick thoughts while you read.",
     details: ["Attach up to 4 images", "Spoilers stay blurred until tapped"],
     fill: "sky",
   },
@@ -152,7 +152,7 @@ const features: {
 
 const pointRules = [
   { label: "Write a review", points: 2 },
-  { label: "Share a book club thought", points: 5 },
+  { label: "Share a comic thought", points: 5 },
   { label: "Publish a post", points: 5 },
   { label: "Post a roadmap", points: 10 },
 ];
@@ -455,7 +455,7 @@ export default async function LandingPage() {
         </div>
         <p lang="ar" dir="rtl" className="mx-auto mt-8 max-w-2xl text-center text-zinc-400">
           هات كوميكس: مكتبة كوميكس ومجتمع للقراء العرب. مراجعات بالنجوم، ترتيب قراءة خطوة
-          بخطوة، قوائم، نوادي كتب لكل كوميك، ومقالات، بالعربي أو بالإنجليزي.
+          بخطوة، قوائم، آراء سريعة عن كل كوميك، ومقالات، بالعربي أو بالإنجليزي.
         </p>
         <p className="mt-4 text-center text-zinc-500">© 2025 HatComics.</p>
       </footer>

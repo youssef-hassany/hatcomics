@@ -11,7 +11,7 @@ interface Response {
 
 const getLatestThoughts = async ({ pageParam = 1 }): Promise<Response> => {
   try {
-    const response = await fetch(`/api/book-club?page=${pageParam}`);
+    const response = await fetch(`/api/comic-thoughts?page=${pageParam}`);
     const data = await response.json();
     return data;
   } catch (error) {

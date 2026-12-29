@@ -12,7 +12,7 @@ import ThoughtReleaseTag from "./ThoughtReleaseTag";
 
 /** One book-club thought in a comic's club feed. */
 const ThoughtCard: React.FC<{ thought: ThoughtPreview }> = ({ thought }) => {
-  const href = `/book-club/${thought.id}`;
+  const href = `/comic-thoughts/${thought.id}`;
 
   return (
     <article className="border-[3px] border-zinc-700 bg-zinc-900 p-4 transition-colors hover:border-zinc-500 motion-reduce:transition-none sm:p-5">

@@ -19,7 +19,7 @@ export const announcementSchema = z.object({
   url: z
     .string()
     .trim()
-    .regex(/^\/(?![/\\])\S*$/, "Use a HatComics page that starts with /, like /book-club."),
+    .regex(/^\/(?![/\\])\S*$/, "Use a HatComics page that starts with /, like /comic-thoughts."),
 });
 
 export type AnnouncementInput = z.infer<typeof announcementSchema>;

@@ -25,7 +25,7 @@ export default clerkMiddleware(async (auth, req) => {
     "/posts", // This will protect /posts but not /posts/[id]
     "/roadmaps",
     "/reviews",
-    "/book-club",
+    "/comic-thoughts",
   ];
 
   // Define public routes that should be accessible without authentication
@@ -41,7 +41,7 @@ export default clerkMiddleware(async (auth, req) => {
   const isSpecificComic = /^\/comics\/[^\/]+$/.test(pathname);
   const isSpecificReview = /^\/reviews\/[^\/]+$/.test(pathname);
   const isSpecificRoadmap = /^\/roadmaps\/[^\/]+$/.test(pathname);
-  const isSpecificThought = /^\/book-club\/[^\/]+$/.test(pathname);
+  const isSpecificThought = /^\/comic-thoughts\/[^\/]+$/.test(pathname);
 
   // Check if the current path is a protected route
   const isProtectedRoute = protectedRoutes.some((route) => {

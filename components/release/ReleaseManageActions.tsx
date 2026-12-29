@@ -244,7 +244,7 @@ export default function ReleaseManageActions({
               {reviews > 0
                 ? ` with its ${reviews} review${reviews === 1 ? "" : "s"}`
                 : ""}
-              . Book club thoughts about it stay, without the release label. This can&apos;t be
+              . Comic thoughts about it stay, without the release label. This can&apos;t be
               undone.
             </>
           }

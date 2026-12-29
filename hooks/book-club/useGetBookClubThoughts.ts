@@ -15,7 +15,7 @@ const getThoughts = async (
 ): Promise<PostsResponse> => {
   try {
     const response = await fetch(
-      `/api/comics/${comicId}/book-club?page=${pageParam}`
+      `/api/comics/${comicId}/comic-thoughts?page=${pageParam}`
     );
     const data = await response.json();
     return data;

@@ -11,9 +11,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const v = comic.modifiedTime ? `?v=${comic.modifiedTime.getTime()}` : "";
   return pageMetadata({
-    title: `${comic.title} book club`,
-    description: `Readers' thoughts on ${comic.title} while they read it, with spoilers blurred until tapped. Join the ${comic.title} book club on HatComics.`,
-    path: `/comics/${id}/book-club`,
+    title: `${comic.title}: comic thoughts`,
+    description: `Readers' thoughts on ${comic.title} while they read it, with spoilers blurred until tapped. Share your own comic thoughts on HatComics.`,
+    path: `/comics/${id}/comic-thoughts`,
     image: `/og/comic/${id}${v}`,
   });
 }

@@ -73,7 +73,7 @@ export async function POST(
         ENTITY_TYPES[contentType],
         contentId,
         contentType === "thought"
-          ? `/book-club/${contentId}`
+          ? `/comic-thoughts/${contentId}`
           : `/${contentType}s/${contentId}`
       );
     }

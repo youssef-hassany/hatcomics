@@ -76,7 +76,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...fixed,
       ...characters,
       ...entries(comics, (c) => `/comics/${c.id}`, 0.9),
-      ...comics.map((c) => ({ url: url(`/comics/${c.id}/book-club`), priority: 0.4 })),
+      ...comics.map((c) => ({ url: url(`/comics/${c.id}/comic-thoughts`), priority: 0.4 })),
       ...releases.map((r) => ({
         url: url(`/comics/${r.comicId}/releases/${r.id}`),
         lastModified: r.updatedAt,
@@ -86,7 +86,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...entries(roadmaps, (r) => `/roadmaps/${r.id}`, 0.8),
       ...entries(lists, (l) => `/lists/${l.id}`, 0.7),
       ...entries(posts, (p) => `/posts/${p.id}`, 0.6),
-      ...entries(thoughts, (t) => `/book-club/${t.id}`, 0.4),
+      ...entries(thoughts, (t) => `/comic-thoughts/${t.id}`, 0.4),
     ];
   } catch (error) {
     console.error("Sitemap query failed:", error);

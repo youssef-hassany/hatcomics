@@ -47,9 +47,9 @@ export async function GET() {
     "",
     `> ${SITE_DESCRIPTION}`,
     "",
-    `${SITE_NAME} is a free comic book community website for Arabic and English readers, built for the Arab comics scene. Members review comics, publish reading orders (roadmaps), make lists, write posts and threads, and talk in a book club on every comic. Reading needs no account; writing needs a free account.`,
+    `${SITE_NAME} is a free comic book community website for Arabic and English readers, built for the Arab comics scene. Members review comics, publish reading orders (roadmaps), make lists, write posts and threads, and share comic thoughts on every comic as they read. Reading needs no account; writing needs a free account.`,
     "",
-    `${SITE_NAME_AR} موقع مجاني لمجتمع قرّاء الكوميكس والقصص المصوّرة بالعربي والإنجليزي: مراجعات بالنجوم، ترتيب قراءة خطوة بخطوة، قوائم، نوادي كتب لكل كوميك، ومقالات.`,
+    `${SITE_NAME_AR} موقع مجاني لمجتمع قرّاء الكوميكس والقصص المصوّرة بالعربي والإنجليزي: مراجعات بالنجوم، ترتيب قراءة خطوة بخطوة، قوائم، آراء سريعة عن كل كوميك، ومقالات.`,
     "",
   );
 
@@ -70,7 +70,7 @@ export async function GET() {
     "- Publisher, writers, characters, issue count and tags (beginner friendly, indie, graphic novel, ongoing)",
     "- Releases: issues, volumes, TPBs and omnibuses with covers and dates, each with its own reviews",
     "- Star reviews from 0.5 to 5, with spoilers marked, and the average rating",
-    "- A book club for quick thoughts while reading; spoilers are blurred",
+    "- Comic thoughts: quick thoughts from readers while reading; spoilers are blurred",
     "- Where-to-read links",
     "",
   );

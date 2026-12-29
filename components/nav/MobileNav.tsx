@@ -86,7 +86,7 @@ export default function MobileNav() {
     { href: "/home", label: "Home", Icon: Home },
     { href: "/comics", label: "Comics", Icon: BookOpen, also: ["/browse", "/characters"] },
     { href: "/reviews", label: "Reviews", Icon: Star },
-    { href: "/posts", label: "Posts", Icon: Newspaper, also: ["/book-club"] },
+    { href: "/posts", label: "Posts", Icon: Newspaper, also: ["/comic-thoughts"] },
     { href: "/notifications", label: "Notifications", Icon: Bell, count: unread },
   ];
 

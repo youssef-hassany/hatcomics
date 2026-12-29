@@ -70,7 +70,7 @@ export async function GET() {
         take: TAKE,
       }),
 
-      // Book club thoughts: same fields as /api/book-club/recent
+      // Book club thoughts: same fields as /api/comic-thoughts/recent
       prisma.post.findMany({
         where: { userId: { in: mutualIds }, comicId: { not: null }, isDraft: false },
         select: {

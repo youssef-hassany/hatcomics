@@ -13,7 +13,7 @@ const parentOf = (pathname: string): string => {
   switch (first) {
     case "roadmaps":
       return pathname.startsWith("/roadmaps/") ? "/lists?tab=roadmaps" : "/lists";
-    case "book-club":
+    case "comic-thoughts":
       return "/posts";
     case "characters":
     case "browse":
@@ -26,7 +26,7 @@ const parentOf = (pathname: string): string => {
     case "reviews":
     case "posts":
     case "lists": {
-      // One level up: /comics/1/book-club → /comics/1, /posts/1 → /posts
+      // One level up: /comics/1/comic-thoughts → /comics/1, /posts/1 → /posts
       const parts = pathname.split("/").filter(Boolean);
       if (first === "comics" && parts[2] === "releases") return `/comics/${parts[1]}`;
       return "/" + parts.slice(0, Math.max(1, parts.length - 1)).join("/");

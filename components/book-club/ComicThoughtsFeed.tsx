@@ -103,7 +103,7 @@ export default function ComicThoughtsFeed() {
         <EmptyState
           icon={<Coffee />}
           title="The club is quiet"
-          description="No thoughts yet. Open a comic you're reading and share what you think in its book club."
+          description="No thoughts yet. Open a comic you're reading and share what you think of it."
           action={
             <ComicButton size="sm" variant="ink" shadow="light" href="/comics">
               Browse comics

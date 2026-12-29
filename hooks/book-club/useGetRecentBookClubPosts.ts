@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 
 const getRecentThoughts = async () => {
   try {
-    const response = await fetch("/api/book-club/recent");
+    const response = await fetch("/api/comic-thoughts/recent");
 
     if (!response.ok) throw new Error("error getting latest thoughts");
 

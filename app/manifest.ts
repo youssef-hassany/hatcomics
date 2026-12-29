@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "HatComics - هات كوميكس",
     short_name: "HatComics",
-    description: "Comic book reviews, lists, roadmaps and book clubs.",
+    description: "Comic book reviews, lists, roadmaps and comic thoughts.",
     start_url: "/home",
     scope: "/",
     display: "standalone",
