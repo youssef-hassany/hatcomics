@@ -16,7 +16,9 @@ export const useGetLoggedInUser = () => {
   const { userId } = useAuth();
 
   return useQuery({
-    queryKey: ["me"],
+    // Per account: with one shared key, the last user (and their staff tools)
+    // stayed on screen after signing out or switching accounts.
+    queryKey: ["me", userId],
     queryFn: fetchCurrentUser,
     enabled: !!userId,
   });
