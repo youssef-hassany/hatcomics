@@ -37,6 +37,10 @@ const page = async ({ params }: Props) => {
 
   const comic = await prisma.comic.findFirst({
     where: { id },
+    // Without these the page shows the plain urls until the API answers.
+    include: {
+      readingLinksData: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+    },
   });
 
   if (!comic) {
