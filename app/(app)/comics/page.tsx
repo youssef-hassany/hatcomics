@@ -2,17 +2,17 @@
 
 import { useGetComicsList } from "@/hooks/comics/useGetComicsList";
 import React, { useEffect, useRef, useState } from "react";
-import { Book, SlidersHorizontal, Search, X } from "lucide-react";
+import { Book, Search, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ComicCardSkeleton from "@/components/comics/ComicCardSekelton";
 import ComicCard from "@/components/comics/ComicCard";
+import ComicFilterStrip from "@/components/comics/ComicFilterStrip";
 import PageHeader from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { ComicPreview } from "@/types/Comic";
 import { useDebounce } from "@/hooks/common/useDebounce";
 import {
   ComicButton,
-  ComicChip,
   ComicPanel,
   ComicSelect,
   EmptyState,
@@ -29,19 +29,15 @@ const StoredComicsPage = () => {
   const [characterFilter, setCharacterFilter] = useState("");
   const [publisherFilter, setPublisherFilter] = useState("");
   const [authorFilter, setAuthorFilter] = useState("");
-  const [isBeginnerFriendlyFilter, setisBeginnerFriendlyFilter] = useState<
-    boolean | undefined
-  >(undefined);
-  const [isIndieFilter, setIsIndieFilter] = useState<boolean | undefined>(
-    undefined
-  );
+  const [beginnerFriendlyOnly, setBeginnerFriendlyOnly] = useState(false);
+  const [indieOnly, setIndieOnly] = useState(false);
+  const [arabicOnly, setArabicOnly] = useState(false);
   const [longevityFilter, setLongevityFilter] = useState<
     "short" | "medium" | "long" | undefined
   >(undefined);
   const [sortBy, setSortBy] = useState<
     "A-Z" | "Z-A" | "rating" | "none" | undefined
   >(undefined);
-  const [language, setLanguage] = useState<"ar" | "" | undefined>(undefined);
   const [showFilters, setShowFilters] = useState(false);
 
   const debouncedComicName = useDebounce(comicNameFilter, 500);
@@ -54,11 +50,11 @@ const StoredComicsPage = () => {
     character: debouncedCharacter || undefined,
     publisher: debouncedPublisher || undefined,
     author: debouncedAuthor || undefined,
-    isBeginnerFriendly: isBeginnerFriendlyFilter,
-    isIndie: isIndieFilter,
+    isBeginnerFriendly: beginnerFriendlyOnly || undefined,
+    isIndie: indieOnly || undefined,
     longevity: longevityFilter,
     sortBy: sortBy,
-    language: language || undefined,
+    language: arabicOnly ? ("ar" as const) : undefined,
   };
 
   const { data: comicsList, isLoading, error } = useGetComicsList(filters);
@@ -84,11 +80,11 @@ const StoredComicsPage = () => {
     setCharacterFilter("");
     setPublisherFilter("");
     setAuthorFilter("");
-    setisBeginnerFriendlyFilter(undefined);
-    setIsIndieFilter(undefined);
+    setBeginnerFriendlyOnly(false);
+    setIndieOnly(false);
+    setArabicOnly(false);
     setLongevityFilter(undefined);
     setSortBy(undefined);
-    setLanguage(undefined);
   };
 
   const hasActiveFilters =
@@ -96,27 +92,14 @@ const StoredComicsPage = () => {
     characterFilter ||
     publisherFilter ||
     authorFilter ||
-    isBeginnerFriendlyFilter !== undefined ||
-    isIndieFilter !== undefined ||
+    beginnerFriendlyOnly ||
+    indieOnly ||
+    arabicOnly ||
     longevityFilter ||
-    sortBy ||
-    language;
+    sortBy;
 
-  // Filters hidden in the panel, shown as a count on the toggle
-  const panelFilterCount = [
-    characterFilter,
-    publisherFilter,
-    authorFilter,
-    isBeginnerFriendlyFilter !== undefined,
-    isIndieFilter !== undefined,
-    longevityFilter,
-    language,
-  ].filter(Boolean).length;
-
-  const yesNo = (value: boolean | undefined) =>
-    value === undefined ? "" : value.toString();
-  const parseYesNo = (value: string) =>
-    value === "" ? undefined : value === "true";
+  // Typed filters hidden in the panel, shown as a count on its button
+  const panelFilterCount = [publisherFilter, authorFilter, characterFilter].filter(Boolean).length;
 
   return (
     <div className="min-h-screen bg-[#101014]">
@@ -127,8 +110,8 @@ const StoredComicsPage = () => {
       />
 
       {/* Toolbar */}
-      <HalftoneSection variant="ink" width="7xl" className="py-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end">
+      <HalftoneSection variant="ink" width="7xl" className="py-5 sm:py-8">
+        <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end">
           <div className="flex-1">
             <Input
               aria-label="Search comics by title or character"
@@ -136,61 +119,60 @@ const StoredComicsPage = () => {
               onChange={(e) => setComicNameFilter(e.target.value)}
               placeholder="Search by title or character, e.g. Iron Man"
               leftIcon={<Search className="h-5 w-5" />}
+              className="max-sm:py-2 max-sm:text-base"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="w-56">
-              <ComicSelect
-                aria-label="Sort comics"
-                value={sortBy || "none"}
-                onChange={(e) => {
-                  const value = e.target.value;
-                  setSortBy(
-                    value === "none"
-                      ? undefined
-                      : (value as "A-Z" | "Z-A" | "rating")
-                  );
-                }}
-              >
-                <option value="none">{comicNameFilter.trim() ? "Best match" : "Default order"}</option>
-                <option value="A-Z">Title (A-Z)</option>
-                <option value="Z-A">Title (Z-A)</option>
-                <option value="rating">Rating (high to low)</option>
-              </ComicSelect>
-            </div>
-
-            <ComicChip
-              active={showFilters}
-              aria-expanded={showFilters}
-              aria-controls="comic-filters"
-              onClick={() => setShowFilters(!showFilters)}
-              className="py-2"
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:w-[24rem] xl:w-[30rem]">
+            <ComicSelect
+              aria-label="Series length"
+              className="max-sm:py-1.5 max-sm:pl-3 max-sm:pr-9 max-sm:text-base"
+              value={longevityFilter || ""}
+              onChange={(e) =>
+                setLongevityFilter((e.target.value || undefined) as typeof longevityFilter)
+              }
             >
-              <SlidersHorizontal className="h-5 w-5" />
-              Filters
-              {panelFilterCount > 0 && (
-                <span className="ml-1 border-2 border-black bg-orange-600 px-1.5 text-base leading-tight text-white">
-                  {panelFilterCount}
-                </span>
-              )}
-            </ComicChip>
-
-            {hasActiveFilters && (
-              <ComicButton
-                size="sm"
-                variant="danger"
-                shadow="light"
-                onClick={clearAllFilters}
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-                Clear all
-              </ComicButton>
-            )}
+              <option value="">Any length</option>
+              <option value="short">Short (1-12 issues)</option>
+              <option value="medium">Medium (13-30 issues)</option>
+              <option value="long">Long (over 30 issues)</option>
+            </ComicSelect>
+            <ComicSelect
+              aria-label="Sort comics"
+              className="max-sm:py-1.5 max-sm:pl-3 max-sm:pr-9 max-sm:text-base"
+              value={sortBy || "none"}
+              onChange={(e) => {
+                const value = e.target.value;
+                setSortBy(
+                  value === "none"
+                    ? undefined
+                    : (value as "A-Z" | "Z-A" | "rating")
+                );
+              }}
+            >
+              <option value="none">{comicNameFilter.trim() ? "Best match" : "Default order"}</option>
+              <option value="A-Z">Title (A-Z)</option>
+              <option value="Z-A">Title (Z-A)</option>
+              <option value="rating">Rating (high to low)</option>
+            </ComicSelect>
           </div>
         </div>
 
-        {/* Filter panel (opens on click) */}
+        <div className="mt-4 sm:mt-6">
+          <ComicFilterStrip
+            beginnerFriendly={{ active: beginnerFriendlyOnly, onChange: setBeginnerFriendlyOnly }}
+            indie={{ active: indieOnly, onChange: setIndieOnly }}
+            arabic={{ active: arabicOnly, onChange: setArabicOnly }}
+            more={{
+              panelId: "comic-filters",
+              open: showFilters,
+              count: panelFilterCount,
+              onToggle: () => setShowFilters(!showFilters),
+            }}
+          />
+        </div>
+
+        {/* Typed filters (open on click) */}
         <AnimatePresence initial={false}>
           {showFilters && (
             <motion.div
@@ -204,13 +186,7 @@ const StoredComicsPage = () => {
               {/* Padding keeps the hard shadow inside the clipped area */}
               <div className="pb-3 pr-3 pt-6">
                 <ComicPanel fill="ink" shadow="orange" padding="md">
-                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
-                    <Input
-                      label="Character"
-                      value={characterFilter}
-                      onChange={(e) => setCharacterFilter(e.target.value)}
-                      placeholder="e.g. Spider-Man"
-                    />
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
                     <Input
                       label="Publisher"
                       value={publisherFilter}
@@ -223,53 +199,12 @@ const StoredComicsPage = () => {
                       onChange={(e) => setAuthorFilter(e.target.value)}
                       placeholder="e.g. Hickman"
                     />
-                    <ComicSelect
-                      label="Series length"
-                      value={longevityFilter || ""}
-                      onChange={(e) => {
-                        const value = e.target.value;
-                        setLongevityFilter(
-                          value === ""
-                            ? undefined
-                            : (value as "short" | "medium" | "long")
-                        );
-                      }}
-                    >
-                      <option value="">Any length</option>
-                      <option value="short">Short (1-12 issues)</option>
-                      <option value="medium">Medium (13-30 issues)</option>
-                      <option value="long">Long (30+ issues)</option>
-                    </ComicSelect>
-                    <ComicSelect
-                      label="Beginner friendly"
-                      value={yesNo(isBeginnerFriendlyFilter)}
-                      onChange={(e) =>
-                        setisBeginnerFriendlyFilter(parseYesNo(e.target.value))
-                      }
-                    >
-                      <option value="">All</option>
-                      <option value="true">Yes</option>
-                      <option value="false">No</option>
-                    </ComicSelect>
-                    <ComicSelect
-                      label="Indie comics"
-                      value={yesNo(isIndieFilter)}
-                      onChange={(e) => setIsIndieFilter(parseYesNo(e.target.value))}
-                    >
-                      <option value="">All</option>
-                      <option value="true">Yes</option>
-                      <option value="false">No</option>
-                    </ComicSelect>
-                    <ComicSelect
-                      label="Language"
-                      value={language === undefined ? "" : language.toString()}
-                      onChange={(e) =>
-                        setLanguage(e.target.value === "" ? undefined : "ar")
-                      }
-                    >
-                      <option value="">All</option>
-                      <option value="ar">Arabic</option>
-                    </ComicSelect>
+                    <Input
+                      label="Character"
+                      value={characterFilter}
+                      onChange={(e) => setCharacterFilter(e.target.value)}
+                      placeholder="e.g. Spider-Man"
+                    />
                   </div>
                 </ComicPanel>
               </div>
@@ -320,6 +255,16 @@ const StoredComicsPage = () => {
                 </span>
                 {comicsList.length === 1 ? "comic" : "comics"}
                 {hasActiveFilters && " match your filters"}
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="ml-3 inline-flex cursor-pointer items-center gap-1 font-bold text-black underline decoration-2 underline-offset-2 hover:text-orange-700 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                    Clear all
+                  </button>
+                )}
               </p>
               {totalPages > 1 && (
                 <p className="text-base font-semibold text-zinc-600">

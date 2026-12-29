@@ -73,6 +73,7 @@ export async function createComic(data: CreateComicData) {
         isBeginnerFriendly: data.isBeginnerFriendly || false,
         totalReviews: 0,
         averageRating: null,
+        ongoing: !!data.isOnGoing,
         isIndie: !!data.isIndie,
         isGraphicNovel: !!data.isGraphicNovel,
       },
