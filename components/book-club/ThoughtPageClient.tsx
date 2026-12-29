@@ -23,7 +23,7 @@ const crumbLink =
   "font-bold text-orange-500 transition-colors hover:text-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300 motion-reduce:transition-none";
 
 /**
- * Comics thoughts › Comic › Comic book club, on one line at any width: the comic's
+ * All thoughts › Comic › Comic thoughts, on one line at any width: the comic's
  * name shrinks and truncates; the other two always show in full.
  */
 const Breadcrumbs = ({ comic }: { comic?: { id: string; name: string } | null }) => (
@@ -32,7 +32,7 @@ const Breadcrumbs = ({ comic }: { comic?: { id: string; name: string } | null })
       <li className="shrink-0">
         <Link href="/posts" className={`${crumbLink} inline-flex items-center gap-1`}>
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          Comics thoughts
+          All thoughts
         </Link>
       </li>
       {comic && (
@@ -54,8 +54,8 @@ const Breadcrumbs = ({ comic }: { comic?: { id: string; name: string } | null })
             <ChevronRight className="h-4 w-4" />
           </li>
           <li className="shrink-0">
-            <Link href={`/comics/${comic.id}/book-club`} className={crumbLink}>
-              Comic book club
+            <Link href={`/comics/${comic.id}/comic-thoughts`} className={crumbLink}>
+              Comic thoughts
             </Link>
           </li>
         </>
@@ -89,7 +89,7 @@ export default function ThoughtPageClient({ thoughtId, initialThought }: Props) 
         showSupport={false}
         actions={
           <ComicButton size="sm" href="/posts" icon={<ArrowLeft className="h-5 w-5" />}>
-            Comics thoughts
+            All thoughts
           </ComicButton>
         }
       />

@@ -17,9 +17,9 @@ import { CaptionBox, ComicButton, ComicPanel, HalftoneSection, SectionHeading } 
  * keep the two in step when features change.
  */
 
-const TITLE = `${SITE_NAME_AR} (${SITE_NAME}) | مراجعات كوميكس وترتيب قراءة ونوادي كتب`;
+const TITLE = `${SITE_NAME_AR} (${SITE_NAME}) | مراجعات كوميكس وترتيب قراءة وآراء القرّاء`;
 const DESCRIPTION =
-  "هات كوميكس: مجتمع عربي للكوميكس والقصص المصوّرة. صفحة لكل كوميك بقائمة الإصدارات، مراجعات بالنجوم، ترتيب قراءة خطوة بخطوة، قوائم، نوادي كتب ومقالات، بالعربي أو بالإنجليزي.";
+  "هات كوميكس: مجتمع عربي للكوميكس والقصص المصوّرة. صفحة لكل كوميك بقائمة الإصدارات، مراجعات بالنجوم، ترتيب قراءة خطوة بخطوة، قوائم، آراء سريعة ومقالات، بالعربي أو بالإنجليزي.";
 
 const meta = pageMetadata({ title: TITLE, description: DESCRIPTION, path: "/ar", lang: "ar" });
 
@@ -72,8 +72,8 @@ const features: { Icon: typeof Star; title: string; text: string; details: strin
   },
   {
     Icon: Coffee,
-    title: "نوادي الكتب",
-    text: "لكل كوميك نادي كتاب لآرائك السريعة أثناء القراءة.",
+    title: "آراء الكوميكس",
+    text: "لكل كوميك صفحة لآرائك السريعة أثناء القراءة.",
     details: ["أرفق حتى 4 صور", "الحرق يبقى مموّهًا حتى يُضغط عليه"],
     fill: "sky",
   },

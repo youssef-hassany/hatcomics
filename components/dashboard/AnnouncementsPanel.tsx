@@ -98,7 +98,7 @@ const AnnouncementsPanel = () => {
               maxLength={ANNOUNCEMENT_TITLE_MAX}
               required
               dir="auto"
-              placeholder="Book clubs are open"
+              placeholder="Comic thoughts are open"
               error={errors.title}
             />
             <ComicTextarea
@@ -120,7 +120,7 @@ const AnnouncementsPanel = () => {
               value={form.url}
               onChange={setField("url")}
               required
-              placeholder="/book-club"
+              placeholder="/comic-thoughts"
               hint="The HatComics page people land on when they tap it."
               error={errors.url}
             />

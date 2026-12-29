@@ -57,7 +57,7 @@ export default async function BrowsePage() {
       <PageHeader
         Icon={LibraryBig}
         title="Browse comics"
-        description={`All ${comics.length} comics in the HatComics library, by publisher. Open any of them for releases, reviews and its book club, no account needed.`}
+        description={`All ${comics.length} comics in the HatComics library, by publisher. Open any of them for releases, reviews and readers' comic thoughts, no account needed.`}
       />
 
       {groups.length > 1 && (

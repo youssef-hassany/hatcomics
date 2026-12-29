@@ -71,7 +71,7 @@ const BookClub: React.FC = () => {
           tilt
           subtitle="Share reactions and thoughts while you read. Mark spoilers so others can choose."
         >
-          Book club{comic?.name ? ": " : ""}
+          Comic thoughts{comic?.name ? ": " : ""}
           {comic?.name && <span dir="auto">{comic.name}</span>}
         </SectionHeading>
       </HalftoneSection>

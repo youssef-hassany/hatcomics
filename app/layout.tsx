@@ -22,7 +22,7 @@ const defaults = pageMetadata({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} (${SITE_NAME_AR}) | Comic reviews, reading orders & book clubs`,
+    default: `${SITE_NAME} (${SITE_NAME_AR}) | Comic reviews, reading orders & comic thoughts`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     "مراجعات كوميكس",
     "comic reviews",
     "comic reading order",
-    "comic book club",
+    "comic thoughts",
     "Arabic comics community",
   ],
   icons: [

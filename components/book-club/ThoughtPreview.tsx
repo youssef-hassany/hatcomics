@@ -14,7 +14,7 @@ const ThoughtPreview = (thought: ThoughtPreviewType) => {
   return (
     <article className="flex h-full min-w-0 flex-col">
       <Link
-        href={`/book-club/${thoughtId}`}
+        href={`/comic-thoughts/${thoughtId}`}
         className="group block flex-1 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-yellow-300"
       >
         <SpeechBubble
@@ -55,7 +55,7 @@ const ThoughtPreview = (thought: ThoughtPreviewType) => {
           />
         </Link>
 
-        <Link href={`/book-club/${thoughtId}`} className="min-w-0 flex-1">
+        <Link href={`/comic-thoughts/${thoughtId}`} className="min-w-0 flex-1">
           <p className="truncate text-base font-bold">@{user.username}</p>
           <p className="truncate text-sm font-medium opacity-80">
             on {comic.name} · {getTimeAgo(createdAt)}

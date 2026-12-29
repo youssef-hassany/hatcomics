@@ -6,7 +6,7 @@ import { display } from "@/components/ui/comic";
 
 const ways = [
   { Icon: Star, label: "Write a review", points: 2 },
-  { Icon: Coffee, label: "Share a book club thought", points: 5 },
+  { Icon: Coffee, label: "Share a comic thought", points: 5 },
   { Icon: NewspaperIcon, label: "Publish a post", points: 5 },
   // Awarded when the roadmap is posted, not when the draft is created.
   { Icon: Map, label: "Post a roadmap", points: 10 },

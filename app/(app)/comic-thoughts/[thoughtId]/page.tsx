@@ -19,7 +19,7 @@ export default async function ThoughtPage({ params }: Props) {
     thought &&
     graph(
       forumPost({
-        path: `/book-club/${thought.id}`,
+        path: `/comic-thoughts/${thought.id}`,
         html: thought.content,
         spoiler: thought.hasSpoiler,
         author: thought.user,
@@ -37,10 +37,10 @@ export default async function ThoughtPage({ params }: Props) {
         ...(thought.comic
           ? [
               { name: thought.comic.name, path: `/comics/${thought.comic.id}` },
-              { name: "Book club", path: `/comics/${thought.comic.id}/book-club` },
+              { name: "Comic thoughts", path: `/comics/${thought.comic.id}/comic-thoughts` },
             ]
-          : [{ name: "Book club", path: "/book-club" }]),
-        { name: `Thought by ${thought.user.username}`, path: `/book-club/${thought.id}` },
+          : [{ name: "Comic thoughts", path: "/comic-thoughts" }]),
+        { name: `Thought by ${thought.user.username}`, path: `/comic-thoughts/${thought.id}` },
       ]),
     );
 

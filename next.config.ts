@@ -8,6 +8,23 @@ const studioMusicUrl =
 
 const nextConfig: NextConfig = {
   env: { STUDIO_MUSIC_URL: studioMusicUrl },
+  // Comic thoughts used to be called "book club". A new Book Club feature will
+  // want these addresses, so only links to a single old thought (by its id) are
+  // permanent: browsers remember permanent redirects. Drop the others then.
+  async redirects() {
+    return [
+      { source: "/book-club/:id(c[a-z0-9]{24})", destination: "/comic-thoughts/:id", permanent: true },
+      { source: "/book-club", destination: "/comic-thoughts", permanent: false },
+      { source: "/comics/:id/book-club", destination: "/comics/:id/comic-thoughts", permanent: false },
+    ];
+  },
+  // The mobile app still calls the old API addresses.
+  async rewrites() {
+    return [
+      { source: "/api/book-club/:path*", destination: "/api/comic-thoughts/:path*" },
+      { source: "/api/comics/:id/book-club", destination: "/api/comics/:id/comic-thoughts" },
+    ];
+  },
   images: {
     remotePatterns: [
       {

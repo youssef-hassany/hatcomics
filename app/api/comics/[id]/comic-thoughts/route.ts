@@ -206,7 +206,7 @@ export async function POST(
       return newPost;
     });
 
-    announce(`/book-club/${result.id}`);
+    announce(`/comic-thoughts/${result.id}`);
 
     return NextResponse.json(
       { status: "success", data: result },

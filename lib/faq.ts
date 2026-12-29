@@ -10,11 +10,11 @@ export type Faq = { q: string; a: string };
 export const FAQ_EN: Faq[] = [
   {
     q: "What is HatComics?",
-    a: "HatComics (هات كوميكس) is a free comic book community website for readers who write in Arabic or English. Every comic has its own page with release lists, star reviews, a book club and where-to-read links, and members publish reading-order roadmaps, lists, posts and threads.",
+    a: "HatComics (هات كوميكس) is a free comic book community website for readers who write in Arabic or English. Every comic has its own page with release lists, star reviews, comic thoughts and where-to-read links, and members publish reading-order roadmaps, lists, posts and threads.",
   },
   {
     q: "Is there a comic book community for Arabic readers?",
-    a: "Yes. HatComics is built for the Arab comics scene: reviews, posts, roadmaps and book club thoughts can be written in Arabic or English, and Arabic text is shown right to left. The Community page lists Arab comic stores, content creators and translators.",
+    a: "Yes. HatComics is built for the Arab comics scene: reviews, posts, roadmaps and comic thoughts can be written in Arabic or English, and Arabic text is shown right to left. The Community page lists Arab comic stores, content creators and translators.",
   },
   {
     q: "Where do I start reading a comic character or series?",
@@ -22,7 +22,7 @@ export const FAQ_EN: Faq[] = [
   },
   {
     q: "Do I need an account to read reviews?",
-    a: "No. Comic pages, reviews, roadmaps, lists, posts and book club thoughts open without an account. You need a free account to write, like, comment, follow readers or keep a readlist.",
+    a: "No. Comic pages, reviews, roadmaps, lists, posts and comic thoughts open without an account. You need a free account to write, like, comment, follow readers or keep a readlist.",
   },
   {
     q: "How do reviews work?",
@@ -34,14 +34,14 @@ export const FAQ_EN: Faq[] = [
   },
   {
     q: "How do points and ranks work?",
-    a: "Members earn points for what they add: 2 for a review, 5 for a book club thought, 5 for a post and 10 for a roadmap. Points move you up the ranks, and the top readers appear on the leaderboard.",
+    a: "Members earn points for what they add: 2 for a review, 5 for a comic thought, 5 for a post and 10 for a roadmap. Points move you up the ranks, and the top readers appear on the leaderboard.",
   },
 ];
 
 export const FAQ_AR: Faq[] = [
   {
     q: "ما هو هات كوميكس؟",
-    a: "هات كوميكس (HatComics) موقع مجاني لمجتمع قرّاء الكوميكس والقصص المصوّرة، بالعربي أو بالإنجليزي. لكل كوميك صفحة فيها قائمة الإصدارات ومراجعات بالنجوم ونادي كتاب وروابط القراءة، والأعضاء ينشرون ترتيب قراءة خطوة بخطوة وقوائم ومقالات وسلاسل منشورات.",
+    a: "هات كوميكس (HatComics) موقع مجاني لمجتمع قرّاء الكوميكس والقصص المصوّرة، بالعربي أو بالإنجليزي. لكل كوميك صفحة فيها قائمة الإصدارات ومراجعات بالنجوم وآراء القرّاء وروابط القراءة، والأعضاء ينشرون ترتيب قراءة خطوة بخطوة وقوائم ومقالات وسلاسل منشورات.",
   },
   {
     q: "هل يوجد موقع عربي لمراجعات الكوميكس؟",
@@ -53,7 +53,7 @@ export const FAQ_AR: Faq[] = [
   },
   {
     q: "هل أحتاج إلى حساب لقراءة المراجعات؟",
-    a: "لا. صفحات الكوميكس والمراجعات وخرائط القراءة والقوائم والمقالات وآراء نوادي الكتب تفتح بدون حساب. تحتاج إلى حساب مجاني لتكتب أو تعجب أو تعلّق أو تتابع القرّاء أو تحفظ قائمة قراءتك.",
+    a: "لا. صفحات الكوميكس والمراجعات وخرائط القراءة والقوائم والمقالات وآراء الكوميكس تفتح بدون حساب. تحتاج إلى حساب مجاني لتكتب أو تعجب أو تعلّق أو تتابع القرّاء أو تحفظ قائمة قراءتك.",
   },
   {
     q: "كيف تعمل المراجعات؟",
@@ -65,7 +65,7 @@ export const FAQ_AR: Faq[] = [
   },
   {
     q: "كيف تعمل النقاط والرتب؟",
-    a: "تكسب نقاطًا على ما تضيفه: نقطتان للمراجعة، و5 لرأي في نادي الكتاب، و5 للمقال، و10 لخارطة القراءة. النقاط ترفع رتبتك، وأنشط القرّاء يظهرون في لوحة المتصدرين.",
+    a: "تكسب نقاطًا على ما تضيفه: نقطتان للمراجعة، و5 لرأي سريع عن كوميك، و5 للمقال، و10 لخارطة القراءة. النقاط ترفع رتبتك، وأنشط القرّاء يظهرون في لوحة المتصدرين.",
   },
 ];
 

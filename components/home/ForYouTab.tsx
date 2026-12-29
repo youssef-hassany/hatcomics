@@ -56,7 +56,7 @@ export default function ForYouTab() {
             <span className="flex flex-col items-start gap-4">
               <span>
                 <Users className="mr-2 inline h-5 w-5 align-[-3px]" aria-hidden="true" />
-                When you and another reader follow each other, their reviews, posts and book club
+                When you and another reader follow each other, their reviews, posts and comic
                 thoughts show up here.
               </span>
               <ComicButton size="sm" href="/top-users" icon={<Trophy className="h-5 w-5" />}>
@@ -85,10 +85,10 @@ export default function ForYouTab() {
           <HalftoneSection variant="orange" width="7xl" className="py-14">
             <FeedRow
               icon={<Coffee />}
-              title="Mutuals' book club thoughts"
+              title="Mutuals' comic thoughts"
               surface="onOrange"
               isEmpty={!feedLoading && !feed?.thoughts.length}
-              emptyText="Your mutuals haven't shared any book club thoughts yet."
+              emptyText="Your mutuals haven't shared any comic thoughts yet."
               rowClassName={cardRow}
             >
               {feedLoading

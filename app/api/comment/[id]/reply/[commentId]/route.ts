@@ -61,7 +61,7 @@ export async function POST(
         commentId,
         reply.id,
         contentType === "thought"
-          ? `/book-club/${contentId}`
+          ? `/comic-thoughts/${contentId}`
           : `/${contentType}s/${contentId}`
       );
     }

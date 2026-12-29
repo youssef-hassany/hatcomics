@@ -147,19 +147,19 @@ export const getThoughtShare = cache(async (id: string): Promise<Share | null> =
   return {
     kind: "thought",
     id,
-    title: `${by} on ${comic} (book club)`,
+    title: `${by} on ${comic} (comic thoughts)`,
     description: p.hasSpoiler
       ? `${by} shared a thought on ${comic}. ${SPOILER_NOTE}`
       : text
         ? `${by} on ${comic}: ${excerpt(text, 130)}`
-        : `${by} shared a thought on ${comic} in the HatComics book club.`,
-    path: `/book-club/${id}`,
+        : `${by} shared a comic thought on ${comic} on HatComics.`,
+    path: `/comic-thoughts/${id}`,
     type: "article",
     publishedTime: p.createdAt,
     modifiedTime: p.updatedAt,
     authors: [p.user.username],
     card: {
-      label: p.hasSpoiler ? "Book club · spoilers" : "Book club",
+      label: p.hasSpoiler ? "Comic thoughts · spoilers" : "Comic thoughts",
       title: comic,
       meta: `${by}'s thought`,
       excerpt: p.hasSpoiler ? SPOILER_NOTE : text,

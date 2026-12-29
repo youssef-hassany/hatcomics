@@ -14,11 +14,11 @@ export default function ReleaseBookClubButton({
 }) {
   return (
     <ComicButton
-      href={`/comics/${comicId}/book-club?release=${encodeURIComponent(releaseId)}#share-thought`}
+      href={`/comics/${comicId}/comic-thoughts?release=${encodeURIComponent(releaseId)}#share-thought`}
       size="sm"
       icon={<Coffee className="h-5 w-5" />}
     >
-      Talk about it in the book club
+      Share your comic thoughts
     </ComicButton>
   );
 }

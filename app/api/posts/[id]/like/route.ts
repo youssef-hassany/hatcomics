@@ -44,7 +44,7 @@ export async function POST(
         userId,
         "POST",
         post.id,
-        post.comicId ? `/book-club/${post.id}` : `/posts/${post.id}`
+        post.comicId ? `/comic-thoughts/${post.id}` : `/posts/${post.id}`
       );
     }
 

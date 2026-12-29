@@ -10,7 +10,7 @@ interface Params {
 const createThought = async (params: Params) => {
   try {
     const response = await axios.post(
-      `/api/comics/${params.comicId}/book-club`,
+      `/api/comics/${params.comicId}/comic-thoughts`,
       params.formData,
       {
         headers: {

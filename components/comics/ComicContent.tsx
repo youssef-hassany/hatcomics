@@ -132,7 +132,7 @@ const ComicContent = ({ initialComic }: ComicContentProps) => {
               {/* Book club */}
               {comic?.id && (
                 <Link
-                  href={`/comics/${comic?.id}/book-club`}
+                  href={`/comics/${comic?.id}/comic-thoughts`}
                   className="group flex items-center gap-3 border-4 border-black bg-yellow-300 p-3 text-black shadow-[5px_5px_0_0_#ea580c] transition-transform hover:-translate-y-0.5 motion-reduce:transition-none focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-yellow-300"
                 >
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-black text-yellow-300">
@@ -140,7 +140,7 @@ const ComicContent = ({ initialComic }: ComicContentProps) => {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className={`${display.className} block text-2xl leading-none tracking-wide`}>
-                      Book club
+                      Comic thoughts
                     </span>
                     <span className="block text-sm font-semibold">
                       Share what you think as you read

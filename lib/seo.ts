@@ -8,7 +8,7 @@ export const SITE_NAME_AR = "هات كوميكس";
 
 /** Used when a page has nothing more specific to say. */
 export const SITE_DESCRIPTION =
-  "HatComics (هات كوميكس): comic pages with release lists, star reviews, reading-order roadmaps, lists, book clubs and posts, in Arabic or English.";
+  "HatComics (هات كوميكس): comic pages with release lists, star reviews, reading-order roadmaps, lists, comic thoughts and posts, in Arabic or English.";
 
 /** Share card for pages without their own (rendered by app/og/route.ts). */
 export const DEFAULT_OG_IMAGE = "/og";
@@ -181,21 +181,21 @@ export const SECTIONS = {
     title: "Posts & threads",
     label: "Posts",
     description:
-      "Book club thoughts from every comic, plus articles and multi-part threads about comics, written by the HatComics community.",
+      "Comic thoughts from every comic, plus articles and multi-part threads about comics, written by the HatComics community.",
   },
-  "book-club": {
-    path: "/book-club",
-    title: "Book clubs",
-    label: "Book clubs",
+  "comic-thoughts": {
+    path: "/comic-thoughts",
+    title: "Comic thoughts",
+    label: "Comic thoughts",
     description:
-      "Quick thoughts from readers while they read: every comic on HatComics has its own book club, with spoilers blurred until tapped.",
+      "Quick thoughts from readers while they read: every comic on HatComics has its own comic thoughts page, with spoilers blurred until tapped.",
   },
   "top-users": {
     path: "/top-users",
     title: "Top readers",
     label: "Leaderboard",
     description:
-      "The HatComics leaderboard: readers ranked by the points they earn for reviews, posts, roadmaps and book club thoughts.",
+      "The HatComics leaderboard: readers ranked by the points they earn for reviews, posts, roadmaps and comic thoughts.",
   },
   community: {
     path: "/community",
@@ -216,7 +216,7 @@ export const SECTIONS = {
     title: "Browse comics by publisher and character",
     label: "Browse",
     description:
-      "Every comic in the HatComics library, by publisher and by character, with readers' ratings and review counts. Open any comic for its releases, reviews and book club.",
+      "Every comic in the HatComics library, by publisher and by character, with readers' ratings and review counts. Open any comic for its releases, reviews and comic thoughts.",
   },
   about: {
     path: "/about",

@@ -10,7 +10,7 @@ function renderOnce() {
   siteCard ??= renderSiteCard({
     headline: ["Find your next comic.", "Talk about the last one."],
     arabic: "هات كوميكس · مجتمع الكوميكس العربي",
-    features: ["Reviews", "Reading roadmaps", "Lists", "Book clubs", "Posts & threads"],
+    features: ["Reviews", "Reading roadmaps", "Lists", "Comic thoughts", "Posts & threads"],
     covers: ["/ultimate-spider-man.webp", "/batman-year-one.jpg", "/spawn.jpg"],
   }).catch((error) => {
     siteCard = null; // let the next request retry

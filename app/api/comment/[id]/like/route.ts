@@ -63,7 +63,7 @@ export async function POST(
     let url = `/posts/${comment.post?.id}`;
 
     if (comment.post?.comicId) {
-      url = `/book-club/${comment.post.id}`;
+      url = `/comic-thoughts/${comment.post.id}`;
     }
     if (comment.review) {
       url = `/reviews/${comment.review.id}`;
