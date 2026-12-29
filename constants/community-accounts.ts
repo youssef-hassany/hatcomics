@@ -19,8 +19,8 @@ export const communityAccounts = [
     description: "Your go-to Comic destination, Shipping all over Egypt.",
     platform: "Tiktok",
     followers: "1K+",
-    avatar:
-      "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/30123c6f3319113496db6cc7f509116b~tplv-tiktokx-cropcenter:1080:1080.jpeg?dr=14579&refresh_token=963f1d47&x-expires=1796335200&x-signature=QT%2BzklwXbZsfbx%2FGCpNA0V%2BQBdw%3D&t=4d5b0474&ps=13740610&shp=a5d48078&shcp=81f88b70&idc=my3",
+    avatar: "/comic-spot.webp",
+    wideLogo: true,
     link: "https://comicspot.co",
     verified: true,
   },
@@ -55,8 +55,7 @@ export const communityAccounts = [
     description: "فريق وجد شغفه في ترجمة الكوميكس",
     platform: "X",
     followers: "150+",
-    avatar:
-      "https://pbs.twimg.com/profile_images/1957782771360813057/q5VuAMqi_400x400.jpg",
+    avatar: "/marauders.jpg",
     link: "https://x.com/Marauders3_0",
     verified: true,
   },
@@ -68,9 +67,20 @@ export const communityAccounts = [
       "فريق COMICVERSE لترجمة كوميكس مارفل نسعى لنشر ثقافة الكوميكس في الوطن العربي",
     platform: "X",
     followers: "1K+",
-    avatar:
-      "https://pbs.twimg.com/profile_images/1762276322343071745/UcOATLhe_400x400.jpg",
+    avatar: "/comic-verse.jpg",
     link: "https://x.com/COMICVERSE_AR",
+    verified: true,
+  },
+  {
+    id: 12,
+    name: "Wolverine Comics",
+    type: "translator",
+    description:
+      "قناة عراقية متخصصة في ترجمة ونشر أحدث أعداد الكوميكس والقصص المصورة، من ترجمة فريق سولاريس وولفرين",
+    platform: "Telegram",
+    followers: "850+",
+    avatar: "/wolverine-comics.jpg",
+    link: "https://t.me/Wolverine8_comics",
     verified: true,
   },
   {
