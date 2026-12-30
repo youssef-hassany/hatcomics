@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { patchHomeReaction } from "@/hooks/home/homeFeedCache";
 
 interface ReviewLikeArgs {
   reviewId: string;
@@ -33,6 +34,8 @@ export const useReviewLike = () => {
     onSuccess: (_, variables) => {
       // The "liked by" list may already be open
       queryClient.invalidateQueries({ queryKey: ["likers", "review", variables.reviewId] });
+
+      patchHomeReaction(queryClient, variables.reviewId, { type: "like", on: !variables.isLiked });
 
       // Update the infinite query cache
       queryClient.setQueriesData({ queryKey: ["reviews"] }, (oldData: any) => {

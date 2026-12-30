@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { patchHomeReaction } from "@/hooks/home/homeFeedCache";
 
 interface BookmarksArgs {
   postId: string;
@@ -33,6 +34,8 @@ export const useToggleBookmark = () => {
     mutationKey: ["bookmarks"],
     mutationFn: toggleBookmark,
     onSuccess: (_, variables) => {
+      patchHomeReaction(queryClient, variables.postId, { type: "bookmark", on: !variables.isBookmarked });
+
       // Update the infinite query data for posts list
       queryClient.setQueryData(["posts"], (oldData: any) => {
         if (!oldData) return oldData;

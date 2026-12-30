@@ -1,5 +1,6 @@
 import { Review } from "@/types/Review";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { forgetHomeFeed } from "@/hooks/home/homeFeedCache";
 
 interface Params {
   rating: number;
@@ -46,6 +47,7 @@ export const useCreateReview = () => {
         queryKey: ["comic-reviews", variables.comicId],
       });
       queryClient.invalidateQueries({ queryKey: ["reviews"] });
+      forgetHomeFeed(queryClient);
       queryClient.invalidateQueries({
         queryKey: ["release", variables.comicId],
       });

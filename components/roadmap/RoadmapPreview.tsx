@@ -23,10 +23,7 @@ export function RoadmapPreviewCard({ roadmap, isDraft = false }: RoadmapPreviewP
   const text = excerpt(roadmap.description || "");
 
   return (
-    <Link
-      href={isDraft ? `/roadmaps/${roadmap.id}/manage` : `/roadmaps/${roadmap.id}`}
-      className="group flex h-full flex-col border-4 border-zinc-100 bg-zinc-900 shadow-[6px_6px_0_0_#ea580c] transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-yellow-300 motion-reduce:transition-none"
-    >
+    <article className="group relative flex h-full flex-col border-4 border-zinc-100 bg-zinc-900 shadow-[6px_6px_0_0_#ea580c] transition-transform focus-within:outline focus-within:outline-4 focus-within:outline-offset-4 focus-within:outline-yellow-300 hover:-translate-y-0.5 motion-reduce:transition-none">
       {/* Banner */}
       <div className="relative aspect-[21/9] overflow-hidden border-b-4 border-zinc-100 bg-zinc-800">
         {roadmap.image ? (
@@ -48,7 +45,13 @@ export function RoadmapPreviewCard({ roadmap, isDraft = false }: RoadmapPreviewP
           dir="auto"
           className={`${display.className} mb-2 line-clamp-2 text-3xl leading-tight tracking-wide text-zinc-100 transition-colors group-hover:text-yellow-300 motion-reduce:transition-none`}
         >
-          {roadmap.title}
+          {/* The link covers the whole card */}
+          <Link
+            href={isDraft ? `/roadmaps/${roadmap.id}/manage` : `/roadmaps/${roadmap.id}`}
+            className="after:absolute after:inset-0 focus-visible:outline-none"
+          >
+            {roadmap.title}
+          </Link>
         </h3>
 
         {text && (
@@ -58,7 +61,7 @@ export function RoadmapPreviewCard({ roadmap, isDraft = false }: RoadmapPreviewP
         )}
 
         <div className="mt-auto flex items-center justify-between gap-3 border-t-2 border-dashed border-zinc-700 pt-3">
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="relative z-10 flex min-w-0 items-center gap-2">
             <Avatar
               url={roadmap.creator.photo || "/placeholder-avatar.png"}
               username={roadmap.creator.username}
@@ -82,6 +85,6 @@ export function RoadmapPreviewCard({ roadmap, isDraft = false }: RoadmapPreviewP
           </div>
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

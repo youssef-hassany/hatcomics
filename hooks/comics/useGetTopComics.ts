@@ -11,9 +11,10 @@ const getTopComics = async () => {
   }
 };
 
-export const useGetTopComics = () => {
+export const useGetTopComics = (enabled = true) => {
   return useQuery({
     queryKey: ["top-comics"],
     queryFn: getTopComics,
+    enabled,
   });
 };

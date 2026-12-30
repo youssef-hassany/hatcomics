@@ -1,6 +1,7 @@
 import { ContentType } from "@/types/Common";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { patchHomeReaction } from "@/hooks/home/homeFeedCache";
 
 interface LikeArgs {
   contentId: string;
@@ -38,6 +39,8 @@ export const useLike = () => {
     onSuccess: (_, variables) => {
       // The "liked by" list may already be open
       queryClient.invalidateQueries({ queryKey: ["likers", variables.contentType, variables.contentId] });
+
+      patchHomeReaction(queryClient, variables.contentId, { type: "like", on: !variables.isLiked });
 
       // update the the content states
       queryClient.invalidateQueries({
