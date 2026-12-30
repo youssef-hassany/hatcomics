@@ -8,7 +8,8 @@ import { appliedBadges } from "@/lib/badges";
 const TAKE = 6;
 
 // GET /api/home/for-you
-// The home page's "For you" tab: the latest reviews, blog posts and book club
+// Only the mobile app uses this; the website's home page reads /api/home/feed.
+// The app's "For you" tab: the latest reviews, blog posts and book club
 // thoughts from mutuals (people you follow who follow you back).
 export async function GET() {
   try {

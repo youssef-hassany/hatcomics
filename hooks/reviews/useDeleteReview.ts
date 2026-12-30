@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { forgetHomeFeed } from "@/hooks/home/homeFeedCache";
 import { toast } from "sonner";
 
 const deleteReview = async (reviewId: string) => {
@@ -32,6 +33,7 @@ export const useDeleteReview = () => {
       // Invalidate and refetch reviews queries
       queryClient.invalidateQueries({ queryKey: ["reviews"] });
       queryClient.invalidateQueries({ queryKey: ["comic-reviews"] });
+      forgetHomeFeed(queryClient);
     },
   });
 };

@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { forgetHomeFeed } from "@/hooks/home/homeFeedCache";
 import axios from "axios";
 
 interface Params {
@@ -50,7 +51,9 @@ export const useCreateThought = (comicId: string) => {
   return useMutation({
     mutationKey: ["book-club", comicId],
     mutationFn: createThought,
-    onSuccess: () =>
-      queryClient.invalidateQueries({ queryKey: ["book-club", comicId] }),
+    onSuccess: () => {
+      forgetHomeFeed(queryClient);
+      return queryClient.invalidateQueries({ queryKey: ["book-club", comicId] });
+    },
   });
 };

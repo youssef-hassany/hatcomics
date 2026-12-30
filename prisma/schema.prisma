@@ -92,6 +92,7 @@ model Post {
   @@index([releaseId])
   @@index([createdAt])
   @@index([hasSpoiler])
+  @@index([userId, createdAt])
 }
 
 model Comment {
@@ -180,6 +181,7 @@ model Comic {
   @@index([publisher])
   @@index([isBeginnerFriendly])
   @@index([averageRating])
+  @@index([createdAt])
 }
 
 model Release {
@@ -235,6 +237,8 @@ model Review {
   @@index([comicId])
   @@index([releaseId])
   @@index([rating])
+  @@index([createdAt])
+  @@index([userId, createdAt])
 }
 
 model Bookmark {
@@ -289,6 +293,7 @@ model Roadmap {
   
   @@index([createdBy])
   @@index([isPublic])
+  @@index([createdAt])
 }
 
 model RoadmapEntry {
@@ -386,6 +391,7 @@ model List {
   comments    Comment[]
   
   @@index([createdBy])
+  @@index([createdAt])
 }
 
 model ListEntry {

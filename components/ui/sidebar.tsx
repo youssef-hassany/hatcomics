@@ -17,6 +17,7 @@ import {
   Trophy,
   Clapperboard,
   LayoutDashboard,
+  Users,
 } from "lucide-react";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
 import { usePathname } from "next/navigation";
@@ -143,6 +144,13 @@ export default function Sidebar() {
       url: "/top-users",
       icon: (
         <Trophy size={20} />
+      ),
+    },
+    {
+      title: "Community",
+      url: "/community",
+      icon: (
+        <Users size={20} />
       ),
     },
     // {

@@ -16,6 +16,7 @@ import {
   Star,
   User,
   Trophy,
+  Users,
   type LucideIcon,
 } from "lucide-react";
 import { NavTag, cn, display } from "@/components/ui/comic";
@@ -97,6 +98,7 @@ export default function MobileNav() {
       ? [{ href: `/profile/${user.username}`, label: "Profile", Icon: User, also: ["/profile"] }]
       : []),
     { href: "/top-users", label: "Top Users", Icon: Trophy },
+    { href: "/community", label: "Community", Icon: Users },
     ...(isAdmin
       ? [
           { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },

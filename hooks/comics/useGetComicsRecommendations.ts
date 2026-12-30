@@ -22,9 +22,10 @@ const getComicsRecommendations = async () => {
   }
 };
 
-export const useGetComicsRecommendations = () => {
+export const useGetComicsRecommendations = (enabled = true) => {
   return useQuery({
     queryKey: ["comic-recommendations"],
     queryFn: getComicsRecommendations,
+    enabled,
   });
 };
