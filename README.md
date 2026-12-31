@@ -19,6 +19,10 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 - **Dropdown Menus**: Shadcn UI components for consistent UX
 - **Loading States**: Skeleton components for better UX
 
+## Feature docs
+
+- [Comic creator](docs/studio-creator.md) (`/studio/creator`): how it works, what is left to test, and how to extend it
+
 ## Getting Started
 
 First, run the development server:
