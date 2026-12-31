@@ -1,0 +1,20 @@
+// Alt-copy keeps the copy selected; undo brings back the first selection; the target panel follows a move.
+import { drag, drawer, newComic, press, settled, start } from "./lib.mjs";
+const { page, shot, end } = await start();
+await newComic(page, { title: "Nudge" });
+await page.mouse.click(720, 370); await drawer(page, "Drawings");
+await page.getByRole("button", { name: "Bomb", exact: true }).click(); await page.waitForTimeout(900);
+const at = async () => (await settled(page)).pages[0].elements.filter((e) => e.type === "drawing").map((e) => `${e.x.toFixed(0)},${e.y.toFixed(0)}`).join(" | ");
+const goes = async () => (await page.getByText(/Goes in panel \d|Goes on the page/).first().textContent()).slice(0, 16);
+const heading = async () => (await page.getByRole("complementary").last().innerText().catch(() => "")).split("\n").slice(0, 4).join(" / ");
+const say = async (w) => console.log(w.padEnd(22), await at(), " |", await goes(), "|", await heading());
+await say("added");
+await page.keyboard.down("Alt"); await drag(page, [[722, 372], [790, 380]]); await page.keyboard.up("Alt"); await say("copied"); await shot("nudge-1");
+await page.keyboard.press("ArrowRight"); await say("right");
+await page.keyboard.press("Shift+ArrowDown"); await say("Shift down");
+await page.keyboard.press("Control+z"); await say("undo"); await page.keyboard.press("Control+z"); await say("undo again");
+await page.keyboard.press("Control+Shift+z"); await say("redo");
+await drag(page, [[722, 372], [820, 580]]); await say("moved to panel 5");
+await page.getByRole("button", { name: "Crossed swords", exact: true }).or(page.getByRole("button", { name: /sword/i })).first().click(); await page.waitForTimeout(900); await say("added another"); await shot("nudge-2");
+await page.keyboard.down("Alt"); await drag(page, [[722, 372], [650, 390]]); await page.keyboard.press("Escape"); await page.keyboard.up("Alt"); await page.waitForTimeout(400); await say("escape after"); 
+await end();

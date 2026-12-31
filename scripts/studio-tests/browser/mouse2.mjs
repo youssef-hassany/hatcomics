@@ -1,0 +1,25 @@
+// Turning (free and whole angles), resizing from corners and with Shift, flipping, locking, groups.
+import { at, drag, drawer, newComic, press, settled, start } from "./lib.mjs";
+const { page, shot, end } = await start();
+await newComic(page, { title: "Mouse 2" });
+await page.mouse.click(720, 370);
+await drawer(page, "Drawings");
+await press(page, "Bomb"); await page.waitForTimeout(500);
+const bomb = async () => (await settled(page)).pages[0].elements.find((e) => e.type === "drawing");
+const say = (what, e) => console.log(what, `${Math.round(e.x)},${Math.round(e.y)} ${Math.round(e.width)}x${Math.round(e.height)} angle ${((e.angle * 180) / Math.PI).toFixed(1)}`);
+let e = await bomb(); say("start", e);
+const mid = (o) => at(o.x + o.width / 2, o.y + o.height / 2);
+const handle = (o) => { const [x, y] = at(o.x + o.width / 2, o.y); return [x, y - 25]; };
+let [cx, cy] = mid(e); let h = handle(e);
+await drag(page, [h, [cx + 50, cy - 30], [cx + 60, cy]]); e = await bomb(); say("turned to the right (about 90)", e);
+await shot("m2-1");
+await press(page, "Undo (Ctrl Z)").catch(() => page.keyboard.press("Control+z")); e = await bomb(); say("undone", e);
+await page.keyboard.down("Shift"); await drag(page, [handle(e), [cx + 30, cy - 52]]); await page.keyboard.up("Shift"); e = await bomb(); say("turned with Shift (whole angle)", e);
+await page.keyboard.press("Control+z"); e = await bomb();
+let br = at(e.x + e.width, e.y + e.height);
+await drag(page, [br, [br[0] + 40, br[1] + 40]]); e = await bomb(); say("corner", e);
+await page.mouse.click(...mid(e), { button: "right" }); await page.waitForTimeout(300);
+await shot("m2-2");
+console.log("menu:", (await page.getByRole("menuitem").allInnerTexts()).map((t) => t.replace(/\n+/g, " ")).join(" | "));
+await page.keyboard.press("Escape"); await page.waitForTimeout(200);
+await end();

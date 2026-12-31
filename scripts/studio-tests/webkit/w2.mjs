@@ -1,0 +1,31 @@
+import { start, wait } from "./wk.mjs";
+const w = await start(); let n = 0; const ok = (name, v, note = "") => { if (!v) n++; console.log(`${v ? "ok " : "BAD"} ${name} ${note}`); };
+const page = async () => (await w.settled()).pages[0];
+const at = (x, y) => [524 + x * 0.33, 80 + y * 0.33]; const mid = (e) => at(e.x + e.width / 2, e.y + e.height / 2);
+try {
+  await w.go("/studio/creator"); await w.watch(); await w.calibrate();
+  await w.until(() => { const f = [...document.querySelectorAll("form")].find((x) => x.textContent.includes("Start a new comic")); return f && !f.closest("[inert]") && !f.inert; }, "the form"); await wait(400);
+  await w.click("Start"); await w.until(() => document.querySelector("[role=application]"), "the editor"); await wait(1800);
+  await w.click("Two people talking", { starts: true }); await wait(900); let p = await page(); ok("ready-made scene", p.elements.length === 10, p.elements.map((e) => e.type.slice(0, 2)).join(" "));
+  const who = p.elements.find((e) => e.type === "character"); await w.mouse.click(445, 300); await w.mouse.click(...at(who.x + who.width / 2, who.y + who.height * 0.75)); await wait(500);
+  await w.click("Angry"); await wait(500); let q = await page(); ok("feeling changed", JSON.stringify(q.elements.find((e) => e.id === who.id)) !== JSON.stringify(who)); await w.shot("wk2-1");
+  const b = q.elements.find((e) => e.type === "balloon"); await w.mouse.click(445, 300); await wait(400); await w.mouse.dbl(...mid(b)); await wait(500); ok("double click types", await w.run(() => document.activeElement?.tagName === "TEXTAREA"));
+  await w.type("Safari says *hi*!"); await wait(300); await w.shot("wk2-2"); await w.key("Escape"); await wait(300); q = await page(); ok("words saved", q.elements.find((e) => e.id === b.id).text === "Safari says *hi*!", q.elements.find((e) => e.id === b.id).text);
+  await w.mouse.click(445, 300); await w.key("d"); await wait(400); const c0 = at(560, 880); await w.mouse.drag([[c0[0] - 60, c0[1]], [c0[0], c0[1] - 50], [c0[0] + 60, c0[1]], [c0[0], c0[1] + 50], [c0[0] - 60, c0[1]]], 14); await wait(500); q = await page(); const ink = q.elements.filter((e) => e.type === "freedraw"); ok("drew a loop", ink.length === 1, `${ink[0]?.points?.length} points`);
+  await w.key("b"); await wait(400); await w.mouse.click(...c0); await wait(700); q = await page(); ok("painted inside it", q.elements.length === 12, q.elements.at(-1).type + " " + q.elements.map((e) => e.type.slice(0, 2)).join(" ")); await w.shot("wk2-3");
+  await w.key("v"); await w.mouse.click(445, 300); await wait(300); await w.mouse.click(...c0); await wait(300); const before = q.elements.length; await w.key("Control+d"); await wait(400); q = await page(); ok("duplicated", q.elements.length > before, `${before} → ${q.elements.length}`);
+  await w.key("Control+z"); await wait(400); q = await page(); ok("undone", q.elements.length === before);
+  await w.key("Control+c"); await wait(300); await w.key("Control+v"); await wait(700); q = await page(); ok("copied and pasted", q.elements.length > before, `${q.elements.length}`);
+  const last = q.elements.at(-1); const m = mid(last); await w.mouse.drag([m, [m[0] + 90, m[1] + 40]], 10); await wait(400); q = await page(); const now = q.elements.find((e) => e.id === last.id); ok("dragged", Math.abs(now.x - last.x - 272) < 14 && Math.abs(now.y - last.y - 121) < 24, `${Math.round(now.x - last.x)},${Math.round(now.y - last.y)}`); await w.shot("wk2-4");
+  await w.key("r"); await wait(300); const r0 = at(200, 1300); await w.mouse.drag([r0, [r0[0] + 50, r0[1] + 60]], 8); await wait(400); q = await page(); ok("rectangle", q.elements.some((e) => e.type === "rectangle"));
+  await w.key("c"); await wait(300); await w.mouse.drag([at(20, 900), at(1190, 900)], 16); await wait(600); q = await page(); ok("cut a panel", q.elements.filter((e) => e.type === "panel").length === 6);
+  await w.key("v"); await wait(200); await w.mouse.right(...at(900, 300)); await wait(400); ok("right-click menu", await w.run(() => document.querySelector("[role=menu]")?.innerText.includes("Split")), await w.run(() => (document.querySelector("[role=menu]")?.innerText ?? "").replace(/\n+/g, " ").slice(0, 60))); await w.key("Escape"); await wait(200);
+  await w.mouse.move(720, 400); const z = () => w.run(() => (document.body.innerText.match(/(\d+)%/) ?? [])[1]); const z0 = await z(); await w.key("Control+="); await wait(400); ok("zoom key", (await z()) !== z0, `${z0} → ${await z()}`); await w.key("Shift+!"); await wait(400);
+  // Exports, caught before they are saved.
+  await w.run(() => { window.__files = []; const old = URL.createObjectURL; URL.createObjectURL = (b) => { const u = old.call(URL, b); window.__files.push([b.type, b.size]); return u; }; HTMLAnchorElement.prototype.click = function () { if (this.download) window.__files.push(["download", this.download]); }; });
+  for (const what of ["This page", "Every page", "Every panel", "Comic book (CBZ)", "PDF", "Studio file"]) { await w.run(() => window.__files.splice(0)); await w.click("Export"); await wait(400); if (what === "This page") await w.shot("wk2-5"); await w.click(what, { starts: true }); const t = Date.now(); while (Date.now() - t < 15000 && !(await w.run(() => window.__files.some((f) => f[0] === "download")))) await wait(120); const f = await w.run(() => window.__files); ok(`export: ${what}`, f.some((x) => x[0] === "download") && f.some((x) => x[1] > 3000), f.map((x) => x.join(" ")).join(" | ")); await w.key("Escape"); await wait(300); }
+  await w.click("Read it"); await wait(1500); await w.shot("wk2-6"); ok("reader opens", await w.run(() => document.body.innerText.length > 0)); await w.key("Escape"); await wait(500);
+  const keep = JSON.stringify((await page()).elements); await w.go(await w.run(() => location.pathname)); await w.watch(); await w.until(() => document.querySelector("[role=application]"), "the editor again"); await wait(1800); ok("same after a reload", JSON.stringify((await page()).elements) === keep); await w.shot("wk2-7");
+  console.log("logs:", (await w.logs()).join("\n") || "none");
+} catch (e) { console.log("FAILED", e.message); await w.shot("wk-failed").catch(() => {}); console.log((await w.logs().catch(() => [])).join("\n")); }
+console.log(n ? `${n} WRONG` : "all right"); await w.end();

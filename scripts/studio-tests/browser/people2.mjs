@@ -1,0 +1,26 @@
+// Feeling tiles, joints, turning a mock-up, mirrored drawing over it.
+import { drag, drawer, newComic, press, start } from "./lib.mjs";
+const { page, shot, end } = await start();
+await newComic(page, { title: "People 2" });
+await page.mouse.click(720, 370);
+await drawer(page, "People"); await press(page, "Maya"); await page.waitForTimeout(700);
+await shot("people2-1");
+await page.getByRole("button", { name: "Angry", exact: true }).first().click(); await page.waitForTimeout(400);
+await press(page, "Posable"); await page.waitForTimeout(500);
+await press(page, "Running"); await page.waitForTimeout(900);
+await shot("people2-2");
+await drag(page, [[797, 390], [760, 330], [745, 310]]);
+await page.waitForTimeout(400);
+await shot("people2-3");
+await page.keyboard.press("Escape");
+await drawer(page, "Mock-ups");
+await page.mouse.click(620, 180); await page.waitForTimeout(200);
+await press(page, "Front"); await page.waitForTimeout(700);
+await press(page, "Draw"); await page.waitForTimeout(300);
+await press(page, "Mirror"); await page.waitForTimeout(300);
+await shot("people2-4");
+const N = 30;
+await drag(page, [[652, 120], [630, 128], [618, 160], [622, 200], [640, 232], [652, 238]], { steps: 5 });
+await page.waitForTimeout(500);
+await shot("people2-5");
+await end();

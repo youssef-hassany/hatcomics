@@ -1,0 +1,10 @@
+import { devices, newComic, settled, start } from "./lib.mjs";
+const { page, ctx, shot, end } = await start({ width: 390, height: 760, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: devices["Pixel 7"].userAgent });
+const cdp = await ctx.newCDPSession(page); const touch = (type, pts) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+await newComic(page, { title: "Small" }); const tap = (n) => page.getByRole("button", { name: n, exact: true }).first().tap();
+await tap("Ready-made"); await page.waitForTimeout(900); await page.getByRole("button", { name: /^Two people talking/ }).tap(); await page.waitForTimeout(1200); await page.touchscreen.tap(8, 420); await page.waitForTimeout(500);
+await page.evaluate(() => { window.__e = []; const t0 = performance.now(); for (const t of ["pointerdown", "pointermove", "pointerup", "pointercancel", "contextmenu", "focusin", "focusout"]) window.addEventListener(t, (e) => window.__e.push(`${Math.round(performance.now() - t0)} ${t} ${e.pointerType ?? ""} ${Math.round(e.clientX ?? 0)},${Math.round(e.clientY ?? 0)} on ${e.target?.tagName}.${e.target?.getAttribute?.("aria-label") ?? ""}`), true); });
+const log = async (w) => { console.log(`--- ${w}`); console.log((await page.evaluate(() => window.__e.splice(0))).join("\n")); };
+await page.touchscreen.tap(142, 148); await page.waitForTimeout(500); await log("one tap");
+await page.touchscreen.tap(142, 148); await page.waitForTimeout(80); await page.touchscreen.tap(142, 148); await page.waitForTimeout(400); await log("double tap"); console.log("textareas:", await page.locator("textarea[data-stage-ui]").count()); await shot("small-3");
+await end();

@@ -1,0 +1,26 @@
+// Pages, undo, copy and paste, right-click menu, data panel, export window, reading.
+import { drawer, newComic, press, saved, start } from "./lib.mjs";
+const { page, shot, end } = await start();
+await newComic(page, { title: "Pages 1" });
+await page.getByRole("button", { name: /^Two people talking/ }).click(); await page.waitForTimeout(1300);
+await page.mouse.click(612, 200); await page.waitForTimeout(300);
+await shot("pages-1-picked");
+await page.getByRole("tab", { name: "Data" }).or(page.getByRole("button", { name: "Data", exact: true })).first().click(); await page.waitForTimeout(500);
+await shot("pages-2-data");
+await page.keyboard.press("Control+c");
+await drawer(page, "Pages");
+await press(page, "Add a page after this one"); await page.waitForTimeout(600);
+await page.keyboard.press("Control+v"); await page.waitForTimeout(500);
+await shot("pages-3-pasted");
+await page.mouse.click(720, 380, { button: "right" }); await page.waitForTimeout(400);
+await shot("pages-4-menu");
+await page.keyboard.press("Escape");
+await page.keyboard.press("Control+z"); await page.waitForTimeout(200); await page.keyboard.press("Control+z"); await page.waitForTimeout(400);
+await shot("pages-5-undone");
+await page.keyboard.press("Control+Shift+z"); await page.waitForTimeout(300);
+await press(page, "Export"); await page.waitForTimeout(700);
+await shot("pages-6-export");
+await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+await press(page, "Read it"); await page.waitForTimeout(2500);
+await shot("pages-7-read");
+await end();

@@ -1,0 +1,21 @@
+// People: faces, hair, clothes, colours; a posable figure; a head mock-up.
+import { drag, drawer, newComic, press, start } from "./lib.mjs";
+const { page, shot, end } = await start();
+await newComic(page, { title: "People 1" });
+await page.mouse.click(720, 370);
+await drawer(page, "People"); await press(page, "Maya"); await page.waitForTimeout(700);
+const side = page.locator("aside, [aria-label='Edit']").last();
+await press(page, "Hair"); await page.waitForTimeout(500);
+await shot("people-1-hair");
+await press(page, "Posable"); await page.waitForTimeout(600);
+await shot("people-2-posable-drawer");
+const poses = await page.getByRole("region").first().getByRole("button").allInnerTexts();
+console.log(poses.filter(Boolean).join(" | "));
+await press(page, "Running"); await page.waitForTimeout(800);
+await shot("people-3-figure");
+await drawer(page, "Mock-ups");
+await page.mouse.click(620, 180);
+await page.waitForTimeout(200);
+await press(page, "Three-quarter"); await page.waitForTimeout(700);
+await shot("people-4-mock");
+await end();

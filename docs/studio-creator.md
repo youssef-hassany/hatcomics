@@ -214,7 +214,7 @@ Data is never changed in place. `change(el, patch)` returns a new element with a
 | `heads.json` | Lists of layers `{ s: colour slot, d: path }` for each part. Hair has a `back` and a `front` |
 | `props-<group>.json` | `{ b: box, p: [{ d: path, f: fill, s: stroke, w: width, o: opacity, k: clip path }] }`. The ink outline is added when painting |
 
-The scripts that converted the original artwork were **not kept** in the repo. To add a drawing, write its entry in the format above: flat path data, no gradients.
+The scripts that made these files from the original artwork are in [`scripts/studio-art`](../scripts/studio-art/README.md), with the steps for adding a drawing. They download the artwork themselves and rebuild every file exactly as it is in the repo. `catalog.ts` is made by them too, so change labels and search words there too, or the next run undoes them.
 
 ## Fonts and Arabic
 
@@ -225,7 +225,7 @@ The scripts that converted the original artwork were **not kept** in the repo. T
 
 ## How to add things
 
-- **A drawing:** add its paths to `props-<group>.json` and `[id, label, keywords]` to `PROP_CATEGORIES` in `catalog.ts`. Update `CREDITS.md` if the source is new.
+- **A drawing:** one from Noto Emoji goes through [`scripts/studio-art`](../scripts/studio-art/README.md#adding-a-drawing). For your own, add its paths to `props-<group>.json` and `[id, label, keywords]` to `PROP_CATEGORIES` in `catalog.ts`, and to `finish.cjs` in that folder, or the next run leaves it out. Update `CREDITS.md` if the source is new.
 - **A pose:** `POSES` in `figure.ts`.
 - **An expression:** `EXPRESSIONS` in `art.ts`, for both kits.
 - **A ready-made panel:** `STARTERS` in `starters.ts`. Its `Builder` places things for you. Give words in both languages with `b.t(english, arabic)`.
@@ -262,7 +262,7 @@ Most of these were bugs once. They look like odd code, so check here before tidy
 
 ## Known gaps
 
-- No automated tests in the repo. The browser scripts used while building it were temporary and are gone.
+- The browser tests in [`scripts/studio-tests`](../scripts/studio-tests/README.md) are run by hand, and most print what happened instead of deciding whether it's right. Nothing runs them automatically.
 - Never tried on a real iPhone, iPad, Mac or Android phone, or while signed in.
 - Photos removed from a comic stay in the `files` store, even after the comic is deleted. Deleting only clears photos the comic still uses.
 - The page is a canvas, so screen readers can't read it. The data panel lists everything on it as text.
@@ -271,7 +271,7 @@ Most of these were bugs once. They look like odd code, so check here before tidy
 
 ## Test checklist
 
-While it was being built, the final production build passed scripted tests in Chrome, and shorter runs in Firefox and in WebKitGTK (Safari's engine, on Linux). This list is for testing by hand before release. The first two groups matter most, because nobody has done them yet.
+While it was being built, the final production build passed scripted tests in Chrome, and shorter runs in Firefox and in WebKitGTK (Safari's engine, on Linux). Those tests are in [`scripts/studio-tests`](../scripts/studio-tests/README.md). This list is for testing by hand before release. The first two groups matter most, because nobody has done them yet.
 
 **Real devices**
 

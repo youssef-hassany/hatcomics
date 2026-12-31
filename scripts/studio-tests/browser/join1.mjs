@@ -1,0 +1,11 @@
+// Joining panels: neighbours yes, across another panel no, insets stay.
+import { newComic, press, settled, start } from "./lib.mjs"; import { example } from "./undo-lib.mjs";
+const { page, shot, end } = await start(); await example(page);
+const get = async () => (await settled(page)).pages[0]; const p = await get(); console.log(p.elements.filter((e) => e.type === "panel").map((q, i) => `${i}: ${Math.round(q.x)},${Math.round(q.y)} ${Math.round(q.width)}x${Math.round(q.height)}`).join("  ")); const panels = () => get().then((q) => q.elements.filter((e) => e.type === "panel"));
+const box = await page.evaluate(() => { const r = document.querySelector("[role=application]").getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; }); console.log("stage", box.map(Math.round).join(","));
+const z = 0.33; const at = (x, y) => [524 + x * z, 80 + y * z];
+const spot = (q) => at(q.x + q.width * 0.5, q.y + 9); // the top edge picks the panel whatever is in it
+const pick = async (list) => { await page.mouse.click(445, 300); await page.waitForTimeout(250); const all = await panels(); for (const [n, i] of list.entries()) { if (n) await page.keyboard.down("Shift"); await page.mouse.click(...at(all[i].x + all[i].width * 0.06, all[i].y + all[i].height * 0.06)); if (n) await page.keyboard.up("Shift"); await page.waitForTimeout(420); } };
+const join = async (list) => { const before = (await panels()).length; await pick(list); const b = page.getByRole("toolbar", { name: "Quick actions" }).getByRole("button", { name: "Join into one panel" }); if (!(await b.isVisible())) return console.log(list.join("+"), "no Join offered"); await b.click(); await page.waitForTimeout(500); const after = (await panels()).length; const told = (await page.locator("[data-sonner-toast]").allInnerTexts()).join(" / "); console.log(list.join("+").padEnd(8), `${before} → ${after}`, after === before ? told : ""); if (after !== before) { await page.keyboard.press("Control+z"); await page.waitForTimeout(400); } await page.waitForTimeout(200); };
+await join([0, 1]); await join([1, 3]); await join([0, 3]); await join([0, 2]); await join([3, 4]); await join([0, 1, 2]); await join([0, 1, 3]); await join([2, 3]); await join([2, 3, 4]); await shot("join-1");
+await end();

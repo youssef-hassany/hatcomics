@@ -1,0 +1,8 @@
+// The row of layouts on the start page: is the picked one in sight, and do cut-off tiles hint at more?
+import { start } from "./lib.mjs";
+for (const [width, height] of [[390, 760], [360, 700], [320, 640], [768, 1024], [1366, 768]]) {
+  const phone = width < 1000; const { page, shot, end } = await start(phone ? { width, height, isMobile: true, hasTouch: true } : { width, height }); await page.goto((process.env.SITE ?? "http://localhost:3471") + "/studio/creator"); await page.waitForTimeout(1500);
+  const look = () => page.evaluate(() => { const row = document.querySelector("[aria-label^='One big panel']").parentElement; const r = row.getBoundingClientRect(); const t = [...row.children].map((e) => ({ name: e.ariaLabel, on: e.ariaPressed === "true", a: e.getBoundingClientRect() })); const seen = t.filter((e) => e.a.right > r.left + 4 && e.a.left < r.right - 4); const cut = seen.filter((e) => e.a.left < r.left - 1 || e.a.right > r.right + 1); const on = t.find((e) => e.on); return `${on.name} ${on.a.left >= r.left - 1 && on.a.right <= r.right + 1 ? "in sight" : "OUT OF SIGHT"}, ${seen.length} of ${t.length} seen, ${cut.length} cut off, page at ${scrollY}`; });
+  for (const name of ["Comic page", "Manga page", "Square", "Strip", "Long scroll"]) { await page.getByRole("button", { name: new RegExp(`^${name}`) }).first().click(); await page.waitForTimeout(250); console.log(width, name.padEnd(12), await look()); if (name === "Comic page" || name === "Strip") { await page.getByText("Panels on the first page").scrollIntoViewIfNeeded(); await shot(`row-${width}-${name.slice(0, 5)}`); } }
+  await end();
+}
