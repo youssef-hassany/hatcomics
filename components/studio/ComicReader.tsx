@@ -23,6 +23,7 @@ import type { ComicPage } from "@/lib/studio/types";
 import { FULL_PAGE, sortPanels, type Box } from "@/lib/studio/panels";
 import { detectPanels } from "@/lib/studio/imageJobs";
 import { PageStore } from "@/lib/studio/pageStore";
+import { PageLock } from "./PageLock";
 import PanelView from "./PanelView";
 import PanelEditor from "./PanelEditor";
 import PageGrid from "./PageGrid";
@@ -88,21 +89,27 @@ type Props = {
   pages: ComicPage[];
   /** Identifies the file on this device (name + size), for saved page and panels. */
   fileKey: string;
+  /** For comics made in the studio: the panels of every page, so none have to be found. */
+  panels?: Box[][];
+  /** Start with this reading direction instead of the one used last. */
+  rtl?: boolean;
+  /** Start on this page instead of the one read last. */
+  startAt?: number;
   onClose: () => void;
 };
 
 /** Full-screen reader for an opened comic archive: page by page, or panel by panel. */
-export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
+export default function ComicReader({ title, pages, fileKey, panels: known, rtl: startRtl, startAt, onClose }: Props) {
   const progressKey = `studio:page:${fileKey}`;
   const panelsKey = `studio:panels:${fileKey}`;
 
   const store = useMemo(() => new PageStore(pages), [pages]);
   /** The page image on screen; `index` tells which page it belongs to. */
   const [shown, setShown] = useState<{ index: number; url: string | null } | null>(null);
-  const [index, setIndex] = useState(() => loadPage(progressKey, pages.length));
+  const [index, setIndex] = useState(() => startAt ?? loadPage(progressKey, pages.length));
   /** Panel within the page; "last" when coming back from the next page. */
   const [panel, setPanel] = useState<number | "last">(0);
-  const [prefs, setPrefs] = useState<Prefs>(loadPrefs);
+  const [prefs, setPrefs] = useState<Prefs>(() => ({ ...loadPrefs(), ...(startRtl === undefined ? {} : { rtl: startRtl }) }));
   const [detected, setDetected] = useState<Record<number, Box[]>>({});
   const [overrides, setOverrides] = useState<Overrides>(() => loadOverrides(panelsKey));
   const [editing, setEditing] = useState(false);
@@ -185,7 +192,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
 
   // Find panels for this page and its neighbours, so the next page is ready.
   useEffect(() => {
-    if (!panelMode) return;
+    if (!panelMode || known) return;
     for (const i of [index, index + 1, index - 1]) {
       const page = pages[i];
       if (!page) continue;
@@ -193,20 +200,15 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
         setDetected((d) => (i in d ? d : { ...d, [i]: boxes }))
       );
     }
-  }, [panelMode, index, pages]);
+  }, [panelMode, index, pages, known]);
 
   useEffect(() => {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  }, [prefs]);
+    // A direction that came with the comic isn't the reader's own choice.
+    localStorage.setItem(PREFS_KEY, JSON.stringify(startRtl === undefined ? prefs : { ...prefs, rtl: loadPrefs().rtl }));
+  }, [prefs, startRtl]);
 
-  // The reader covers the page; stop the page behind it from scrolling.
   useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     rootRef.current?.focus();
-    return () => {
-      document.body.style.overflow = prev;
-    };
   }, []);
 
   useEffect(() => {
@@ -217,7 +219,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
 
   // Panels for this page in reading order. Null while still being found;
   // a page with no panels is one whole-page step.
-  const rawPanels: Box[] | undefined = overrides[index] ?? detected[index];
+  const rawPanels: Box[] | undefined = known?.[index] ?? overrides[index] ?? detected[index];
   const steps = useMemo(
     () => (rawPanels === undefined ? null : rawPanels.length ? sortPanels(rawPanels, rtl) : [FULL_PAGE]),
     [rawPanels, rtl]
@@ -405,12 +407,16 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
     ...(panelMode
       ? [
           { label: "Panel transitions", icon: <Sparkles className="h-5 w-5" />, onSelect: () => openPopover("motion") },
-          {
-            label: "Edit this page's panels",
-            icon: <SquarePen className="h-5 w-5" />,
-            onSelect: () => setEditing(true),
-            disabled: rawPanels === undefined,
-          },
+          ...(known
+            ? []
+            : [
+                {
+                  label: "Edit this page's panels",
+                  icon: <SquarePen className="h-5 w-5" />,
+                  onSelect: () => setEditing(true),
+                  disabled: rawPanels === undefined,
+                },
+              ]),
         ]
       : [
           {
@@ -451,6 +457,7 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
       onKeyDown={onKeyDown}
       className="fixed inset-0 z-[60] flex flex-col bg-[#0b0b0d] outline-none"
     >
+      <PageLock />
       {/* Top bar */}
       <div className={cn(barClass, "min-h-14 border-b-2 border-zinc-800 pt-[env(safe-area-inset-top)]")}>
         <IconButton label="Close reader (Esc)" onClick={onClose}>
@@ -481,14 +488,16 @@ export default function ComicReader({ title, pages, fileKey, onClose }: Props) {
           </IconButton>
         )}
         {panelMode ? (
-          <IconButton
-            label="Edit this page's panels"
-            onClick={() => setEditing(true)}
-            disabled={rawPanels === undefined}
-            className={wide}
-          >
-            <SquarePen className="h-5 w-5" />
-          </IconButton>
+          !known && (
+            <IconButton
+              label="Edit this page's panels"
+              onClick={() => setEditing(true)}
+              disabled={rawPanels === undefined}
+              className={wide}
+            >
+              <SquarePen className="h-5 w-5" />
+            </IconButton>
+          )
         ) : (
           <IconButton
             label={fit === "screen" ? "Fit to width" : "Fit to screen"}

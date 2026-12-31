@@ -206,8 +206,22 @@ export const SECTIONS = {
   },
   studio: {
     path: "/studio",
-    title: "Studio: read CBZ & CBR comics",
+    title: "Studio: make and read comics in your browser",
     label: "Studio",
+    description:
+      "Demo: make a comic with ready-made people, speech bubbles, panel layouts and backgrounds, or open your own CBZ and CBR files and read them panel by panel. Everything stays in your browser.",
+  },
+  "studio-creator": {
+    path: "/studio/creator",
+    title: "Comic creator: make a comic online, no drawing needed",
+    label: "Comic creator",
+    description:
+      "Demo: make comics in the browser with panel layouts, speech bubbles that point at whoever is talking, people with 16 expressions, posable figures, head mock-ups to draw over, backgrounds and sound effects. Export as PNG, PDF or CBZ.",
+  },
+  "studio-reader": {
+    path: "/studio/reader",
+    title: "Read CBZ & CBR comics in your browser",
+    label: "Comic reader",
     description:
       "Demo: read your own CBZ (any size) and CBR (up to 100 MB) comic files in the browser, page by page or panel by panel with automatic panel detection. Manga right-to-left mode, page grid, and it remembers your page. Files are never uploaded.",
   },

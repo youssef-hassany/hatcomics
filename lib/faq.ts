@@ -30,7 +30,7 @@ export const FAQ_EN: Faq[] = [
   },
   {
     q: "Can I read comics on HatComics?",
-    a: "HatComics doesn't host comics. Its Studio page opens your own CBZ and CBR files in the browser, page by page or panel by panel, without uploading them.",
+    a: "HatComics doesn't host comics. The reader in its Studio opens your own CBZ and CBR files in the browser, page by page or panel by panel, without uploading them.",
   },
   {
     q: "How do points and ranks work?",
@@ -61,7 +61,7 @@ export const FAQ_AR: Faq[] = [
   },
   {
     q: "هل يمكنني قراءة الكوميكس على هات كوميكس؟",
-    a: "هات كوميكس لا يستضيف الكوميكس. صفحة Studio تفتح ملفاتك أنت بصيغة CBZ وCBR داخل المتصفح، صفحة صفحة أو لوحة لوحة، بدون رفعها إلى أي مكان.",
+    a: "هات كوميكس لا يستضيف الكوميكس. القارئ الموجود في Studio يفتح ملفاتك أنت بصيغة CBZ وCBR داخل المتصفح، صفحة صفحة أو لوحة لوحة، بدون رفعها إلى أي مكان.",
   },
   {
     q: "كيف تعمل النقاط والرتب؟",

@@ -13,6 +13,8 @@ interface ModalProps {
   children: React.ReactNode;
   /** Optional heading. Adds a header bar and labels the dialog for screen readers. */
   title?: string;
+  /** Opened from something that fills the screen itself, such as the comic creator: sits above it. */
+  onTop?: boolean;
 }
 
 export const Modal: React.FC<ModalProps> = ({
@@ -20,6 +22,7 @@ export const Modal: React.FC<ModalProps> = ({
   onClose,
   children,
   title,
+  onTop = false,
 }) => {
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -59,7 +62,7 @@ export const Modal: React.FC<ModalProps> = ({
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-200 motion-reduce:transition-none ${
+      className={`fixed inset-0 ${onTop ? "z-[80]" : "z-50"} flex items-center justify-center p-4 transition-opacity duration-200 motion-reduce:transition-none ${
         isOpen ? "visible bg-black/80 opacity-100" : "invisible opacity-0"
       }`}
       style={halftone("rgba(255,255,255,0.06)", 14)}

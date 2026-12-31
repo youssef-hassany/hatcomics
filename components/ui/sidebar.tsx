@@ -181,6 +181,10 @@ export default function Sidebar() {
     if (url.startsWith("/profile/")) {
       return pathname.startsWith("/profile/");
     }
+    // The Studio has pages of its own: the creator and the reader.
+    if (url === "/studio") {
+      return pathname === url || pathname.startsWith("/studio/");
+    }
     return pathname === url;
   };
 
