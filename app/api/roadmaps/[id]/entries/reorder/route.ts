@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireSignedIn } from "@/lib/api-auth";
 import { prisma } from "@/lib/db";
 import { ReorderRequest } from "@/types/Roadmap";
 
@@ -7,6 +8,9 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const guard = await requireSignedIn();
+    if (!guard.ok) return guard.response;
+
     const body: ReorderRequest = await request.json();
     const { id: roadmapId } = await params;
 
@@ -17,6 +21,13 @@ export async function PATCH(
 
     if (!roadmap) {
       return NextResponse.json({ error: "Roadmap not found" }, { status: 404 });
+    }
+
+    if (roadmap.createdBy !== guard.userId) {
+      return NextResponse.json(
+        { error: "You can only edit your roadmaps" },
+        { status: 403 }
+      );
     }
 
     // Validate all entries belong to this roadmap
