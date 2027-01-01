@@ -16,7 +16,7 @@ const PUBLIC_DIR = path.join(process.cwd(), "public");
 
 const INK = "#101014";
 const ORANGE = "#ea580c";
-const YELLOW = "#fde047";
+export const YELLOW = "#fde047";
 
 const FONTS = {
   display: { family: "Bangers", file: "Bangers-Regular.ttf" },
@@ -41,7 +41,7 @@ const escapeMarkup = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 // Emoji need a colour font the server may not have; drop them from images.
-const clean = (s: string) =>
+export const clean = (s: string) =>
   s
     .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, "")
     .replace(/[^\S\n]+/g, " ")
@@ -50,7 +50,7 @@ const clean = (s: string) =>
 
 type TextImage = { data: Buffer; width: number; height: number };
 
-async function renderText(
+export async function renderText(
   text: string,
   opts: { font: FontKey; size: number; width: number; color: string; lineHeight?: number },
 ): Promise<TextImage> {
@@ -76,7 +76,7 @@ async function renderText(
  * Render text that must fit `maxHeight`: try each size, then cut words
  * from the end (adding "…") until it fits.
  */
-async function fitText(
+export async function fitText(
   raw: string,
   opts: { font: FontKey; sizes: number[]; width: number; maxHeight: number; color: string; lineHeight?: number },
 ): Promise<TextImage | null> {
@@ -109,7 +109,7 @@ async function fitText(
 // ---------- images ----------
 
 /** Load a cover from a URL or a /public path. Null when it can't be read. */
-async function loadImage(src: string | null | undefined): Promise<Buffer | null> {
+export async function loadImage(src: string | null | undefined): Promise<Buffer | null> {
   if (!src) return null;
   try {
     if (src.startsWith("/")) return await readFile(path.join(PUBLIC_DIR, src));
@@ -132,7 +132,7 @@ async function loadImage(src: string | null | undefined): Promise<Buffer | null>
  * A comic panel: image cropped to w×h, thick border, hard orange shadow,
  * optionally tilted. Returns the panel and how much it grew on each side.
  */
-async function panel(
+export async function panel(
   image: Buffer,
   {
     w,
@@ -185,7 +185,7 @@ async function panel(
 
 // ---------- svg pieces ----------
 
-const halftone = (dot: string, opacity = 1) => `
+const halftone = (dot: string, opacity = 1, w = W, h = H) => `
   <defs>
     <pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
       <circle cx="11" cy="11" r="3.2" fill="${dot}" />
@@ -194,15 +194,15 @@ const halftone = (dot: string, opacity = 1) => `
       <stop offset="0" stop-color="white" stop-opacity="${opacity}" />
       <stop offset="0.6" stop-color="white" stop-opacity="0" />
     </linearGradient>
-    <mask id="m"><rect width="${W}" height="${H}" fill="url(#fade)" /></mask>
+    <mask id="m"><rect width="${w}" height="${h}" fill="url(#fade)" /></mask>
   </defs>
-  <rect width="${W}" height="${H}" fill="url(#dots)" mask="url(#m)" />`;
+  <rect width="${w}" height="${h}" fill="url(#dots)" mask="url(#m)" />`;
 
-function background() {
-  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">
-    <rect width="${W}" height="${H}" fill="${INK}" />
-    ${halftone("#2a2a33")}
-    <rect x="0" y="${H - 16}" width="${W}" height="16" fill="${ORANGE}" />
+export function background(w = W, h = H) {
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
+    <rect width="${w}" height="${h}" fill="${INK}" />
+    ${halftone("#2a2a33", 1, w, h)}
+    <rect x="0" y="${h - 16}" width="${w}" height="16" fill="${ORANGE}" />
   </svg>`);
 }
 
@@ -231,7 +231,7 @@ function stars(rating: number, size = 34) {
 }
 
 /** Yellow caption box with ink border and hard shadow, like the kit's CaptionBox. */
-async function captionBox(label: string) {
+export async function captionBox(label: string) {
   const text = await renderText(label.toUpperCase(), { font: "display", size: 34, width: 900, color: "#000000" });
   const padX = 18;
   const padY = 6;
@@ -248,14 +248,14 @@ async function captionBox(label: string) {
   return { data, width: w + 6, height: h + 6 };
 }
 
-async function brand() {
+export async function brand() {
   const logo = await sharp(path.join(PUBLIC_DIR, "hatcomics-logo.png")).resize(58, 58).png().toBuffer();
   const name = await renderText("HatComics", { font: "display", size: 44, width: 400, color: "#ffffff" });
   const site = await renderText(new URL(SITE_URL).host, { font: "regular", size: 22, width: 400, color: "#a1a1aa" });
   return { logo, name, site };
 }
 
-const encode = (img: sharp.Sharp) => img.jpeg({ quality: 86, mozjpeg: true }).toBuffer();
+export const encode = (img: sharp.Sharp) => img.jpeg({ quality: 86, mozjpeg: true }).toBuffer();
 
 // ---------- content card ----------
 

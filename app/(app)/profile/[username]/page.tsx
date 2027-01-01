@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Edit3, Award, Shield, UserX, RefreshCw } from "lucide-react";
+import { Edit3, Award, BarChart3, Shield, UserX, RefreshCw } from "lucide-react";
 import { useGetUserByUsername } from "@/hooks/user/useGetUserByUsername";
 import { useParams } from "next/navigation";
 import ProfilePageSkeleton from "@/components/profile/ProfilePageSkeleton";
@@ -192,6 +192,16 @@ const ProfilePage = () => {
                 onClick={() => openFollowingModal(user.username)}
               />
             </div>
+            <ComicButton
+              size="sm"
+              variant="yellow"
+              shadow="orange"
+              href={`/profile/${user.username}/stats`}
+              className="mt-6 w-full sm:w-auto"
+            >
+              <BarChart3 className="h-5 w-5" aria-hidden="true" />
+              Reading stats
+            </ComicButton>
           </div>
         </div>
 

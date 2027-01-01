@@ -3,6 +3,7 @@ import ComicContent from "@/components/comics/ComicContent";
 import { prisma } from "@/lib/db";
 import { Metadata } from "next";
 import React from "react";
+import ComicRatings from "@/components/reviews/ComicRatings";
 import ComicReviewForm from "@/components/reviews/ComicReviewForm";
 import ComicReviewsList from "@/components/reviews/ComicReviewsList";
 import { auth } from "@clerk/nextjs/server";
@@ -106,6 +107,7 @@ const page = async ({ params }: Props) => {
         <SectionHeading size="md" className="mb-8">
           Reviews
         </SectionHeading>
+        <ComicRatings comicId={comic.id} initialReviews={initialReviews} />
         <ComicReviewForm comicId={comic.id} />
         <div className="mt-10">
           <ComicReviewsList comicId={comic.id} initialReviews={initialReviews} />

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import React, { cache } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import ComicRatings from "@/components/reviews/ComicRatings";
 import ComicReviewForm from "@/components/reviews/ComicReviewForm";
 import ComicReviewsList from "@/components/reviews/ComicReviewsList";
 import { formatReleaseType, releaseLabel, sortReleases } from "@/lib/release";
@@ -237,6 +238,7 @@ const page = async ({ params }: Props) => {
         <SectionHeading size="md" className="mb-8">
           Reviews of <span dir="auto">{release.title}</span>
         </SectionHeading>
+        <ComicRatings comicId={id} releaseId={release.id} initialReviews={initialReviews} />
         <ComicReviewForm
           comicId={id}
           releaseId={release.id}
