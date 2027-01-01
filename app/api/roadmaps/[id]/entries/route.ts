@@ -1,3 +1,4 @@
+import { requireSignedIn } from "@/lib/api-auth";
 import { prisma } from "@/lib/db";
 import { AddEntryRequest } from "@/types/Roadmap";
 import { NextRequest, NextResponse } from "next/server";
@@ -7,6 +8,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const guard = await requireSignedIn();
+    if (!guard.ok) return guard.response;
+
     const body: AddEntryRequest = await request.json();
     const { id: roadmapId } = await params;
 
@@ -17,6 +21,13 @@ export async function POST(
 
     if (!roadmap) {
       return NextResponse.json({ error: "Roadmap not found" }, { status: 404 });
+    }
+
+    if (roadmap.createdBy !== guard.userId) {
+      return NextResponse.json(
+        { error: "You can only edit your roadmaps" },
+        { status: 403 }
+      );
     }
 
     const comic = body.comic;

@@ -1,21 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { requireAdmin } from "@/lib/api-auth";
 import { prisma } from "@/lib/db";
 
 const MAX_RESULTS = 20;
 
-/** Finds people by name or username (?search=) with the badges they have. Admins only. */
+const personSelect = {
+  id: true,
+  username: true,
+  fullname: true,
+  photo: true,
+  role: true,
+  isBanned: true,
+  badges: {
+    select: {
+      isApplied: true,
+      badgeDefinition: { select: { name: true, title: true, url: true } },
+    },
+  },
+} satisfies Prisma.UserSelect;
+
+/**
+ * Finds people by name or username (?search=) with the badges they have. Admins only.
+ * Banned people are left out unless ?banned=include; ?banned=only lists all of them, no search needed.
+ */
 export async function GET(request: NextRequest) {
   try {
     const guard = await requireAdmin();
     if (!guard.ok) return guard.response;
+
+    const banned = request.nextUrl.searchParams.get("banned");
+    if (banned === "only") {
+      const users = await prisma.user.findMany({
+        where: { isBanned: true },
+        select: personSelect,
+        // There's no ban date; the ban is normally the last change to the row, so this is roughly newest first
+        orderBy: { updatedAt: "desc" },
+      });
+      return NextResponse.json({ status: "success", data: users });
+    }
 
     const search = (request.nextUrl.searchParams.get("search") ?? "").trim().replace(/^@/, "").toLowerCase();
     if (!search) return NextResponse.json({ status: "success", data: [] });
 
     const matches = await prisma.user.findMany({
       where: {
-        isBanned: false,
+        ...(banned === "include" ? {} : { isBanned: false }),
         OR: [
           { username: { contains: search, mode: "insensitive" } },
           { fullname: { contains: search, mode: "insensitive" } },
@@ -38,18 +68,7 @@ export async function GET(request: NextRequest) {
 
     const users = await prisma.user.findMany({
       where: { id: { in: ids } },
-      select: {
-        id: true,
-        username: true,
-        fullname: true,
-        photo: true,
-        badges: {
-          select: {
-            isApplied: true,
-            badgeDefinition: { select: { name: true, title: true, url: true } },
-          },
-        },
-      },
+      select: personSelect,
     });
     users.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id));
 

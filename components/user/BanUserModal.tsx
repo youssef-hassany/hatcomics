@@ -6,6 +6,10 @@ import { useBanUserStore } from "@/store/userBanStore";
 import ConfirmModal from "../ui/ConfirmModal";
 import { toast } from "sonner";
 
+/** What a ban does, for the confirm dialogs. Keep in step with PATCH /api/user/management/[id]/ban. */
+export const BAN_EFFECTS =
+  "They won't be able to use HatComics until an admin removes the ban. Their posts, comic thoughts, reviews, roadmaps and comments are deleted for good and their points go back to 0.";
+
 export const BanUserModal: React.FC = () => {
   const { banUserId, setBanUserId } = useBanUserStore();
   const { mutateAsync, isPending: isLoading } = useBanUser();
@@ -25,7 +29,7 @@ export const BanUserModal: React.FC = () => {
       toast.success("User banned");
     } catch (error) {
       console.error("Failed to ban user:", error);
-      toast.error("Couldn't ban this user. Try again.");
+      toast.error(error instanceof Error ? error.message : "Couldn't ban this user. Try again.");
     }
   };
 
@@ -35,7 +39,7 @@ export const BanUserModal: React.FC = () => {
       onClose={handleClose}
       onConfirm={handleBanUser}
       title="Ban this user?"
-      description="They won't be able to use HatComics until an admin removes the ban."
+      description={BAN_EFFECTS}
       confirmLabel="Ban user"
       pendingLabel="Banning…"
       isPending={isLoading}

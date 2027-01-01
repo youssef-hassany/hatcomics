@@ -6,6 +6,10 @@ import { useBanUserStore } from "@/store/userBanStore";
 import ConfirmModal from "../ui/ConfirmModal";
 import { toast } from "sonner";
 
+/** What removing a ban does, for the confirm dialogs. */
+export const UNBAN_EFFECTS =
+  "They'll be able to use HatComics again. What the ban deleted, and their old points, don't come back.";
+
 export const UnBanUserModal: React.FC = () => {
   const { unbanUserId, setUnbanUserId } = useBanUserStore();
   const { mutateAsync, isPending: isLoading } = useUnBanUser();
@@ -25,7 +29,7 @@ export const UnBanUserModal: React.FC = () => {
       toast.success("Ban removed");
     } catch (error) {
       console.error("Failed to remove ban from user:", error);
-      toast.error("Couldn't remove the ban. Try again.");
+      toast.error(error instanceof Error ? error.message : "Couldn't remove the ban. Try again.");
     }
   };
 
@@ -35,7 +39,7 @@ export const UnBanUserModal: React.FC = () => {
       onClose={handleClose}
       onConfirm={handleUnBanUser}
       title="Remove the ban?"
-      description="They'll get full access to HatComics again."
+      description={UNBAN_EFFECTS}
       confirmLabel="Remove ban"
       pendingLabel="Removing…"
       isPending={isLoading}
