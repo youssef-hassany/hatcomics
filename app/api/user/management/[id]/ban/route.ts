@@ -1,59 +1,28 @@
-import { NoUserError } from "@/lib/utils";
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/api-auth";
 import { commentService } from "@/services/comment.service";
 import { postService } from "@/services/post.service";
 import { reviewService } from "@/services/review.service";
 import { roadmapService } from "@/services/roadmap.service";
 import { userService } from "@/services/user.service";
-import { auth } from "@clerk/nextjs/server";
-import { NextRequest, NextResponse } from "next/server";
 
+const fail = (status: number, message: string) =>
+  NextResponse.json({ status: "error", message }, { status });
+
+/** Bans a user, resets their points and deletes what they posted. Admins only; the owner can't be banned. */
 export async function PATCH(
-  request: NextRequest,
+  _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { userId } = await auth();
-    if (!userId) {
-      NoUserError();
-      return;
-    }
+    const guard = await requireAdmin();
+    if (!guard.ok) return guard.response;
 
     const { id } = await params;
-    if (!id) {
-      return NextResponse.json(
-        { status: "error", message: "Missing user id" },
-        { status: 401 }
-      );
-    }
-
     const userToBan = await userService.getUserById(id);
-    if (!userToBan) {
-      NoUserError();
-      return;
-    }
-
-    if (userToBan.role === "owner") {
-      return NextResponse.json(
-        { status: "error", message: "You can't ban me bro" },
-        { status: 401 }
-      );
-    }
-
-    const adminUser = await userService.getUserById(userId);
-    if (!adminUser) {
-      NoUserError();
-      return;
-    }
-
-    if (adminUser.role !== "owner" && adminUser.role !== "admin") {
-      return NextResponse.json(
-        {
-          status: "error",
-          message: "You are not authorized to do this operation",
-        },
-        { status: 401 }
-      );
-    }
+    if (!userToBan) return fail(404, "User not found");
+    if (userToBan.role === "owner") return fail(403, "You can't ban me bro");
+    if (userToBan.id === guard.userId) return fail(403, "You can't ban yourself.");
 
     await userService.banUser(id);
     await reviewService.deleteUserReviews(id);
@@ -61,18 +30,9 @@ export async function PATCH(
     await roadmapService.deleteUserRoadmaps(id);
     await commentService.deleteUserComments(id);
 
-    return NextResponse.json(
-      { status: "success", message: "User Banned Successfully" },
-      { status: 201 }
-    );
+    return NextResponse.json({ status: "success", message: "User Banned Successfully" });
   } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      {
-        status: "error",
-        message: `Internal Server Error: ${error}`,
-      },
-      { status: 500 }
-    );
+    console.error("PATCH /user/management/ban error:", error);
+    return fail(500, "Couldn't finish the ban. Check the banned list, then try again.");
   }
 }
