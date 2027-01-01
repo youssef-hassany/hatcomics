@@ -1,7 +1,7 @@
 "use client";
 
 import { useGetComicsList } from "@/hooks/comics/useGetComicsList";
-import React, { useEffect, useRef, useState } from "react";
+import React, { Suspense, useRef, useState } from "react";
 import { Book, Search, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ComicCardSkeleton from "@/components/comics/ComicCardSekelton";
@@ -10,7 +10,7 @@ import ComicFilterStrip from "@/components/comics/ComicFilterStrip";
 import PageHeader from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
 import { ComicPreview } from "@/types/Comic";
-import { useDebounce } from "@/hooks/common/useDebounce";
+import { useUrlParams, useUrlText } from "@/hooks/common/useUrlParams";
 import {
   ComicButton,
   ComicPanel,
@@ -24,32 +24,36 @@ import Pagination from "@/components/ui/Pagination";
 
 const PAGE_SIZE = 20;
 
-const StoredComicsPage = () => {
-  const [comicNameFilter, setComicNameFilter] = useState("");
-  const [characterFilter, setCharacterFilter] = useState("");
-  const [publisherFilter, setPublisherFilter] = useState("");
-  const [authorFilter, setAuthorFilter] = useState("");
-  const [beginnerFriendlyOnly, setBeginnerFriendlyOnly] = useState(false);
-  const [indieOnly, setIndieOnly] = useState(false);
-  const [arabicOnly, setArabicOnly] = useState(false);
-  const [longevityFilter, setLongevityFilter] = useState<
-    "short" | "medium" | "long" | undefined
-  >(undefined);
-  const [sortBy, setSortBy] = useState<
-    "A-Z" | "Z-A" | "rating" | "none" | undefined
-  >(undefined);
+const LENGTHS = ["short", "medium", "long"] as const;
+const SORTS = ["A-Z", "Z-A", "rating"] as const;
+
+/** Everything below the header. The page number, search, filters and order live in the address, so going back or sharing a link opens the same comics. */
+const ComicsBrowser = () => {
+  const [params, changeUrl] = useUrlParams();
+  // A different set of comics starts again from its first page
+  const setFilter = (key: string, value: string | undefined) => changeUrl({ [key]: value, page: null });
+
+  const name = params.get("name") ?? "";
+  const character = params.get("character") ?? "";
+  const publisher = params.get("publisher") ?? "";
+  const author = params.get("author") ?? "";
+  const beginnerFriendlyOnly = params.get("beginner") === "1";
+  const indieOnly = params.get("indie") === "1";
+  const arabicOnly = params.get("lang") === "ar";
+  const longevityFilter = LENGTHS.find((length) => length === params.get("length"));
+  const sortBy = SORTS.find((sort) => sort === params.get("sort"));
+
+  const [comicNameFilter, setComicNameFilter] = useUrlText(name, (text) => setFilter("name", text));
+  const [characterFilter, setCharacterFilter] = useUrlText(character, (text) => setFilter("character", text));
+  const [publisherFilter, setPublisherFilter] = useUrlText(publisher, (text) => setFilter("publisher", text));
+  const [authorFilter, setAuthorFilter] = useUrlText(author, (text) => setFilter("author", text));
   const [showFilters, setShowFilters] = useState(false);
 
-  const debouncedComicName = useDebounce(comicNameFilter, 500);
-  const debouncedCharacter = useDebounce(characterFilter, 500);
-  const debouncedPublisher = useDebounce(publisherFilter, 500);
-  const debouncedAuthor = useDebounce(authorFilter, 500);
-
   const filters = {
-    name: debouncedComicName || undefined,
-    character: debouncedCharacter || undefined,
-    publisher: debouncedPublisher || undefined,
-    author: debouncedAuthor || undefined,
+    name: name || undefined,
+    character: character || undefined,
+    publisher: publisher || undefined,
+    author: author || undefined,
     isBeginnerFriendly: beginnerFriendlyOnly || undefined,
     isIndie: indieOnly || undefined,
     longevity: longevityFilter,
@@ -61,17 +65,16 @@ const StoredComicsPage = () => {
 
   // Pagination. The API returns every match (it filters and sorts some
   // fields in memory), so pages are sliced here.
-  const [page, setPage] = useState(1);
+  const pageInUrl = Number(params.get("page"));
+  const page = Number.isInteger(pageInUrl) && pageInUrl > 0 ? pageInUrl : 1;
   const resultsRef = useRef<HTMLDivElement>(null);
-  const filtersKey = JSON.stringify(filters);
-  useEffect(() => setPage(1), [filtersKey]);
 
   const totalPages = Math.max(1, Math.ceil((comicsList?.length ?? 0) / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageComics = comicsList?.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE) ?? [];
 
   const goToPage = (next: number) => {
-    setPage(next);
+    changeUrl({ page: next > 1 ? next : null }, { push: true });
     resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
@@ -80,11 +83,18 @@ const StoredComicsPage = () => {
     setCharacterFilter("");
     setPublisherFilter("");
     setAuthorFilter("");
-    setBeginnerFriendlyOnly(false);
-    setIndieOnly(false);
-    setArabicOnly(false);
-    setLongevityFilter(undefined);
-    setSortBy(undefined);
+    changeUrl({
+      name: null,
+      character: null,
+      publisher: null,
+      author: null,
+      beginner: null,
+      indie: null,
+      lang: null,
+      length: null,
+      sort: null,
+      page: null,
+    });
   };
 
   const hasActiveFilters =
@@ -102,13 +112,7 @@ const StoredComicsPage = () => {
   const panelFilterCount = [publisherFilter, authorFilter, characterFilter].filter(Boolean).length;
 
   return (
-    <div className="min-h-screen bg-[#101014]">
-      <PageHeader
-        Icon={Book}
-        title="Comics"
-        description="Browse every comic our community has added to the collection."
-      />
-
+    <>
       {/* Toolbar */}
       <HalftoneSection variant="ink" width="7xl" className="py-5 sm:py-8">
         <div className="flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end">
@@ -128,9 +132,7 @@ const StoredComicsPage = () => {
               aria-label="Series length"
               className="max-sm:py-1.5 max-sm:pl-3 max-sm:pr-9 max-sm:text-base"
               value={longevityFilter || ""}
-              onChange={(e) =>
-                setLongevityFilter((e.target.value || undefined) as typeof longevityFilter)
-              }
+              onChange={(e) => setFilter("length", e.target.value)}
             >
               <option value="">Any length</option>
               <option value="short">Short (1-12 issues)</option>
@@ -141,14 +143,7 @@ const StoredComicsPage = () => {
               aria-label="Sort comics"
               className="max-sm:py-1.5 max-sm:pl-3 max-sm:pr-9 max-sm:text-base"
               value={sortBy || "none"}
-              onChange={(e) => {
-                const value = e.target.value;
-                setSortBy(
-                  value === "none"
-                    ? undefined
-                    : (value as "A-Z" | "Z-A" | "rating")
-                );
-              }}
+              onChange={(e) => setFilter("sort", e.target.value === "none" ? undefined : e.target.value)}
             >
               <option value="none">{comicNameFilter.trim() ? "Best match" : "Default order"}</option>
               <option value="A-Z">Title (A-Z)</option>
@@ -160,9 +155,9 @@ const StoredComicsPage = () => {
 
         <div className="mt-4 sm:mt-6">
           <ComicFilterStrip
-            beginnerFriendly={{ active: beginnerFriendlyOnly, onChange: setBeginnerFriendlyOnly }}
-            indie={{ active: indieOnly, onChange: setIndieOnly }}
-            arabic={{ active: arabicOnly, onChange: setArabicOnly }}
+            beginnerFriendly={{ active: beginnerFriendlyOnly, onChange: (on) => setFilter("beginner", on ? "1" : undefined) }}
+            indie={{ active: indieOnly, onChange: (on) => setFilter("indie", on ? "1" : undefined) }}
+            arabic={{ active: arabicOnly, onChange: (on) => setFilter("lang", on ? "ar" : undefined) }}
             more={{
               panelId: "comic-filters",
               open: showFilters,
@@ -291,8 +286,22 @@ const StoredComicsPage = () => {
           </>
         )}
       </HalftoneSection>
-    </div>
+    </>
   );
 };
+
+const StoredComicsPage = () => (
+  <div className="min-h-screen bg-[#101014]">
+    <PageHeader
+      Icon={Book}
+      title="Comics"
+      description="Browse every comic our community has added to the collection."
+    />
+    {/* useSearchParams needs a Suspense boundary */}
+    <Suspense>
+      <ComicsBrowser />
+    </Suspense>
+  </div>
+);
 
 export default StoredComicsPage;
