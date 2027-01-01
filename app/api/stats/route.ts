@@ -1,41 +1,43 @@
+import { NextRequest, NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/api-auth";
 import { prisma } from "@/lib/db";
-import { auth } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
 
-export async function GET() {
+/** Midnight UTC, `daysAgo` days back. */
+const utcMidnight = (daysAgo: number) => {
+  const now = new Date();
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - daysAgo));
+};
+
+/**
+ * Site numbers for the dashboard. Admins only. ?today= and ?yesterday= say when those
+ * days began for the person looking, since the server's midnight isn't theirs.
+ */
+export async function GET(request: NextRequest) {
   try {
-    const { userId } = await auth();
+    const guard = await requireAdmin();
+    if (!guard.ok) return guard.response;
 
-    const user = await prisma.user.findFirst({
-      where: { id: userId! },
-    });
-
-    if (!user || (user.role !== "owner" && user.role !== "admin")) {
-      return NextResponse.json(
-        { status: "fail", message: "You are not authorized to get this data" },
-        { status: 401 }
-      );
-    }
-
-    const usersNum = await prisma.user.count();
-    const reviewsNum = await prisma.review.count();
-    const postsNum = await prisma.post.count({ where: { isDraft: false } });
-
-    const data = {
-      usersNum,
-      reviewsNum,
-      postsNum,
+    const day = (key: string, fallback: Date) => {
+      const date = new Date(request.nextUrl.searchParams.get(key) ?? "");
+      return Number.isNaN(date.getTime()) ? fallback : date;
     };
+    const today = day("today", utcMidnight(0));
+    const yesterday = day("yesterday", utcMidnight(1));
 
-    return NextResponse.json(
-      { status: "success", data: data },
-      { status: 200 }
-    );
+    const [usersNum, reviewsNum, postsNum, joinedToday, joinedYesterday] = await Promise.all([
+      prisma.user.count(),
+      prisma.review.count(),
+      prisma.post.count({ where: { isDraft: false } }),
+      prisma.user.count({ where: { createdAt: { gte: today } } }),
+      prisma.user.count({ where: { createdAt: { gte: yesterday, lt: today } } }),
+    ]);
+
+    return NextResponse.json({
+      status: "success",
+      data: { usersNum, reviewsNum, postsNum, joinedToday, joinedYesterday },
+    });
   } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { status: "error", message: "Internal server error" },
-      { status: 500 }
-    );
+    console.error("GET /stats error:", error);
+    return NextResponse.json({ status: "error", message: "Internal server error" }, { status: 500 });
   }
 }
