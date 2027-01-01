@@ -68,6 +68,9 @@ export default clerkMiddleware(async (auth, req) => {
   const isSpecificRoadmap = /^\/roadmaps\/[^\/]+$/.test(pathname);
   const isSpecificThought = /^\/comic-thoughts\/[^\/]+$/.test(pathname);
 
+  // Reading stats are made to be shared, and link previews are fetched signed out
+  const isReadingStats = /^\/profile\/[^\/]+\/stats$/.test(pathname);
+
   // Check if the current path is a protected route
   const isProtectedRoute = protectedRoutes.some((route) => {
     if (route === "/posts" || route === "/comics") {
@@ -86,7 +89,8 @@ export default clerkMiddleware(async (auth, req) => {
     !isSpecificComic &&
     !isSpecificReview &&
     !isSpecificRoadmap &&
-    !isSpecificThought
+    !isSpecificThought &&
+    !isReadingStats
   ) {
     return NextResponse.redirect(new URL("/", req.url));
   }
