@@ -9,7 +9,7 @@ import { userService } from "@/services/user.service";
 const fail = (status: number, message: string) =>
   NextResponse.json({ status: "error", message }, { status });
 
-/** Bans a user, resets their points and deletes what they posted. Admins only; the owner can't be banned. */
+/** Bans a user, resets their points and deletes what they posted. Admins only; only the owner can ban an admin, and the owner can't be banned. */
 export async function PATCH(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -23,6 +23,7 @@ export async function PATCH(
     if (!userToBan) return fail(404, "User not found");
     if (userToBan.role === "owner") return fail(403, "You can't ban me bro");
     if (userToBan.id === guard.userId) return fail(403, "You can't ban yourself.");
+    if (userToBan.role === "admin" && guard.role !== "owner") return fail(403, "Only the owner can ban an admin.");
 
     await userService.banUser(id);
     await reviewService.deleteUserReviews(id);

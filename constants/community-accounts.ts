@@ -72,18 +72,6 @@ export const communityAccounts = [
     verified: true,
   },
   {
-    id: 12,
-    name: "Wolverine Comics",
-    type: "translator",
-    description:
-      "قناة عراقية متخصصة في ترجمة ونشر أحدث أعداد الكوميكس والقصص المصورة، من ترجمة فريق سولاريس وولفرين",
-    platform: "Telegram",
-    followers: "850+",
-    avatar: "/wolverine-comics.jpg",
-    link: "https://t.me/Wolverine8_comics",
-    verified: true,
-  },
-  {
     id: 3,
     name: "Qusaiwahidthani",
     type: "social_media",

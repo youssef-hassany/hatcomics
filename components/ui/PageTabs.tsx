@@ -66,7 +66,7 @@ export function PageTabs<T extends string>({
       aria-label={label}
       // Equal columns on phones (rows of three once there are more than four), natural widths from sm up
       style={{ gridTemplateColumns: `repeat(${tabs.length > 4 ? 3 : tabs.length}, minmax(0, 1fr))` }}
-      className={cn("grid gap-3 sm:flex sm:gap-4", className)}
+      className={cn("grid gap-3 sm:flex sm:flex-wrap sm:gap-4", className)}
     >
       {tabs.map(({ id, label: tabLabel, Icon }, index) => {
         const selected = id === active;

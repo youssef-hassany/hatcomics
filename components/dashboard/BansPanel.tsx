@@ -3,55 +3,23 @@
 import React, { useState } from "react";
 import { Search } from "lucide-react";
 import { toast } from "sonner";
-import Avatar from "@/components/ui/avatar";
+import { LoadingRows, Note, PersonRow } from "@/components/dashboard/PersonRow";
 import { Button } from "@/components/ui/button";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import { Input } from "@/components/ui/Input";
-import { FormMessage, HalftoneSection, Skeleton, display } from "@/components/ui/comic";
+import { FormMessage, HalftoneSection, display } from "@/components/ui/comic";
 import { BAN_EFFECTS } from "@/components/user/BanUserModal";
 import { UNBAN_EFFECTS } from "@/components/user/UnBanUserModal";
 import { useDebounce } from "@/hooks/common/useDebounce";
 import { useBanUser } from "@/hooks/user/useBanUser";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
-import { useGetBannedUsers, useSearchUsersToBan, type ManagedUser } from "@/hooks/user/useManagedUsers";
+import { useGetBannedUsers, useSearchManagedUsers, type ManagedUser } from "@/hooks/user/useManagedUsers";
 import { useUnBanUser } from "@/hooks/user/useUnBanUser";
+import { ROLES } from "@/lib/roles";
 
 const heading = `${display.className} text-3xl tracking-wide`;
 
-const Note = ({ children }: { children: React.ReactNode }) => (
-  <p className="border-2 border-dashed border-zinc-700 p-5 text-base font-medium text-zinc-400">{children}</p>
-);
-
-const LoadingRows = () => (
-  <div className="space-y-4">
-    <Skeleton className="h-20" />
-    <Skeleton className="h-20" />
-  </div>
-);
-
-/** One person, with their ban or unban button (or why there isn't one) on the right. */
-const PersonRow = ({ person, children }: { person: ManagedUser; children: React.ReactNode }) => (
-  <li className="flex items-center gap-4 border-[3px] border-zinc-700 bg-zinc-900 p-3 sm:p-4">
-    <Avatar
-      username={person.username}
-      url={person.photo}
-      badges={person.badges}
-      width={48}
-      height={48}
-      className="h-12 w-12"
-    />
-    <div className="min-w-0 flex-1">
-      <p dir="auto" className="truncate font-bold text-zinc-100">
-        {person.fullname}
-      </p>
-      <p className="truncate text-sm font-medium text-zinc-400">
-        @{person.username}
-        {person.role !== "user" && ` · ${person.role.replace(/_/g, " ")}`}
-      </p>
-    </div>
-    <div className="shrink-0">{children}</div>
-  </li>
-);
+const roleNote = ({ role }: ManagedUser) => (role === "user" ? undefined : ROLES[role].label);
 
 /** Dashboard tab: find someone and ban them, see who is banned and let them back in. */
 const BansPanel = () => {
@@ -60,7 +28,7 @@ const BansPanel = () => {
 
   const [query, setQuery] = useState("");
   const search = useDebounce(query.trim(), 300);
-  const people = useSearchUsersToBan(search);
+  const people = useSearchManagedUsers(search);
 
   const { mutate: ban, isPending: isBanning } = useBanUser();
   const { mutate: unban, isPending: isUnbanning } = useUnBanUser();
@@ -103,6 +71,9 @@ const BansPanel = () => {
     if (person.isBanned) return unbanButton(person);
     if (person.id === me?.id) return <span className="font-semibold text-zinc-400">You</span>;
     if (person.role === "owner") return <span className="font-semibold text-zinc-400">Can&apos;t be banned</span>;
+    if (person.role === "admin" && me?.role !== "owner") {
+      return <span className="font-semibold text-zinc-400">Owner only</span>;
+    }
     return (
       <Button
         type="button"
@@ -143,7 +114,7 @@ const BansPanel = () => {
             ) : (
               <ul className="space-y-4">
                 {people.data.map((person) => (
-                  <PersonRow key={person.id} person={person}>
+                  <PersonRow key={person.id} person={person} note={roleNote(person)}>
                     {searchAction(person)}
                   </PersonRow>
                 ))}
@@ -168,7 +139,7 @@ const BansPanel = () => {
         ) : (
           <ul className="space-y-4">
             {banned.data.map((person) => (
-              <PersonRow key={person.id} person={person}>
+              <PersonRow key={person.id} person={person} note={roleNote(person)}>
                 {unbanButton(person)}
               </PersonRow>
             ))}
