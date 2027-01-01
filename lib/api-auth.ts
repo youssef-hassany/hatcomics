@@ -3,11 +3,11 @@ import type { Role } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 
-type Guard =
-  | { ok: true; userId: string }
-  | { ok: false; response: NextResponse };
+type Denied = { ok: false; response: NextResponse };
+type Guard = { ok: true; userId: string } | Denied;
+type RoleGuard = { ok: true; userId: string; role: Role } | Denied;
 
-const deny = (status: 401 | 403, message: string): Guard => ({
+const deny = (status: 401 | 403, message: string): Denied => ({
   ok: false,
   response: NextResponse.json({ status: "error", message }, { status }),
 });
@@ -19,7 +19,7 @@ export async function requireSignedIn(): Promise<Guard> {
   return { ok: true, userId };
 }
 
-async function requireRole(roles: Role[], message: string): Promise<Guard> {
+async function requireRole(roles: Role[], message: string): Promise<RoleGuard> {
   const { userId } = await auth();
   if (!userId) return deny(401, "Sign in to do this.");
 
@@ -28,7 +28,7 @@ async function requireRole(roles: Role[], message: string): Promise<Guard> {
     select: { id: true, role: true, isBanned: true },
   });
   if (!user || user.isBanned || !roles.includes(user.role)) return deny(403, message);
-  return { ok: true, userId: user.id };
+  return { ok: true, userId: user.id, role: user.role };
 }
 
 /** Allow only admins and the owner. */

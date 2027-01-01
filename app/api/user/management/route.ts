@@ -22,7 +22,8 @@ const personSelect = {
 
 /**
  * Finds people by name or username (?search=) with the badges they have. Admins only.
- * Banned people are left out unless ?banned=include; ?banned=only lists all of them, no search needed.
+ * Banned people are left out unless ?banned=include.
+ * Two lists need no search: ?banned=only is everyone banned, ?role=any everyone with a role besides "user".
  */
 export async function GET(request: NextRequest) {
   try {
@@ -36,6 +37,15 @@ export async function GET(request: NextRequest) {
         select: personSelect,
         // There's no ban date; the ban is normally the last change to the row, so this is roughly newest first
         orderBy: { updatedAt: "desc" },
+      });
+      return NextResponse.json({ status: "success", data: users });
+    }
+
+    if (request.nextUrl.searchParams.get("role") === "any") {
+      const users = await prisma.user.findMany({
+        where: { role: { not: "user" } },
+        select: personSelect,
+        orderBy: [{ role: "asc" }, { username: "asc" }], // owner first, then admins (the enum's order)
       });
       return NextResponse.json({ status: "success", data: users });
     }
