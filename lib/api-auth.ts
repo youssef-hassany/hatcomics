@@ -25,9 +25,9 @@ async function requireRole(roles: Role[], message: string): Promise<Guard> {
 
   const user = await prisma.user.findUnique({
     where: { clerkId: userId },
-    select: { id: true, role: true },
+    select: { id: true, role: true, isBanned: true },
   });
-  if (!user || !roles.includes(user.role)) return deny(403, message);
+  if (!user || user.isBanned || !roles.includes(user.role)) return deny(403, message);
   return { ok: true, userId: user.id };
 }
 

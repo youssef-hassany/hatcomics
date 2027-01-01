@@ -56,7 +56,7 @@ export async function createComic(data: CreateComicData) {
       throw new Error("User not found in database");
     }
 
-    if (user.role !== "admin" && user.role !== "owner") {
+    if (user.isBanned || (user.role !== "admin" && user.role !== "owner")) {
       throw new Error("Access Denied");
     }
 
@@ -116,7 +116,7 @@ export async function createComicFromFormData(formData: FormData) {
       throw new Error("User not found in database");
     }
 
-    if (user.role !== "admin" && user.role !== "owner") {
+    if (user.isBanned || (user.role !== "admin" && user.role !== "owner")) {
       throw new Error("Access Denied");
     }
 
@@ -217,7 +217,7 @@ export async function updateComic(data: UpdateComicData) {
       throw new Error("User not found in database");
     }
 
-    if (user.role !== "admin" && user.role !== "owner") {
+    if (user.isBanned || (user.role !== "admin" && user.role !== "owner")) {
       throw new Error("Access Denied");
     }
 
@@ -330,7 +330,7 @@ export async function updateComicFromFormData(formData: FormData) {
       throw new Error("User not found in database");
     }
 
-    if (user.role !== "admin" && user.role !== "owner") {
+    if (user.isBanned || (user.role !== "admin" && user.role !== "owner")) {
       throw new Error("Access Denied");
     }
 

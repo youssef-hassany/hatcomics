@@ -1,9 +1,34 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { prisma } from "@/lib/db";
+
+/**
+ * Whether this request would change something through the API. Turning push off stays
+ * open to everyone, so a banned account can still stop its notifications.
+ */
+const changesData = ({ method, nextUrl: { pathname } }: NextRequest) =>
+  pathname.startsWith("/api/") &&
+  !["GET", "HEAD", "OPTIONS"].includes(method) &&
+  !(method === "DELETE" && pathname === "/api/push/subscribe");
 
 export default clerkMiddleware(async (auth, req) => {
   const { userId } = await auth();
   const { pathname } = req.nextUrl;
+
+  // Banned accounts can't change anything. Checked here so every API route is covered,
+  // and before the bot check below, which anyone can pass by faking a user agent.
+  if (userId && changesData(req)) {
+    const user = await prisma.user.findUnique({
+      where: { clerkId: userId },
+      select: { isBanned: true },
+    });
+    if (user?.isBanned) {
+      return NextResponse.json(
+        { status: "error", message: "Your account is banned." },
+        { status: 403 }
+      );
+    }
+  }
 
   // Allow AdSense bots
   const userAgent = req.headers.get("user-agent") || "";
@@ -81,6 +106,7 @@ export default clerkMiddleware(async (auth, req) => {
 });
 
 export const config = {
+  runtime: "nodejs", // Prisma needs Node
   matcher: [
     "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
   ],
