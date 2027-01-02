@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
 import { appliedBadgesSql } from "@/lib/badges-sql";
 import { ServiceError } from "@/lib/errors";
+import { decodeTimeCursor, encodeTimeCursor } from "@/lib/time-cursor";
 import type { FollowKind, FollowListUser } from "@/types/User";
 
 const PAGE_SIZE = 20;
@@ -12,11 +13,9 @@ const COLUMNS = {
   following: { owner: Prisma.sql`f."followerId"`, person: Prisma.sql`f."followingId"` },
 };
 
-/** A page continues after its last follow: when it happened, and its id to settle ties. */
 function afterCursor(cursor: string) {
-  const [, at, id] = cursor.match(/^(\d{4}-\d\d-\d\dT[\d:.]+Z)_(\w+)$/) ?? [];
-  if (!id || Number.isNaN(Date.parse(at))) throw new ServiceError(400, "Bad cursor");
-  return Prisma.sql`AND (f."createdAt", f.id) < (${at}::timestamp, ${id})`; // the column holds UTC
+  const { at, id } = decodeTimeCursor(cursor);
+  return Prisma.sql`AND (f."createdAt", f.id) < (${at.toISOString()}::timestamp, ${id})`; // the column holds UTC
 }
 
 type Row = Omit<FollowListUser, "followedAt"> & { followedAt: Date; followId?: string };
@@ -58,7 +57,7 @@ export async function listFollows(
   const page = rows.slice(0, PAGE_SIZE);
   const last = page.at(-1);
   const nextCursor =
-    rows.length > PAGE_SIZE && last ? `${last.followedAt.toISOString()}_${last.followId}` : null;
+    rows.length > PAGE_SIZE && last?.followId ? encodeTimeCursor(last.followedAt, last.followId) : null;
   for (const row of page) delete row.followId;
   return { users: page, nextCursor };
 }

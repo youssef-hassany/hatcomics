@@ -31,6 +31,8 @@ export function useTabParam<T extends string>(tabs: readonly PageTab<T>[]) {
   return [active, select] as const;
 }
 
+const columnsOnPhones = (tabs: number) => (tabs > 6 ? 2 : tabs > 4 ? 3 : tabs);
+
 /** Big comic-style tab buttons (WAI-ARIA tabs: arrow keys move between them). */
 export function PageTabs<T extends string>({
   tabs,
@@ -64,8 +66,8 @@ export function PageTabs<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      // Equal columns on phones (rows of three once there are more than four), natural widths from sm up
-      style={{ gridTemplateColumns: `repeat(${tabs.length > 4 ? 3 : tabs.length}, minmax(0, 1fr))` }}
+      // Equal columns on phones (rows of three for five or six tabs, of two for more), natural widths from sm up
+      style={{ gridTemplateColumns: `repeat(${columnsOnPhones(tabs.length)}, minmax(0, 1fr))` }}
       className={cn("grid gap-3 sm:flex sm:flex-wrap sm:gap-4", className)}
     >
       {tabs.map(({ id, label: tabLabel, Icon }, index) => {
