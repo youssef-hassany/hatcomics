@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Keyboard } from "swiper/modules";
@@ -17,45 +17,32 @@ interface ImageSliderModalProps {
 const navButton =
   "absolute z-10 border-2 border-black bg-zinc-100 p-2 text-black shadow-[3px_3px_0_0_#ea580c] hover:bg-yellow-300 focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300";
 
-export const ImageSliderModal: React.FC<ImageSliderModalProps> = ({
-  isOpen,
-  onClose,
-  attachments,
-  initialSlide = 0,
-}) => {
-  // Close on Escape while open.
+/** Full-screen image viewer. Only there while open, so its images load then. */
+export const ImageSliderModal: React.FC<ImageSliderModalProps> = ({ isOpen, ...viewer }) =>
+  isOpen && viewer.attachments?.length > 0 ? <ImageViewer {...viewer} /> : null;
+
+const ImageViewer = ({ onClose, attachments, initialSlide = 0 }: Omit<ImageSliderModalProps, "isOpen">) => {
+  const [current, setCurrent] = useState(initialSlide);
+
+  // Close on Escape
   useEffect(() => {
-    if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isOpen, onClose]);
-
-  if (
-    typeof window === "undefined" ||
-    !attachments ||
-    attachments.length === 0
-  ) {
-    return null;
-  }
+  }, [onClose]);
 
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Image viewer"
-      aria-hidden={!isOpen}
-      className={`fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-200 motion-reduce:transition-none ${
-        isOpen ? "visible bg-black/90" : "invisible bg-transparent"
-      }`}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90"
       onClick={onClose}
     >
       <div
-        className={`relative mx-4 h-full max-h-[90vh] w-full max-w-6xl transition-opacity duration-200 motion-reduce:transition-none ${
-          isOpen ? "opacity-100" : "opacity-0"
-        }`}
+        className="relative mx-4 h-full max-h-[90vh] w-full max-w-6xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
@@ -71,7 +58,7 @@ export const ImageSliderModal: React.FC<ImageSliderModalProps> = ({
         {/* Counter */}
         {attachments.length > 1 && (
           <div className="absolute left-4 top-4 z-10 border-2 border-black bg-yellow-300 px-3 py-0.5 text-sm font-bold text-black">
-            <span id="current-slide">1</span> / {attachments.length}
+            {current + 1} / {attachments.length}
           </div>
         )}
 
@@ -97,15 +84,7 @@ export const ImageSliderModal: React.FC<ImageSliderModalProps> = ({
           slidesPerView={1}
           loop={attachments.length > 1}
           className="w-full h-full"
-          onSlideChange={(swiper) => {
-            const currentSlideElement =
-              document.getElementById("current-slide");
-            if (currentSlideElement) {
-              currentSlideElement.textContent = (
-                swiper.realIndex + 1
-              ).toString();
-            }
-          }}
+          onSlideChange={(swiper) => setCurrent(swiper.realIndex)}
         >
           {attachments.map((attachment, index) => (
             <SwiperSlide

@@ -1,4 +1,5 @@
-import { uploadImageToR2FromServer } from "@/lib/upload-media";
+import { MAX_COMMENT_IMAGES } from "@/constants/media";
+import { imagesIn, imagesProblem, uploadImages } from "@/lib/upload-media";
 import { NoUserError } from "@/lib/utils";
 import { commentService } from "@/services/comment.service";
 import { notificationService } from "@/services/notification.service";
@@ -24,7 +25,12 @@ export async function POST(
 
     const content = formData.get("content") as string;
     const contentType = formData.get("contentType") as ContentType;
-    const attachment = formData.get("attachment") as File;
+    // "attachment" is the mobile app's single image
+    const images = imagesIn(formData, "attachments", "attachment");
+    const problem = imagesProblem(images, MAX_COMMENT_IMAGES);
+    if (problem) {
+      return NextResponse.json({ status: "error", message: problem }, { status: 400 });
+    }
 
     if (!(await postService.acceptsReactions(contentType, contentId))) {
       return NextResponse.json(
@@ -33,19 +39,11 @@ export async function POST(
       );
     }
 
-    let attachmentUrl;
-
-    if (attachment) {
-      const { fileUrl } = await uploadImageToR2FromServer(
-        attachment,
-        "comment-images"
-      );
-      attachmentUrl = fileUrl;
-    }
+    const attachments = await uploadImages(images, "comment-images");
 
     const reply = await commentService.createComment({
       content,
-      attachmentUrl: attachmentUrl,
+      attachments,
       userId: userId!,
       contentId: contentId,
       replyTo: commentId,

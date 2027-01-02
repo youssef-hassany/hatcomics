@@ -2,12 +2,15 @@ import { prisma } from "@/lib/db";
 import { ContentType } from "@/types/Common";
 import { appliedBadges } from "@/lib/badges";
 import { visibleTo } from "@/lib/post-visibility";
+import { removeMedia } from "@/lib/media";
+import { mediaService } from "@/services/media.service";
 
 interface CommentMutationParams {
   contentType: ContentType;
   contentId: string;
   content: string;
-  attachmentUrl?: string;
+  /** Image URLs, up to 4. */
+  attachments?: string[];
   userId: string;
   replyTo?: string;
 }
@@ -114,7 +117,7 @@ class CommentService {
   }
 
   async createComment(params: CommentMutationParams) {
-    const { content, contentType, attachmentUrl, userId, contentId, replyTo } =
+    const { content, contentType, attachments = [], userId, contentId, replyTo } =
       params;
     const fieldName =
       contentType === "thought" ? "postId" : (`${contentType}Id` as const);
@@ -122,7 +125,8 @@ class CommentService {
     return await prisma.comment.create({
       data: {
         content,
-        attachment: attachmentUrl,
+        attachment: attachments[0], // all that the mobile app reads
+        attachments,
         [fieldName]: contentId,
         userId,
         replyTo,
@@ -161,11 +165,13 @@ class CommentService {
   }
 
   async deleteUserComments(userId: string) {
+    const media = await mediaService.ofComments({ userId });
     await prisma.comment.deleteMany({
       where: {
         userId,
       },
     });
+    removeMedia(media);
   }
 }
 

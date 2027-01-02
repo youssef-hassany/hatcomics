@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/db";
 import { uploadImageToR2FromServer } from "@/lib/upload-media";
+import { removeMedia } from "@/lib/media";
+import { mediaService } from "@/services/media.service";
 import { notificationService } from "@/services/notification.service";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
@@ -203,10 +205,12 @@ export async function DELETE(
       );
     }
 
-    // Delete the comment
+    // Delete the comment, and the images in it and its replies
+    const media = await mediaService.ofComments({ id });
     await prisma.comment.delete({
       where: { id },
     });
+    removeMedia(media);
 
     return NextResponse.json({
       status: "success",

@@ -2,8 +2,11 @@
 
 import { useCreateComment } from "@/hooks/comments/useCreateComment";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
-import { Image as ImageIcon, Send, X } from "lucide-react";
-import { useState, useRef } from "react";
+import { Send } from "lucide-react";
+import { useState } from "react";
+import { MAX_COMMENT_IMAGES } from "@/constants/media";
+import { useImagePicker } from "@/hooks/common/useImagePicker";
+import ImageField from "../common/ImageField";
 import { Button } from "../ui/button";
 import ComponentProtector from "../common/ComponentProtector";
 import { ContentType } from "@/types/Common";
@@ -25,9 +28,7 @@ const AddCommentForm = ({
   addReply = false,
 }: AddCommentFormProps) => {
   const [content, setContent] = useState("");
-  const [attachment, setAttachment] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
+  const picker = useImagePicker(MAX_COMMENT_IMAGES);
 
   const { data: loggedInUser } = useGetLoggedInUser();
   const createCommentMutation = useCreateComment();
@@ -39,9 +40,7 @@ const AddCommentForm = ({
 
     const formData = new FormData();
     formData.append("content", content);
-    if (attachment) {
-      formData.append("attachment", attachment);
-    }
+    picker.images.forEach(({ file }) => formData.append("attachments", file));
     formData.append("contentType", type);
 
     try {
@@ -52,30 +51,9 @@ const AddCommentForm = ({
         type,
       });
       setContent("");
-      setAttachment(null);
-      setPreviewUrl(null);
+      picker.clear();
     } catch (error) {
       console.error("Failed to create comment:", error);
-    }
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setAttachment(file);
-      const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
-    }
-  };
-
-  const removeAttachment = () => {
-    setAttachment(null);
-    if (previewUrl) {
-      URL.revokeObjectURL(previewUrl);
-      setPreviewUrl(null);
-    }
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
     }
   };
 
@@ -121,47 +99,14 @@ const AddCommentForm = ({
           className={addReply ? "min-h-[80px] text-base" : "min-h-[100px]"}
         />
 
-        {/* Attachment preview */}
-        {previewUrl && (
-          <div className="relative w-fit">
-            <img
-              src={previewUrl}
-              alt="Attachment preview"
-              className={`h-auto w-auto border-[3px] border-black object-cover ${
-                addReply ? "max-h-32" : "max-h-48"
-              }`}
-            />
-            <button
-              type="button"
-              onClick={removeAttachment}
-              aria-label="Remove image"
-              className="absolute -right-3 -top-3 border-2 border-black bg-red-600 p-1 text-white shadow-[2px_2px_0_0_#000] focus-visible:outline focus-visible:outline-4 focus-visible:outline-yellow-300"
-            >
-              <X className="h-4 w-4" strokeWidth={3} />
-            </button>
-          </div>
-        )}
-
-        <div className="flex items-center justify-between gap-3">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => fileInputRef.current?.click()}
-            className="px-3 py-0.5 text-base"
-          >
-            <ImageIcon className="h-4 w-4" aria-hidden="true" />
-            <span className={addReply ? "hidden lg:inline" : "hidden sm:inline"}>
-              Add image
-            </span>
-          </Button>
-
+        <ImageField
+          urls={picker.images.map(({ url }) => url)}
+          max={MAX_COMMENT_IMAGES}
+          onAdd={picker.add}
+          onRemove={picker.remove}
+          disabled={createCommentMutation.isPending}
+          compact={addReply}
+        >
           <Button
             type="submit"
             disabled={!content.trim()}
@@ -172,7 +117,7 @@ const AddCommentForm = ({
             {!createCommentMutation.isPending && <Send className="h-4 w-4" aria-hidden="true" />}
             {addReply ? "Reply" : "Post comment"}
           </Button>
-        </div>
+        </ImageField>
       </form>
     </ComponentProtector>
   );

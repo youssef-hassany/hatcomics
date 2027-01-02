@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/db";
-import { uploadImageToR2FromServer } from "@/lib/upload-media";
+import { MAX_THOUGHT_IMAGES } from "@/constants/media";
+import { removeMedia } from "@/lib/media";
+import { imagesIn, imagesProblem, uploadImages } from "@/lib/upload-media";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import paginate from "@/lib/pagination";
@@ -124,7 +126,7 @@ export async function POST(
     }
 
     const formData = await request.formData();
-    const images = formData.getAll("images") as File[];
+    const images = imagesIn(formData, "images");
     const content = formData.get("content") as string;
     const hasSpoiler = formData.get("hasSpoiler");
     // Optional: which release (issue, volume...) the thought is about
@@ -145,31 +147,12 @@ export async function POST(
       }
     }
 
-    // Validate max 4 images upfront
-    if (images && images.length > 4) {
-      return NextResponse.json(
-        { status: "error", message: "Maximum 4 images allowed" },
-        { status: 400 }
-      );
+    const problem = imagesProblem(images, MAX_THOUGHT_IMAGES);
+    if (problem) {
+      return NextResponse.json({ status: "error", message: problem }, { status: 400 });
     }
 
-    // Filter valid images
-    const validImages = images.filter(
-      (image) => image instanceof File && image.size > 0
-    );
-
-    // Upload all images in parallel instead of sequentially
-    const imageUploadPromises = validImages.map((image) =>
-      uploadImageToR2FromServer(image, "thoughts").catch((error) => {
-        console.error("Error uploading image:", error);
-        return null; // Return null for failed uploads
-      })
-    );
-
-    const uploadResults = await Promise.all(imageUploadPromises);
-    const imageUrls = uploadResults
-      .filter((result) => result !== null)
-      .map((result) => result!.fileUrl);
+    const imageUrls = await uploadImages(images, "thoughts");
 
     // Use a transaction to combine user fetch, post creation, and user update
     const result = await prisma.$transaction(async (tx) => {
@@ -204,6 +187,9 @@ export async function POST(
       ]);
 
       return newPost;
+    }).catch((error) => {
+      removeMedia(imageUrls);
+      throw error;
     });
 
     announce(`/comic-thoughts/${result.id}`);

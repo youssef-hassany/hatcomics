@@ -8,7 +8,7 @@ import { CaptionBox, HalftoneSection, SectionHeading } from "@/components/ui/com
 import { useGetBookClubThoughts } from "@/hooks/book-club/useGetBookClubThoughts";
 import { useParams, useSearchParams } from "next/navigation";
 import ThoughtCard from "@/components/book-club/ThoughtCard";
-import CreateThoughtForm from "@/components/book-club/CreateThoughtForm";
+import ThoughtForm from "@/components/book-club/ThoughtForm";
 import { ArrowLeft } from "lucide-react";
 
 const BookClub: React.FC = () => {
@@ -79,7 +79,7 @@ const BookClub: React.FC = () => {
       <HalftoneSection variant="ink" width="4xl" className="pb-16 pt-10">
         {typeof comicId === "string" && (
           <div className="mb-12">
-            <CreateThoughtForm
+            <ThoughtForm
               comicId={comicId}
               comicImage={comic?.image}
               initialReleaseId={releaseFromLink}

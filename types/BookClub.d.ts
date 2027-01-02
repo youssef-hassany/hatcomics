@@ -18,6 +18,7 @@ export interface ThoughtPreviewType {
   createdAt: string;
   hasSpoiler: boolean;
   release?: ThoughtRelease | null;
+  attachments: string[];
 }
 
 export interface ThoughtPreviewResponse {
@@ -37,4 +38,5 @@ export interface ThoughtPreviewResponse {
   createdAt: string;
   hasSpoiler: boolean;
   release?: ThoughtRelease | null;
+  attachments: string[];
 }

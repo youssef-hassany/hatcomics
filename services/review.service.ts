@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/db";
+import { removeMedia } from "@/lib/media";
+import { mediaService } from "@/services/media.service";
 import { ServiceError } from "@/lib/errors";
 import paginate from "@/lib/pagination";
 import { reviewInclude, serializeReview } from "@/lib/review-serializer";
@@ -197,7 +199,9 @@ class ReviewService {
       throw new ServiceError(403, "You can only delete your own reviews");
     }
 
+    const media = await mediaService.ofReviews({ id });
     await prisma.review.delete({ where: { id } });
+    removeMedia(media);
 
     const stats = await recalcStats(prisma, review.comicId, review.releaseId);
 
@@ -215,6 +219,7 @@ class ReviewService {
   // after the delete, instead of the old per-review math (which would also have
   // charged release reviews against the comic's average).
   async deleteUserReviews(userId: string) {
+    const media = await mediaService.ofReviews({ userId });
     await prisma.$transaction(
       async (tx) => {
         const userReviews = await tx.review.findMany({
@@ -239,6 +244,7 @@ class ReviewService {
       },
       { timeout: 30_000 }, // users with many reviews can exceed the 5s default
     );
+    removeMedia(media);
   }
 }
 

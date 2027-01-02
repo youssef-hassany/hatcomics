@@ -5,7 +5,9 @@ export interface Comment {
   userId: string;
   postId: string;
   content: string;
+  /** The first image. Comments older than `attachments` have only this. */
   attachment?: string | null;
+  attachments?: string[];
   replyTo: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -26,5 +28,5 @@ export interface Like {
 
 export interface CreateCommentData {
   content: string;
-  attachment?: File;
+  attachments?: File[];
 }

@@ -8,6 +8,9 @@ const studioMusicUrl =
 
 const nextConfig: NextConfig = {
   env: { STUDIO_MUSIC_URL: studioMusicUrl },
+  // Because of middleware.ts, Next cuts request bodies off at 10 MB unless told
+  // otherwise. A comic thought can have ten images of 10 MB (constants/media.ts).
+  experimental: { middlewareClientMaxBodySize: "110mb" },
   // Comic thoughts used to be called "book club". A new Book Club feature will
   // want these addresses, so only links to a single old thought (by its id) are
   // permanent: browsers remember permanent redirects. Drop the others then.

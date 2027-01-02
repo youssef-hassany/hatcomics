@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { createUserRow } from "@/lib/clerk-users";
+import { removeMedia } from "@/lib/media";
+import { mediaService } from "@/services/media.service";
 
 const WEBHOOK_SECRET = process.env.CLERK_WEBHOOK_SECRET || "";
 
@@ -224,7 +226,12 @@ export async function POST(req: Request) {
       const { id } = data;
 
       try {
-        // Delete the user from the database
+        // Delete the user from the database, and the images of all they posted
+        const user = await prisma.user.findUnique({
+          where: { clerkId: id },
+          select: { id: true },
+        });
+        const media = user ? await mediaService.ofUser(user.id) : [];
         const deletedUser = await prisma.user.delete({
           where: { clerkId: id },
         });
@@ -242,6 +249,8 @@ export async function POST(req: Request) {
             userId: deletedUser.id,
           },
         });
+
+        removeMedia(media, (urls) => mediaService.inPosts(urls));
 
         console.log("✅ User deleted successfully:", deletedUser);
 

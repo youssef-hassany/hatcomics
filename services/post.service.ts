@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/db";
+import { removeMedia } from "@/lib/media";
+import { mediaService } from "@/services/media.service";
 import type { ContentType } from "@/types/Common";
 
 const POINTS_PER_POST = 5;
@@ -29,11 +31,13 @@ class PostService {
   }
 
   async deleteUserPosts(userId: string) {
+    const media = await mediaService.ofPosts({ userId });
     await prisma.post.deleteMany({
       where: {
         userId,
       },
     });
+    removeMedia(media, (urls) => mediaService.inPosts(urls));
   }
 }
 

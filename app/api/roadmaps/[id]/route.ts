@@ -3,6 +3,8 @@ import { NoUserError } from "@/lib/utils";
 import { auth } from "@clerk/nextjs/server";
 import { NextRequest, NextResponse } from "next/server";
 import { getRoadmapDetails } from "@/lib/roadmap-details";
+import { removeMedia } from "@/lib/media";
+import { mediaService } from "@/services/media.service";
 
 export async function GET(
   request: NextRequest,
@@ -77,7 +79,9 @@ export async function DELETE(
       );
     }
 
+    const media = await mediaService.ofRoadmaps({ id: roadmapId });
     await prisma.roadmap.delete({ where: { id: roadmapId } });
+    removeMedia(media);
 
     const user = await prisma.user.findFirst({
       where: { id: userId },

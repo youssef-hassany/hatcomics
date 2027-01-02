@@ -38,7 +38,7 @@ export async function DELETE(
 
     const { id } = await params;
 
-    listService.deleteList(id, userId);
+    await listService.deleteList(id, userId);
 
     return NextResponse.json(
       { status: "success", message: "List Deleted Successfully" },

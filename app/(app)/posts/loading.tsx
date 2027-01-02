@@ -8,7 +8,7 @@ import { HalftoneSection } from "@/components/ui/comic";
 const Loading = () => (
   <div className="min-h-screen bg-[#101014]">
     <PostsHeader />
-    <HalftoneSection variant="orange" width="6xl" className="py-14">
+    <HalftoneSection variant="ink" width="6xl" className="py-12">
       <div className={thoughtGrid}>
         {[1, 2, 3, 4, 5, 6].map((i) => (
           <ThoughtPreviewSkeleton key={i} />

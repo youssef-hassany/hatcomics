@@ -131,6 +131,12 @@ const Comment = ({
     setShowReplyForm(!showReplyForm);
   };
 
+  const images = comment.attachments?.length
+    ? comment.attachments
+    : comment.attachment
+      ? [comment.attachment]
+      : [];
+
   const isStaff = loggedInUser?.role === "owner" || loggedInUser?.role === "admin";
 
   return (
@@ -271,11 +277,7 @@ const Comment = ({
                 {comment.content}
               </p>
 
-              {comment.attachment && (
-                <div className="mt-3">
-                  <AttachmentsDisplay attachments={[comment.attachment]} />
-                </div>
-              )}
+              <AttachmentsDisplay attachments={images} />
             </>
           )}
 
