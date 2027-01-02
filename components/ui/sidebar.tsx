@@ -17,6 +17,8 @@ import {
   Trophy,
   Clapperboard,
   LayoutDashboard,
+  Lightbulb,
+  MessageSquare,
   Users,
 } from "lucide-react";
 import { useGetLoggedInUser } from "@/hooks/user/useGetLoggedInUser";
@@ -151,6 +153,20 @@ export default function Sidebar() {
       url: "/community",
       icon: (
         <Users size={20} />
+      ),
+    },
+    {
+      title: "Feedback",
+      url: "/feedback",
+      icon: (
+        <MessageSquare size={20} />
+      ),
+    },
+    {
+      title: "Suggestions",
+      url: "/suggestions",
+      icon: (
+        <Lightbulb size={20} />
       ),
     },
     // {

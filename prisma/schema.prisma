@@ -39,6 +39,8 @@ model User {
   lists                 List[]
   badges                Badge[]
   pushSubscriptions     PushSubscription[]
+  feedback              Feedback[]
+  suggestions           Suggestion[]
 }
 
 model Badge {
@@ -66,6 +68,29 @@ model Report {
   referenceUrl          String
   description           String?
   createdAt             DateTime    @default(now())
+}
+
+// What people think of the site (/feedback): stars, text or both
+model Feedback {
+  id        String   @id @default(cuid())
+  userId    String
+  rating    Float?   // 0.5 to 5, like reviews
+  content   String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+}
+
+// What people want on the site (/suggestions)
+model Suggestion {
+  id        String   @id @default(cuid())
+  userId    String?  // null when sent anonymously: the sender is not saved anywhere
+  content   String
+  createdAt DateTime @default(now())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
 }
 
 model Post {

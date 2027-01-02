@@ -11,7 +11,9 @@ import {
   Home,
   Info,
   LayoutDashboard,
+  Lightbulb,
   List,
+  MessageSquare,
   Newspaper,
   Star,
   User,
@@ -99,6 +101,8 @@ export default function MobileNav() {
       : []),
     { href: "/top-users", label: "Top Users", Icon: Trophy },
     { href: "/community", label: "Community", Icon: Users },
+    { href: "/feedback", label: "Feedback", Icon: MessageSquare },
+    { href: "/suggestions", label: "Suggestions", Icon: Lightbulb },
     ...(isAdmin
       ? [
           { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
