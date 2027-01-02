@@ -1,38 +1,18 @@
-import { prisma } from "@/lib/db";
-import { NextResponse } from "next/server";
-import { appliedBadges } from "@/lib/badges";
+import { NextRequest, NextResponse } from "next/server";
+import { handleError } from "@/lib/errors";
+import { listTopUsers } from "@/services/leaderboard.service";
 
-export async function GET() {
+/**
+ * GET /api/top-users?search=&cursor=
+ * The leaderboard, 20 people at a time. Send back `nextCursor` as ?cursor= for
+ * more; it is null at the end.
+ */
+export async function GET(request: NextRequest) {
   try {
-    const users = await prisma.user.findMany({
-      where: {
-        NOT: {
-          role: "owner",
-        },
-      },
-      orderBy: {
-        points: "desc",
-      },
-      select: {
-        id: true,
-        fullname: true,
-        username: true,
-        photo: true,
-        badges: appliedBadges,
-        points: true,
-        role: true,
-      },
-    });
-
-    return NextResponse.json(
-      { status: "success", data: users },
-      { status: 200 }
-    );
+    const params = request.nextUrl.searchParams;
+    const { users, ...rest } = await listTopUsers(params.get("search") ?? "", params.get("cursor"));
+    return NextResponse.json({ status: "success", data: users, ...rest });
   } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { status: "error", message: "Internal server error" },
-      { status: 500 }
-    );
+    return handleError(error);
   }
 }
