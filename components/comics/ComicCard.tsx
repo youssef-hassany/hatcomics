@@ -1,12 +1,12 @@
-import { ComicPreview } from "@/types/Comic";
+import { ComicCardData } from "@/types/Comic";
 import { Book, Star } from "lucide-react";
 import Link from "next/link";
 import React from "react";
 import { ComicBadge, StarRating, cn, display } from "@/components/ui/comic";
 
 interface Props {
-  comic: ComicPreview;
-  onSelect?: (comic: ComicPreview) => void;
+  comic: ComicCardData;
+  onSelect?: (comic: ComicCardData) => void;
   /** Set when the card sits on a light (paper) background. */
   onLight?: boolean;
 }

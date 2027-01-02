@@ -9,7 +9,6 @@ import ComicCard from "@/components/comics/ComicCard";
 import ComicFilterStrip from "@/components/comics/ComicFilterStrip";
 import PageHeader from "@/components/ui/PageHeader";
 import { Input } from "@/components/ui/Input";
-import { ComicPreview } from "@/types/Comic";
 import { useUrlParams, useUrlText } from "@/hooks/common/useUrlParams";
 import {
   ComicButton,
@@ -17,12 +16,11 @@ import {
   ComicSelect,
   EmptyState,
   HalftoneSection,
+  cn,
   display,
 } from "@/components/ui/comic";
 import { comicGrid } from "@/components/comics/ComicCard";
 import Pagination from "@/components/ui/Pagination";
-
-const PAGE_SIZE = 20;
 
 const LENGTHS = ["short", "medium", "long"] as const;
 const SORTS = ["A-Z", "Z-A", "rating"] as const;
@@ -61,17 +59,12 @@ const ComicsBrowser = () => {
     language: arabicOnly ? ("ar" as const) : undefined,
   };
 
-  const { data: comicsList, isLoading, error } = useGetComicsList(filters);
-
-  // Pagination. The API returns every match (it filters and sorts some
-  // fields in memory), so pages are sliced here.
   const pageInUrl = Number(params.get("page"));
   const page = Number.isInteger(pageInUrl) && pageInUrl > 0 ? pageInUrl : 1;
   const resultsRef = useRef<HTMLDivElement>(null);
 
-  const totalPages = Math.max(1, Math.ceil((comicsList?.length ?? 0) / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageComics = comicsList?.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE) ?? [];
+  // `isPlaceholderData`: still showing the comics from before the last change
+  const { data: results, isLoading, isPlaceholderData, error } = useGetComicsList(filters, page);
 
   const goToPage = (next: number) => {
     changeUrl({ page: next > 1 ? next : null }, { push: true });
@@ -222,7 +215,7 @@ const ComicsBrowser = () => {
               <ComicCardSkeleton key={index} onLight />
             ))}
           </div>
-        ) : !comicsList || comicsList.length === 0 ? (
+        ) : !results || results.total === 0 ? (
           !error && (
             <EmptyState
               icon={<Book />}
@@ -246,9 +239,9 @@ const ComicsBrowser = () => {
             <div ref={resultsRef} className="mb-8 flex scroll-mt-24 flex-wrap items-baseline justify-between gap-2">
               <p className="text-lg font-semibold text-zinc-700">
                 <span className={`${display.className} mr-1 text-3xl tracking-wide text-black`}>
-                  {comicsList.length}
+                  {results.total}
                 </span>
-                {comicsList.length === 1 ? "comic" : "comics"}
+                {results.total === 1 ? "comic" : "comics"}
                 {hasActiveFilters && " match your filters"}
                 {hasActiveFilters && (
                   <button
@@ -261,23 +254,27 @@ const ComicsBrowser = () => {
                   </button>
                 )}
               </p>
-              {totalPages > 1 && (
+              {results.totalPages > 1 && (
                 <p className="text-base font-semibold text-zinc-600">
-                  Showing {(currentPage - 1) * PAGE_SIZE + 1}–
-                  {Math.min(currentPage * PAGE_SIZE, comicsList.length)} · page {currentPage} of {totalPages}
+                  Showing {(results.currentPage - 1) * results.pageSize + 1}–
+                  {Math.min(results.currentPage * results.pageSize, results.total)} · page {results.currentPage} of{" "}
+                  {results.totalPages}
                 </p>
               )}
             </div>
 
-            <div className={comicGrid}>
-              {pageComics.map((comic: ComicPreview) => (
+            <div
+              aria-busy={isPlaceholderData}
+              className={cn(comicGrid, "transition-opacity", isPlaceholderData && "opacity-50")}
+            >
+              {results.data.map((comic) => (
                 <ComicCard comic={comic} key={comic.id} onLight />
               ))}
             </div>
 
             <Pagination
-              page={currentPage}
-              totalPages={totalPages}
+              page={isPlaceholderData ? Math.min(page, results.totalPages) : results.currentPage}
+              totalPages={results.totalPages}
               onPageChange={goToPage}
               onLight
               label="Comic pages"
