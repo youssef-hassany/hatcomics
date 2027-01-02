@@ -1,7 +1,13 @@
+import { Prisma } from "@prisma/client";
+
 /**
- * Text matching for the comics search. Spaces, punctuation, accents and capitals
- * don't count, so "ironman", "iron man" and "Iron-Man" all find each other.
+ * Text matching for the comics search, written as SQL so Postgres does the
+ * searching. Spaces, punctuation, accents and capitals don't count, so
+ * "ironman", "iron man" and "Iron-Man" all find each other.
  */
+
+/** Combining accents (Latin, Hebrew, Arabic, Japanese) and apostrophes, for Postgres. */
+const MARKS = "[\\u0300-\\u036F\\u0591-\\u05BD\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06DC\\u20D0-\\u20FF\\u3099\\u309A'’`]";
 
 /** Lower-cased, without accents or apostrophes. */
 const fold = (text: string) =>
@@ -11,79 +17,81 @@ const fold = (text: string) =>
     .toLowerCase()
     .trim();
 
-const wordsOf = (text: string) => fold(text).match(/[\p{L}\p{N}]+/gu) ?? [];
+/** The same as `fold`, for a column. */
+const foldSql = (text: Prisma.Sql) =>
+  Prisma.sql`lower(regexp_replace(normalize(${text}, NFKD), ${MARKS}, '', 'g'))`;
 
-/**
- * Index of the word where `query` (its words joined together) starts, or -1.
- * Starting on a word keeps "ironman" from matching across unrelated letters.
- */
-const findAtWord = (words: string[], query: string) =>
-  query ? words.findIndex((_, i) => words.slice(i).join("").startsWith(query)) : -1;
+/** Folded text with one space between its words. Lines (see `linesOf`) stay apart. */
+const wordsSql = (folded: Prisma.Sql) =>
+  Prisma.sql`regexp_replace(${folded}, ${"[^[:alnum:]\\n]+"}, ' ', 'g')`;
 
-/** Whether `query` appears in `text`, however either one is spaced. */
-export const textMatches = (text: string, query: string) =>
-  findAtWord(wordsOf(text), wordsOf(query).join("")) !== -1 || fold(text).includes(fold(query));
+/** A text[] column as one text with a line per item. */
+const linesOf = (column: Prisma.Sql) => Prisma.sql`array_to_string(${column}, ${"\n"})`;
 
-type Searchable = { name: string; characters: string[] };
+/** Where a word starts. Keeps "ironman" from matching across unrelated letters. */
+const WORD_START = "(^|[ \\n])";
 
-/** How well a comic matches a search; lower is better. */
-const Rank = {
-  ExactTitle: 0,
-  TitleStart: 1,
-  TitlePhrase: 2,
-  /** Every word is in the title, in any order: "batman owls". */
-  TitleWords: 3,
-  /** Inside a word of the title: "man" in "Batman". */
-  TitlePart: 4,
-  Character: 5,
-} as const;
+function parseQuery(query: string) {
+  const folded = fold(query);
+  const words = folded.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const joined = words.join("");
+  return {
+    folded,
+    words,
+    joined,
+    /** Regex for the query however it is spaced: "i ?r ?o ?n"; null without letters or digits. */
+    spaced: joined ? [...joined].join(" ?") : null,
+  };
+}
+
+/** Whether any item of a text[] column contains `query`, however either one is spaced. */
+export function anyMatches(column: Prisma.Sql, query: string) {
+  const { folded, spaced } = parseQuery(query);
+  const text = foldSql(linesOf(column));
+  const contains = Prisma.sql`strpos(${text}, ${folded}) > 0`;
+  return spaced ? Prisma.sql`(${contains} OR ${wordsSql(text)} ~ ${WORD_START + spaced})` : contains;
+}
 
 // Shorter searches would match a character in nearly every comic.
 const MIN_CHARACTER_QUERY = 3;
 
-function rankTitle(title: string, query: string): number | null {
-  const queryWords = wordsOf(query);
-  const joined = queryWords.join("");
-  const words = wordsOf(title);
-  // "walking dead" is an exact match for "The Walking Dead"
-  const variants = words[0] === "the" && words.length > 1 ? [words, words.slice(1)] : [words];
-
-  if (joined && variants.some((v) => v.join("") === joined)) return Rank.ExactTitle;
-  if (variants.some((v) => findAtWord(v, joined) === 0)) return Rank.TitleStart;
-  if (findAtWord(words, joined) > 0) return Rank.TitlePhrase;
-  if (joined && queryWords.every((q) => words.some((w) => w.startsWith(q)))) return Rank.TitleWords;
-  if (fold(title).includes(fold(query))) return Rank.TitlePart;
-  return null;
-}
-
-function rankComic(comic: Searchable, query: string): number | null {
-  const titleRank = rankTitle(comic.name, query);
-  if (titleRank !== null) return titleRank;
-
-  const joined = wordsOf(query).join("");
-  const hasCharacter =
-    joined.length >= MIN_CHARACTER_QUERY &&
-    comic.characters.some((character) => findAtWord(wordsOf(character), joined) !== -1);
-  return hasCharacter ? Rank.Character : null;
-}
+/** The rank of comics that only feature a character; titles rank before it. */
+export const CHARACTER_RANK = 5;
 
 /**
- * The comics that match `query` by title or character. Title matches always come
- * before comics that only feature the character. With `keepOrder` each of those
- * two groups stays in the order it came in (the user picked a sort); otherwise
- * the closest titles come first.
+ * How well a comic matches a search by title or character: lower is better,
+ * NULL is no match.
+ *   0  the exact title ("walking dead" is exact for "The Walking Dead")
+ *   1  the title starts with it
+ *   2  it is further on in the title
+ *   3  every word is in the title, in any order: "batman owls"
+ *   4  it is inside a word of the title: "man" in "Batman"
+ *   5  a character's name
  */
-export function searchComics<T extends Searchable>(
-  comics: T[],
-  query: string,
-  { keepOrder = false } = {},
-): T[] {
-  return comics
-    .flatMap((comic) => {
-      const rank = rankComic(comic, query);
-      if (rank === null) return [];
-      return [{ comic, order: keepOrder ? Number(rank === Rank.Character) : rank }];
-    })
-    .sort((a, b) => a.order - b.order)
-    .map(({ comic }) => comic);
+export function searchRank(name: Prisma.Sql, characters: Prisma.Sql, query: string) {
+  const { folded, words, joined, spaced } = parseQuery(query);
+  const byWord = spaced
+    ? Prisma.sql`
+        WHEN title.words ~ ${`^ ?(the )?${spaced} ?$`} THEN 0
+        WHEN title.words ~ ${`^ ?(the )?${spaced}`} THEN 1
+        WHEN title.words ~ ${WORD_START + spaced} THEN 2
+        WHEN ' ' || title.words LIKE ALL (${words.map((word) => `% ${word}%`)}) THEN 3`
+    : Prisma.empty;
+  const byCharacter =
+    spaced && joined.length >= MIN_CHARACTER_QUERY
+      ? Prisma.sql`WHEN ${wordsSql(foldSql(linesOf(characters)))} ~ ${WORD_START + spaced} THEN ${CHARACTER_RANK}`
+      : Prisma.empty;
+
+  // OFFSET 0 makes Postgres prepare each title once instead of once per WHEN
+  return Prisma.sql`(
+    SELECT CASE ${byWord}
+        WHEN strpos(title.folded, ${folded}) > 0 THEN 4
+        ${byCharacter}
+      END
+    FROM (
+      SELECT folded, ${wordsSql(Prisma.sql`folded`)} AS words
+      FROM (SELECT ${foldSql(name)} AS folded OFFSET 0) AS f
+      OFFSET 0
+    ) AS title
+  )`;
 }

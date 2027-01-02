@@ -31,3 +31,19 @@ export interface ComicPreview {
   isInReadlist: boolean;
   readingLinksData: ReadingLinkData[];
 }
+
+/** What a comic card shows; the comics list sends only this. */
+export type ComicCardData = Pick<
+  ComicPreview,
+  | "id"
+  | "name"
+  | "description"
+  | "publisher"
+  | "image"
+  | "numberOfIssues"
+  | "isBeginnerFriendly"
+  | "isGraphicNovel"
+  | "ongoing"
+  | "totalReviews"
+  | "averageRating"
+>;

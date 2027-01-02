@@ -1,5 +1,6 @@
-import { ComicPreview } from "@/types/Comic";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { ComicCardData } from "@/types/Comic";
+import { keepPreviousData, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 
 interface ComicsFilters {
   name?: string;
@@ -9,43 +10,48 @@ interface ComicsFilters {
   isBeginnerFriendly?: boolean;
   isIndie?: boolean;
   longevity?: "short" | "medium" | "long";
-  sortBy?: "A-Z" | "Z-A" | "rating" | "none";
-  language?: "" | "ar";
+  sortBy?: "A-Z" | "Z-A" | "rating";
+  language?: "ar";
 }
 
-const fetchComicsList = async (filters: ComicsFilters = {}) => {
-  try {
-    const params = new URLSearchParams();
+interface ComicsPage {
+  data: ComicCardData[];
+  /** Comics on all pages together. */
+  total: number;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+  hasNextPage: boolean;
+}
 
-    if (filters.name) params.append("name", filters.name);
-    if (filters.character) params.append("character", filters.character);
-    if (filters.publisher) params.append("publisher", filters.publisher);
-    if (filters.author) params.append("author", filters.author);
-    if (filters.isBeginnerFriendly !== undefined)
-      params.append(
-        "isBeginnerFriendly",
-        filters.isBeginnerFriendly.toString()
-      );
-    if (filters.isIndie !== undefined)
-      params.append("isIndie", filters.isIndie.toString());
-    if (filters.longevity) params.append("longevity", filters.longevity);
-    if (filters.sortBy) params.append("sortBy", filters.sortBy);
-    if (filters.language) params.append("language", filters.language);
-
-    const url = `/api/comics${
-      params.toString() ? `?${params.toString()}` : ""
-    }`;
-    const response = await fetch(url);
-    const data = await response.json();
-    return data.data as ComicPreview[];
-  } catch (error) {
-    console.error(error);
+const fetchComicsPage = async (filters: ComicsFilters, page: number) => {
+  const params = new URLSearchParams({ page: String(page) });
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined) params.set(key, String(value));
   }
+  const response = await fetch(`/api/comics?${params}`);
+  if (!response.ok) throw new Error("the server didn't answer");
+  return (await response.json()) as ComicsPage;
 };
 
-export const useGetComicsList = (filters: ComicsFilters = {}) => {
-  return useQuery({
-    queryKey: ["comics", filters],
-    queryFn: () => fetchComicsList(filters),
+const comicsPage = (filters: ComicsFilters, page: number) =>
+  queryOptions({
+    queryKey: ["comics", "list", filters, page],
+    queryFn: () => fetchComicsPage(filters, page),
+    staleTime: 60_000,
   });
+
+/** One page of comics. The page before stays up while the next one loads. */
+export const useGetComicsList = (filters: ComicsFilters, page: number) => {
+  const queryClient = useQueryClient();
+  const query = useQuery({ ...comicsPage(filters, page), placeholderData: keepPreviousData });
+
+  // Load the next page early, so "next" opens right away
+  const next = query.data?.hasNextPage && !query.isPlaceholderData ? query.data.currentPage + 1 : null;
+  const key = JSON.stringify(filters);
+  useEffect(() => {
+    if (next) queryClient.prefetchQuery(comicsPage(JSON.parse(key), next));
+  }, [queryClient, key, next]);
+
+  return query;
 };
