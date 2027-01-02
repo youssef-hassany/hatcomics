@@ -1,5 +1,5 @@
 import { clerkMiddleware } from "@clerk/nextjs/server";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { prisma } from "@/lib/db";
 
 /**
@@ -11,7 +11,7 @@ const changesData = ({ method, nextUrl: { pathname } }: NextRequest) =>
   !["GET", "HEAD", "OPTIONS"].includes(method) &&
   !(method === "DELETE" && pathname === "/api/push/subscribe");
 
-export default clerkMiddleware(async (auth, req) => {
+const withClerk = clerkMiddleware(async (auth, req) => {
   const { userId } = await auth();
   const { pathname } = req.nextUrl;
 
@@ -108,6 +108,24 @@ export default clerkMiddleware(async (auth, req) => {
   // Allow the request to proceed
   return NextResponse.next();
 });
+
+/** Waits until the whole request body is here, e.g. all photos of an upload. */
+async function bodyArrived({ body }: NextRequest) {
+  if (!body || body.locked) return;
+  const reader = body.getReader();
+  while (!(await reader.read()).done);
+}
+
+/**
+ * Next gives the body to the API route as soon as a Node middleware returns. If
+ * it was still arriving, the route fails with "Response body object should not be
+ * disturbed or locked" (seen in Next 15.5), so slow uploads need the wait.
+ */
+export default async function middleware(req: NextRequest, event: NextFetchEvent) {
+  const response = await withClerk(req, event);
+  await bodyArrived(req);
+  return response;
+}
 
 export const config = {
   runtime: "nodejs", // Prisma needs Node
