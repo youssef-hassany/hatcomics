@@ -1,8 +1,11 @@
 "use client";
 
-import React, { useDeferredValue, useMemo, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useGetTopUsers } from "@/hooks/user/useGetTopUsers";
+import { useDebounce } from "@/hooks/common/useDebounce";
+import { useLoadMore } from "@/hooks/common/useLoadMore";
+import type { RankedUser } from "@/types/User";
 import Avatar from "@/components/ui/avatar";
 import PointsInfoIcon from "@/components/top-users/PointsInfoIcon";
 import PageLoadingSpinner from "@/components/ui/PageLoadingSpinner";
@@ -14,10 +17,10 @@ import {
   ComicButton,
   HalftoneSection,
   SectionHeading,
+  Skeleton,
+  cn,
   display,
 } from "@/components/ui/comic";
-
-type TopUser = NonNullable<ReturnType<typeof useGetTopUsers>["data"]>[number];
 
 /* Speech bubble used for points. The tail points at the name it belongs to. */
 const Bubble = ({
@@ -50,7 +53,7 @@ const TopCard = ({
   rank,
   className = "",
 }: {
-  user: TopUser;
+  user: RankedUser;
   rank: 1 | 2 | 3;
   className?: string;
 }) => {
@@ -114,12 +117,12 @@ const TopCard = ({
 };
 
 /* One row of the ranked list. The whole row opens the profile. */
-const UserRow = ({ user, rank }: { user: TopUser; rank: number }) => (
+const UserRow = ({ user }: { user: RankedUser }) => (
   <li className="relative flex items-center gap-3 border-[3px] border-zinc-700 bg-zinc-900 p-3 shadow-[4px_4px_0_#3f3f46] transition-[transform,box-shadow,border-color] duration-150 focus-within:border-orange-500 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-orange-500 hover:shadow-[6px_6px_0_#ea580c] motion-reduce:transition-none md:gap-5 md:p-4">
     <span
       className={`${display.className} w-10 shrink-0 text-center text-3xl text-orange-500 md:w-12 md:text-4xl`}
     >
-      {rank}
+      {user.rank}
     </span>
 
     <Avatar
@@ -149,27 +152,63 @@ const UserRow = ({ user, rank }: { user: TopUser; rank: number }) => (
   </li>
 );
 
+const LoadingRows = () => (
+  <div className="space-y-4" role="status" aria-label="Loading readers">
+    {[1, 2, 3].map((i) => (
+      <div key={i} className="flex items-center gap-3 border-[3px] border-zinc-700 bg-zinc-900 p-3 md:gap-5 md:p-4">
+        <Skeleton className="h-8 w-10 md:w-12" />
+        <Skeleton className="h-12 w-12 rounded-full md:h-[52px] md:w-[52px]" />
+        <div className="flex-1 space-y-2">
+          <Skeleton className="h-4 w-32" />
+          <Skeleton className="h-3 w-20" />
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
+/** What follows the rows: loads the next page on scroll, or offers to try again. */
+const EndOfRows = ({ list }: { list: ReturnType<typeof useGetTopUsers> }) => {
+  const { hasNextPage, isFetching, isError, fetchNextPage } = list;
+  const { endRef } = useLoadMore({
+    canLoad: hasNextPage && !isFetching && !isError,
+    load: fetchNextPage,
+    margin: "800px",
+  });
+  if (!hasNextPage) return null;
+
+  return (
+    <div ref={endRef} className="pt-4">
+      {isError && !isFetching ? (
+        <CaptionBox tone="white" className="flex flex-wrap items-center justify-between gap-4">
+          Couldn&apos;t load more readers.
+          <ComicButton size="sm" variant="ink" onClick={() => fetchNextPage()}>
+            Try again
+          </ComicButton>
+        </CaptionBox>
+      ) : (
+        <LoadingRows />
+      )}
+    </div>
+  );
+};
+
 const TopUsersPage = () => {
-  const { data: users, isLoading, error } = useGetTopUsers();
   const [query, setQuery] = useState("");
-  const deferredQuery = useDeferredValue(query);
+  const typed = query.trim().replace(/^@/, "");
+  const search = useDebounce(typed, 300);
+  const isSearching = !!typed && !!search;
 
-  // Search by name or username; each match keeps its place on the board
-  const matches = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase().replace(/^@/, "");
-    if (!q || !users) return null;
-    return users
-      .map((user, index) => ({ user, rank: index + 1 }))
-      .filter(
-        ({ user }) =>
-          user.username.toLowerCase().includes(q) ||
-          user.fullname?.toLowerCase().includes(q),
-      );
-  }, [users, deferredQuery]);
+  const board = useGetTopUsers();
+  const found = useGetTopUsers(search, isSearching);
 
-  if (isLoading) return <PageLoadingSpinner />;
+  const users = board.data?.pages.flatMap((page) => page.data);
+  const matches = found.data?.pages.flatMap((page) => page.data) ?? [];
+  const matchCount = found.data?.pages[0].total ?? 0;
 
-  if (error) {
+  if (board.isLoading) return <PageLoadingSpinner />;
+
+  if (board.error && !users) {
     return (
       <StatusScreen
         icon={<CloudOff />}
@@ -238,23 +277,32 @@ const TopUsersPage = () => {
           />
         </div>
 
-        {matches ? (
+        {isSearching ? (
           <section aria-live="polite" className="mx-auto max-w-3xl">
-            {matches.length > 0 ? (
-              <>
+            {found.isLoading ? (
+              <LoadingRows />
+            ) : found.isError && !matches.length ? (
+              <p className="text-center text-lg text-zinc-400">
+                The search didn&apos;t load. Change the name or refresh the page to try again.
+              </p>
+            ) : matches.length > 0 ? (
+              <div
+                aria-busy={found.isPlaceholderData}
+                className={cn("transition-opacity", found.isPlaceholderData && "opacity-50")}
+              >
                 <p className="mb-6 text-base font-semibold text-zinc-400">
-                  {matches.length} {matches.length === 1 ? "reader" : "readers"}{" "}
-                  found
+                  {matchCount} {matchCount === 1 ? "reader" : "readers"} found
                 </p>
                 <ol className="space-y-4">
-                  {matches.map(({ user, rank }) => (
-                    <UserRow key={user.id} user={user} rank={rank} />
+                  {matches.map((user) => (
+                    <UserRow key={user.id} user={user} />
                   ))}
                 </ol>
-              </>
+                <EndOfRows list={found} />
+              </div>
             ) : (
               <p className="text-center text-lg text-zinc-400">
-                No one matches &ldquo;{query.trim()}&rdquo;. Check the spelling,
+                No one matches &ldquo;{search}&rdquo;. Check the spelling,
                 or try part of the name.
               </p>
             )}
@@ -287,10 +335,11 @@ const TopUsersPage = () => {
                 </div>
 
                 <ol className="space-y-4">
-                  {remaining.map((user, index) => (
-                    <UserRow key={user.id} user={user} rank={index + 4} />
+                  {remaining.map((user) => (
+                    <UserRow key={user.id} user={user} />
                   ))}
                 </ol>
+                <EndOfRows list={board} />
               </section>
             )}
           </>

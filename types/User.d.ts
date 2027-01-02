@@ -37,3 +37,23 @@ export interface UserProfile {
   isBanned: boolean;
   badges: RawBadge[];
 }
+
+export type FollowKind = "followers" | "following";
+
+/** Someone in a list of followers or followed people. */
+export type FollowListUser = Pick<
+  User,
+  "id" | "username" | "fullname" | "photo" | "points" | "role" | "badges"
+> & {
+  /** Whether the viewer follows them. */
+  isFollowed: boolean;
+  /** Whether this is the viewer. */
+  isOwnProfile: boolean;
+  followedAt: string;
+};
+
+/** Someone on the leaderboard, with their place on it. */
+export type RankedUser = Pick<
+  User,
+  "id" | "username" | "fullname" | "photo" | "points" | "role" | "badges"
+> & { rank: number };

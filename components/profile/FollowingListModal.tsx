@@ -1,21 +1,22 @@
 import React from "react";
 import { useFollowModalStore } from "@/store/followListsStore";
-import { useGetFollowing } from "@/hooks/follow/useGetFollowing";
+import { useFollowList } from "@/hooks/follow/useFollowList";
 import UserListModal from "./UserListModal";
 
 const FollowingListModal = () => {
   const { isFollowingModalOpen, closeFollowingModal, username } =
     useFollowModalStore();
-  const { data: following, isLoading, error } = useGetFollowing(username);
+  const { users, isLoading, error, more } = useFollowList("following", username, isFollowingModalOpen);
 
   return (
     <UserListModal
       isOpen={isFollowingModalOpen}
       onClose={closeFollowingModal}
       title={`@${username} follows`}
-      users={following}
+      users={users}
       isLoading={isLoading}
       error={error}
+      more={more}
       errorText="Couldn't load who they follow."
       emptyText="Not following anyone yet."
     />
