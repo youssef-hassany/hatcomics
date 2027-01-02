@@ -130,10 +130,10 @@ const AttachmentsDisplay = ({ attachments }: { attachments: string[] }) => {
               {/* Show +X overlay on last image if there are more than 4 */}
               {index === 3 && attachmentCount > 4 && (
                 <div
-                  className="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center cursor-pointer hover:bg-opacity-70 transition-all"
+                  className="absolute inset-0 bg-black/60 flex items-center justify-center cursor-pointer hover:bg-black/70 transition-colors"
                   onClick={(e) => handleImageClick(e, 3)}
                 >
-                  <span className="text-white text-lg font-semibold">
+                  <span className="text-white text-2xl font-bold">
                     +{attachmentCount - 4}
                   </span>
                 </div>

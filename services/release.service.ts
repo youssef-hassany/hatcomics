@@ -4,6 +4,8 @@ import { sortReleases } from "@/lib/release";
 import { ReleaseType } from "@prisma/client";
 import { z } from "zod";
 import { uploadImageToR2FromServer } from "@/lib/upload-media";
+import { removeMedia } from "@/lib/media";
+import { mediaService } from "@/services/media.service";
 
 const createReleaseSchema = z
   .object({
@@ -114,11 +116,11 @@ export const releaseService = {
 
     const existing = await prisma.release.findFirst({
       where: { id: releaseId, comicId },
-      select: { id: true },
+      select: { coverImage: true },
     });
     if (!existing) throw new ServiceError(404, "Release not found");
 
-    return prisma.release.update({
+    const release = await prisma.release.update({
       where: { id: releaseId },
       data: {
         releaseType: d.releaseType,
@@ -131,6 +133,10 @@ export const releaseService = {
         pageCount: d.pageCount ?? null,
       },
     });
+    if (existing.coverImage && existing.coverImage !== release.coverImage) {
+      removeMedia([existing.coverImage], (urls) => mediaService.onCovers(urls));
+    }
+    return release;
   },
 
   // Deletes the release and its reviews (cascade). Book club thoughts about it
@@ -139,13 +145,18 @@ export const releaseService = {
   async remove(userId: string, comicId: string, releaseId: string) {
     await assertCanManage(userId);
 
-    const existing = await prisma.release.findFirst({
-      where: { id: releaseId, comicId },
-      select: { id: true },
-    });
+    const [existing, media] = await Promise.all([
+      prisma.release.findFirst({
+        where: { id: releaseId, comicId },
+        select: { coverImage: true },
+      }),
+      mediaService.ofReviews({ releaseId }),
+    ]);
     if (!existing) throw new ServiceError(404, "Release not found");
 
     await prisma.release.delete({ where: { id: releaseId } });
+    removeMedia(media);
+    if (existing.coverImage) removeMedia([existing.coverImage], (urls) => mediaService.onCovers(urls));
     return { id: releaseId };
   },
 

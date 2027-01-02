@@ -21,6 +21,7 @@ import type { FeedItem } from "@/types/Feed";
 import { ComicsCard, ListCard } from "./FeedCards";
 import RatingsCard from "./RatingsCard";
 import ReadersToFollow from "./ReadersToFollow";
+import ThoughtsCard from "./ThoughtsCard";
 
 /** Feed cards between two "discover" cards. */
 const DISCOVER_EVERY = 9;
@@ -28,6 +29,7 @@ const DISCOVER_EVERY = 9;
 const captions: Partial<Record<FeedItem["type"], { label: string; Icon: LucideIcon }>> = {
   review: { label: "Review", Icon: Star },
   thought: { label: "Comic thought", Icon: Coffee },
+  thoughts: { label: "Comic thoughts", Icon: Coffee },
   post: { label: "Post", Icon: Newspaper },
   roadmap: { label: "Roadmap", Icon: Map },
   list: { label: "List", Icon: List },
@@ -56,8 +58,11 @@ const FeedCard = ({ item }: { item: FeedItem }) => {
           user={item.data.user}
           hasSpoiler={item.data.hasSpoiler}
           release={item.data.release}
+          attachments={item.data.attachments}
         />
       );
+    case "thoughts":
+      return <ThoughtsCard thoughts={item.data} count={item.count} />;
     case "post":
       return <PostCard post={item.data} />;
     case "roadmap":
@@ -78,7 +83,7 @@ const FeedCard = ({ item }: { item: FeedItem }) => {
 };
 
 /** These cards show their own date. */
-const DATED: FeedItem["type"][] = ["review", "roadmap", "thought"];
+const DATED: FeedItem["type"][] = ["review", "roadmap", "thought", "thoughts"];
 
 /** What kind of thing the card below is, and when it was shared. */
 const Caption = ({ item }: { item: FeedItem }) => {

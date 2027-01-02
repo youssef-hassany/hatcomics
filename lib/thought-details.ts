@@ -29,7 +29,7 @@ export async function getThoughtDetails(thoughtId: string, userId: string | null
           role: true,
         },
       },
-      comic: { select: { id: true, name: true } },
+      comic: { select: { id: true, name: true, image: true } },
       release: { select: THOUGHT_RELEASE_SELECT },
       // The viewer's own like only (empty id matches none)
       likes: { where: { userId: userId ?? "" }, select: { userId: true } },

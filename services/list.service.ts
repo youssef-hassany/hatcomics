@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/db";
+import { removeMedia } from "@/lib/media";
+import { mediaService } from "@/services/media.service";
 import paginate from "@/lib/pagination";
 import { ListEntryMutation } from "@/types/List";
 import { ReorderRequest } from "@/types/Roadmap";
@@ -15,7 +17,7 @@ class ListService {
   private async verifyListOwnership(listId: string, userId: string) {
     const list = await prisma.list.findUnique({
       where: { id: listId },
-      select: { id: true, createdBy: true },
+      select: { id: true, createdBy: true, image: true },
     });
 
     if (!list) {
@@ -59,9 +61,11 @@ class ListService {
   async deleteList(listId: string, userId: string) {
     await this.verifyListOwnership(listId, userId);
 
+    const media = await mediaService.ofLists({ id: listId });
     await prisma.list.delete({
       where: { id: listId },
     });
+    removeMedia(media);
   }
 
   /**
@@ -77,9 +81,9 @@ class ListService {
   }) {
     const { image, listId, title, userId, type } = params;
 
-    await this.verifyListOwnership(listId, userId);
+    const { image: oldImage } = await this.verifyListOwnership(listId, userId);
 
-    return await prisma.list.update({
+    const list = await prisma.list.update({
       data: {
         title,
         image,
@@ -89,6 +93,8 @@ class ListService {
         id: listId,
       },
     });
+    if (image && oldImage) removeMedia([oldImage]);
+    return list;
   }
 
   /**

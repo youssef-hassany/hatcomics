@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/db";
-import { uploadImageToR2FromServer } from "@/lib/upload-media";
+import { MAX_COMMENT_IMAGES } from "@/constants/media";
+import { removeMedia } from "@/lib/media";
+import { imagesIn, imagesProblem, uploadImages } from "@/lib/upload-media";
 import { commentService } from "@/services/comment.service";
 import { notificationService } from "@/services/notification.service";
 import { ContentType } from "@/types/Common";
@@ -8,6 +10,7 @@ import { ENTITY_TYPES } from "@/lib/entity-types";
 import { NextRequest, NextResponse } from "next/server";
 import { appliedBadges } from "@/lib/badges";
 import { postService } from "@/services/post.service";
+import { mediaService } from "@/services/media.service";
 
 export const config = {
   api: {
@@ -80,7 +83,12 @@ export async function POST(
 
     const content = formData.get("content") as string;
     const contentType = formData.get("contentType") as ContentType;
-    const attachment = formData.get("attachment") as File;
+    // "attachment" is the mobile app's single image
+    const images = imagesIn(formData, "attachments", "attachment");
+    const problem = imagesProblem(images, MAX_COMMENT_IMAGES);
+    if (problem) {
+      return NextResponse.json({ status: "error", message: problem }, { status: 400 });
+    }
 
     if (!(await postService.acceptsReactions(contentType, contentId))) {
       return NextResponse.json(
@@ -89,18 +97,10 @@ export async function POST(
       );
     }
 
-    let attachmentUrl;
-
-    if (attachment) {
-      const { fileUrl } = await uploadImageToR2FromServer(
-        attachment,
-        "comment-images"
-      );
-      attachmentUrl = fileUrl;
-    }
+    const attachments = await uploadImages(images, "comment-images");
 
     const createdComment = await commentService.createComment({
-      attachmentUrl,
+      attachments,
       content,
       contentId,
       contentType,
@@ -188,10 +188,12 @@ export async function DELETE(
       );
     }
 
-    // Delete the comment
+    // Delete the comment, and the images in it and its replies
+    const media = await mediaService.ofComments({ id });
     await prisma.comment.delete({
       where: { id },
     });
+    removeMedia(media);
 
     return NextResponse.json({
       status: "success",

@@ -15,8 +15,10 @@ import { getTimeAgo } from "@/lib/date";
 import { resolveActiveBadge } from "@/lib/active-badge-resolver";
 import { ArrowLeft, ChevronRight, MessageCircle, SearchX } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { ComicBadge, ComicButton, HalftoneSection } from "@/components/ui/comic";
 import { ThoughtPreview } from "@/types/Post";
+import ThoughtForm from "./ThoughtForm";
 import ThoughtReleaseTag from "./ThoughtReleaseTag";
 
 const crumbLink =
@@ -73,6 +75,7 @@ interface Props {
 export default function ThoughtPageClient({ thoughtId, initialThought }: Props) {
   const { data: thought, isPending } = useGetThought(thoughtId, initialThought);
   const { data: loggedInUser } = useGetLoggedInUser();
+  const [isEditing, setIsEditing] = useState(false);
 
   const isOwner = loggedInUser?.id === thought?.user.id;
 
@@ -101,6 +104,14 @@ export default function ThoughtPageClient({ thoughtId, initialThought }: Props) 
       <HalftoneSection variant="ink" width="4xl" className="pb-16 pt-16 md:pt-10">
         <Breadcrumbs comic={thought.comic} />
 
+        {isEditing && thought.comic ? (
+          <ThoughtForm
+            comicId={thought.comic.id}
+            comicImage={thought.comic.image}
+            thought={thought}
+            onClose={() => setIsEditing(false)}
+          />
+        ) : (
         <article className="border-4 border-zinc-100 bg-zinc-900 p-5 shadow-[8px_8px_0_0_#ea580c] sm:p-7">
           <div className="mb-5 flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
@@ -126,9 +137,9 @@ export default function ThoughtPageClient({ thoughtId, initialThought }: Props) 
             <div className="text-zinc-200">
               <PostActions
                 isOwner={isOwner}
-                onEdit={() => {}}
+                onEdit={() => setIsEditing(true)}
                 postId={thought.id}
-                showEdit={false}
+                showEdit={isOwner && !!thought.comic}
                 postOwnerId={thought.user.id}
               />
             </div>
@@ -177,6 +188,7 @@ export default function ThoughtPageClient({ thoughtId, initialThought }: Props) 
             </span>
           </div>
         </article>
+        )}
 
         <div className="mt-16">
           <CommentsSection referenceId={thought.id} type="thought" />

@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
       select: {
         id: true,
         content: true,
+        attachments: true,
         user: {
           select: {
             id: true,

@@ -21,7 +21,7 @@ const PAGE_SIZE = 15;
 const WINDOW = 60;
 /** "For you" shows something else after this many review cards in a row. */
 const MIX_AFTER = 4;
-/** Covers on a card of ratings or new comics; the rest is only counted. */
+/** Things shown on a card of ratings, thoughts or new comics; the rest is only counted. */
 const COVERS = 6;
 const READERS = 6;
 
@@ -142,6 +142,7 @@ async function loadCards(cards: FeedCard[], viewerId: string) {
           id: true,
           title: true,
           content: true,
+          attachments: true,
           createdAt: true,
           hasSpoiler: true,
           _count: { select: { bookmarks: true, likes: true, comments: true } },

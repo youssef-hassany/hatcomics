@@ -27,6 +27,7 @@ export type FeedItem =
   | Item<"roadmap", RoadmapPreviewType>
   | Item<"list", FeedList>
   | Group<"ratings", Review>
+  | Group<"thoughts", ThoughtPreviewResponse>
   | Group<"comics", ComicPreview>;
 
 export interface FeedPage {

@@ -100,7 +100,7 @@ model Post {
   releaseId       String?    // Optional: the issue/volume a book club thought is about
   title           String?    // Optional for thoughts (they might not need titles)
   content         String
-  attachments     String[]   @default([]) // Array for image URLs (max 4 for thoughts)
+  attachments     String[]   @default([]) // Array for image URLs (max 10 for thoughts)
   hasSpoiler      Boolean    @default(false) // For thoughts in book clubs
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
@@ -128,7 +128,8 @@ model Comment {
   roadmapId  String?
   listId  String?
   content    String
-  attachment String?
+  attachment String?  // The first image, for the mobile app and comments older than "attachments"
+  attachments String[] @default([]) // Image URLs (max 4)
   replyTo    String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt

@@ -92,7 +92,7 @@ export interface ThoughtPreview {
   /** The issue/volume the thought is about, when the author picked one. */
   release?: ThoughtRelease | null;
   /** Only on the single-thought endpoint. */
-  comic?: { id: string; name: string } | null;
+  comic?: { id: string; name: string; image: string | null } | null;
 }
 
 export interface ThoughtRelease {

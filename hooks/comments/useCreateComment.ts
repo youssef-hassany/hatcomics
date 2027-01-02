@@ -13,7 +13,6 @@ const createComment = async ({
   commentId,
   formData,
   contentId,
-  type,
 }: CreateCommentArgs) => {
   try {
     let endpoint = `/api/comment/${contentId}`;
@@ -22,16 +21,16 @@ const createComment = async ({
       endpoint = `${endpoint}/reply/${commentId}`;
     }
 
-    await fetch(endpoint, {
+    const response = await fetch(endpoint, {
       method: "POST",
       body: formData,
     });
+    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 
     toast.success(`${commentId ? "Reply" : "Comment"} added successfully`);
-    console.log(type);
   } catch (error) {
     console.error(error);
-    toast.error(`failed to add ${commentId ? "Reply" : "Comment"}, try again.`);
+    toast.error(`Couldn't add your ${commentId ? "reply" : "comment"}. Try again.`);
     throw error;
   }
 };

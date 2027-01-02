@@ -53,7 +53,7 @@ export default function ComicThoughtsFeed() {
   }, [handleObserver]);
 
   return (
-    <HalftoneSection variant="orange" width="6xl" className="py-14">
+    <HalftoneSection variant="ink" width="6xl" className="py-12">
       {/* Initial loading skeleton */}
       {isLoading && (
         <div className={thoughtGrid}>
@@ -76,6 +76,7 @@ export default function ComicThoughtsFeed() {
               user={post.user}
               hasSpoiler={post.hasSpoiler}
               release={post.release}
+              attachments={post.attachments}
             />
           ))}
         </div>
@@ -91,7 +92,7 @@ export default function ComicThoughtsFeed() {
               ))}
             </div>
           ) : (
-            <p className="text-base font-bold text-black">
+            <p className="text-base font-semibold text-zinc-400">
               Scroll to load more…
             </p>
           )}
@@ -105,7 +106,7 @@ export default function ComicThoughtsFeed() {
           title="The club is quiet"
           description="No thoughts yet. Open a comic you're reading and share what you think of it."
           action={
-            <ComicButton size="sm" variant="ink" shadow="light" href="/comics">
+            <ComicButton size="sm" href="/comics">
               Browse comics
             </ComicButton>
           }

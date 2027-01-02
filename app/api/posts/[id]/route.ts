@@ -5,6 +5,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getPostDetails } from "@/lib/post-details";
 import { announce } from "@/lib/indexnow";
 import { postService } from "@/services/post.service";
+import { postImages, removeMedia } from "@/lib/media";
+import { mediaService } from "@/services/media.service";
 
 export async function GET(
   request: NextRequest,
@@ -60,11 +62,13 @@ export async function DELETE(
       );
     }
 
+    const media = await mediaService.ofPosts({ id });
     await prisma.post.delete({
       where: {
         id,
       },
     });
+    removeMedia(media, (urls) => mediaService.inPosts(urls));
 
     // a draft never earned its points
     if (!post.isDraft) await postService.losePoints(user.id);
@@ -121,6 +125,13 @@ export async function PUT(
         ...(publishing && { createdAt: new Date() }),
       },
     });
+
+    // Images taken out of a blog post; nothing leads to them once it's deleted
+    if (!post.comicId) {
+      const kept = postImages(updatedPost.content);
+      const removed = postImages(post.content).filter((url) => !kept.includes(url));
+      removeMedia(removed, (urls) => mediaService.inPosts(urls));
+    }
 
     if (publishing) {
       await postService.earnPoints(post.userId);

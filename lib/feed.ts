@@ -49,13 +49,14 @@ export interface FeedLine {
 
 export type FeedCard =
   | { type: "review" | "thought" | "post" | "roadmap" | "list"; ref: FeedRef }
-  /** Ratings without text by one reader, or comics added together. */
-  | { type: "ratings" | "comics"; refs: FeedRef[] };
+  /** Ratings without text by one reader, their thoughts on one comic, or comics added together. */
+  | { type: "ratings" | "thoughts" | "comics"; refs: FeedRef[] };
 
 export const FIRST_PAGE: FeedCursor = { reviews: null, others: null, run: 0 };
 
 const HOUR = 60 * 60 * 1000;
 const RATINGS_WINDOW = 12 * HOUR;
+const THOUGHTS_WINDOW = 24 * HOUR;
 const COMICS_WINDOW = 24 * HOUR;
 
 /** Newest first. The kind and id only settle ties, so the order never varies. */
@@ -73,11 +74,17 @@ export function mergeLines(lists: FeedRef[][], limit: number): FeedLine {
   };
 }
 
+/** Is this the kind of thing that shares its card with its neighbours? */
+const isShared = ({ kind, ratingOnly }: FeedRef) => kind === "comic" || kind === "thought" || !!ratingOnly;
+
 /** Can `next` share a card with the refs that started at `first`? */
 function sharesCard(first: FeedRef, next: FeedRef) {
   const gap = first.at.getTime() - next.at.getTime();
-  if (first.kind === "comic") return next.kind === "comic" && gap <= COMICS_WINDOW;
-  return !!first.ratingOnly && !!next.ratingOnly && first.userId === next.userId && gap <= RATINGS_WINDOW;
+  if (first.kind !== next.kind) return false;
+  if (first.kind === "comic") return gap <= COMICS_WINDOW;
+  if (first.userId !== next.userId) return false;
+  if (first.kind === "thought") return first.comicId === next.comicId && gap <= THOUGHTS_WINDOW;
+  return !!first.ratingOnly && !!next.ratingOnly && gap <= RATINGS_WINDOW;
 }
 
 export function buildPage(
@@ -108,12 +115,13 @@ export function buildPage(
     while (end < line.refs.length && sharesCard(first, line.refs[end])) end++;
     // The group may go on past what was read. Leave it to the next page, which
     // reads from its start, unless this page has nothing else to show.
-    const mayGoOn = end === line.refs.length && line.more && (first.ratingOnly || first.kind === "comic");
+    const mayGoOn = end === line.refs.length && line.more && isShared(first);
     if (mayGoOn && cards.length > 0) break;
 
     const refs = line.refs.slice(start, end);
     if (first.kind === "comic") cards.push({ type: "comics", refs });
     else if (first.ratingOnly) cards.push({ type: "ratings", refs });
+    else if (refs.length > 1) cards.push({ type: "thoughts", refs });
     else cards.push({ type: first.kind, ref: first });
 
     const { at, kind, id } = refs[refs.length - 1];
